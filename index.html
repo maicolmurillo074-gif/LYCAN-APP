@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v56 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v58 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9322,7 +9322,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v56';
+LQ_VERSION='v58';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -10834,6 +10834,215 @@ lqResync=function(){
     }catch(e){lqSilent(e,'rc');}
     return _hm.apply(this,arguments);
   };
+})();
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v57 · conexión sin suscripciones repetidas · «El bot elige» (CALL/PUT y pares) ·
+   solo modo oscuro · perfil editable desde la foto del menú
+   ═══════════════════════════════════════════════════════════════════════ */
+/* ── 1) Filtro central de suscripciones por conexión ── */
+(function(){
+  var MAP=new WeakMap();var TTL=60000;
+  var _send=WebSocket.prototype.send;
+  WebSocket.prototype.send=function(data){
+    try{
+      var m=JSON.parse(data),key=null;
+      if(m&&m.forget_all){MAP.delete(this);}
+      if(m&&(m.subscribe===1||m.subscribe===true)){
+        if(m.ticks)key='ticks:'+m.ticks;
+        else if(m.proposal_open_contract)key='poc:'+m.contract_id;
+        else if(m.balance)key='balance';
+      }
+      if(key){
+        var mp=MAP.get(this)||new Map();MAP.set(this,mp);
+        var last=mp.get(key),now=Date.now();
+        if(last&&now-last<TTL)return;           /* ya suscrito en esta conexión: no se repite */
+        mp.set(key,now);
+      }
+    }catch(e){}
+    return _send.apply(this,arguments);
+  };
+})();
+
+/* ── 2) «El bot elige»: BOTH decide entre las dos opciones con la tendencia de los últimos ticks ── */
+(function(){
+  Object.keys(CONTRACT_TYPES).forEach(function(k){
+    var ct=CONTRACT_TYPES[k];if(!ct||!ct.logic||!ct.apiUp||!ct.apiDown)return;
+    Object.keys(ct.logic).forEach(function(fn){
+      var orig=ct.logic[fn];if(typeof orig!=='function'||orig.__both)return;
+      var w=function(t,d,c,s){
+        var r=orig.apply(this,arguments);
+        if(c&&c.side==='BOTH'){
+          var up=true;
+          if(t&&t.length>=5){var l=t.slice(-5);up=l[4]>l[0];}
+          if(r==='BOTH'||r===ct.apiUp||r===ct.apiDown)return up?ct.apiUp:ct.apiDown;
+        }
+        return r;
+      };
+      w.__both=true;ct.logic[fn]=w;
+    });
+  });
+})();
+/* En el constructor, todos los contratos con dos opciones tienen el selector con «El bot elige». */
+(function(){
+  var _sel=selectCT;
+  selectCT=function(id,keep){
+    var r=_sel.apply(this,arguments);
+    try{
+      var ct=CONTRACT_TYPES[id];if(!ct||!ct.apiUp||!ct.apiDown)return r;
+      var sel=document.getElementById('bSide');
+      if(!sel){
+        var ex=document.getElementById('bExtra');if(!ex)return r;
+        var f=document.createElement('div');f.className='f';
+        f.innerHTML='<label>Dirección</label><select id="bSide"></select>';ex.appendChild(f);
+        sel=document.getElementById('bSide');
+      }
+      var cur=sel.value||ct.apiUp;
+      sel.innerHTML='<option value="'+ct.apiUp+'">'+ct.apiUp+'</option><option value="'+ct.apiDown+'">'+ct.apiDown+'</option><option value="BOTH">🔀 El bot elige (según tendencia)</option>';
+      sel.value=(cur==='BOTH'||cur===ct.apiUp||cur===ct.apiDown)?cur:ct.apiUp;
+    }catch(e){lqSilent(e,'bothSel');}
+    return r;
+  };
+})();
+
+/* ── 3) Solo modo oscuro ── */
+function toggleTheme(){lightMode=false;document.body.classList.remove('light');try{localStorage.setItem('lq_theme','dark');}catch(e){}}
+function lqForceDark(){
+  document.body.classList.remove('light');lightMode=false;
+  document.querySelectorAll('.mm-item').forEach(function(x){if(/toggleTheme|Cambiar Tema/.test((x.getAttribute('onclick')||'')+' '+x.innerText))x.remove();});
+}
+(function(){
+  lqForceDark();
+  var _ls=loadSession;loadSession=function(){var r=_ls.apply(this,arguments);lqForceDark();return r;};
+  setInterval(lqForceDark,1500);
+})();
+
+/* ── 4) Perfil editable desde la foto del menú ── */
+function lqProfToggle(){
+  var p=document.getElementById('lq-prof');
+  if(p){p.style.display=p.style.display==='none'?'block':'none';return;}
+  var box=document.getElementById('more-menu-box');if(!box||!currentUser)return;
+  p=document.createElement('div');p.id='lq-prof';
+  var inp='style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-size:13px;margin-top:4px;box-sizing:border-box;font-family:inherit;"';
+  var lab='style="font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;margin-top:10px;display:block;"';
+  var adm=isAdmin;
+  p.innerHTML='<div style="padding:12px 16px;border-bottom:1px solid var(--bd);">'
+   +'<div style="font-size:13px;font-weight:800;color:var(--gold2);">✏️ Ajustes de perfil</div>'
+   +'<label '+lab+'>Nombre</label><input id="pf-name" '+inp+' value="'+String(currentUser.name||'').replace(/"/g,'&quot;')+'">'
+   +'<label '+lab+'>Apodo</label><input id="pf-nick" '+inp+' value="'+String(currentUser.nick||'').replace(/"/g,'&quot;')+'">'
+   +'<label '+lab+'>Correo'+(adm?' (fijo en el administrador)':'')+'</label><input id="pf-email" type="email" '+inp+(adm?' readonly':'')+' value="'+String(currentUser.email||'').replace(/"/g,'&quot;')+'">'
+   +'<label '+lab+'>Clave actual (para cualquier cambio de clave, pregunta o correo)</label><input id="pf-pcur" type="password" autocomplete="current-password" '+inp+'>'
+   +'<label '+lab+'>Clave nueva (opcional)</label><input id="pf-pnew" type="password" autocomplete="new-password" '+inp+'>'
+   +'<label '+lab+'>Repite la clave nueva</label><input id="pf-pnew2" type="password" autocomplete="new-password" '+inp+'>'
+   +'<label '+lab+'>Pregunta de seguridad (opcional)</label><select id="pf-q" '+inp+'>'+secQOptions()+'</select>'
+   +'<input id="pf-qc" type="text" maxlength="90" placeholder="Tu pregunta" '+inp+' style="display:none;margin-top:6px;">'
+   +'<input id="pf-qa" type="text" autocomplete="off" placeholder="Respuesta" '+inp+' style="margin-top:6px;">'
+   +'<div id="pf-msg" style="font-size:11.5px;min-height:16px;margin:8px 0;color:var(--red2);"></div>'
+   +'<button type="button" onclick="lqProfSave()" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:rgba(245,158,11,.12);color:var(--gold2);font-weight:800;cursor:pointer;font-family:inherit;">Guardar cambios</button></div>';
+  var pf=box.querySelector('.mm-profile');if(pf)pf.insertAdjacentElement('afterend',p);else box.insertBefore(p,box.firstChild);
+  var sq=document.getElementById('pf-q');sq.onchange=function(){secToggleCustom('pf-q','pf-qc');};
+}
+function lqProfSave(){
+  var g=function(i){return (document.getElementById(i)||{}).value||'';};
+  var msg=function(t,ok){var m=document.getElementById('pf-msg');if(m){m.style.color=ok?'var(--grn2)':'var(--red2)';m.textContent=t;}};
+  var clean=function(s){return String(s).replace(/[<>&"'`]/g,'').trim();};
+  var users=getUsers(),email=currentUser.email,u=users[email];
+  if(!u){msg('No encuentro tu cuenta.',false);return;}
+  var name=clean(g('pf-name')),nick=clean(g('pf-nick')),ne=String(g('pf-email')||'').trim().toLowerCase();
+  if(name.length<2){msg('El nombre necesita al menos 2 letras.',false);return;}
+  var wantsPass=!!g('pf-pnew'),wantsQ=!!(g('pf-qa')||g('pf-qc')),emailChanged=!isAdmin&&ne&&ne!==email;
+  if((wantsPass||wantsQ||emailChanged)&&!passOk(email,u,g('pf-pcur'))){msg('Tu clave actual no es correcta.',false);return;}
+  if(wantsPass){
+    if(g('pf-pnew').length<6){msg('La clave nueva necesita al menos 6 caracteres.',false);return;}
+    if(g('pf-pnew')!==g('pf-pnew2')){msg('Las claves nuevas no coinciden.',false);return;}
+  }
+  if(emailChanged){
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){msg('El correo no es válido.',false);return;}
+    if(users[ne]){msg('Ya existe una cuenta con ese correo.',false);return;}
+  }
+  if(wantsQ){
+    var q=secReadQ('pf-q','pf-qc');
+    if(q.length<5||secNorm(g('pf-qa')).length<2){msg('Escribe la pregunta y una respuesta de al menos 2 letras.',false);return;}
+    u.secQ=q;u.secA=secHash(emailChanged?ne:email,g('pf-qa'));
+  }
+  u.name=name;u.nick=nick;
+  if(wantsPass){u.ph=pwHash(emailChanged?ne:email,g('pf-pnew'));u.pass='';}
+  if(emailChanged){delete users[email];u.email=ne;users[ne]=u;email=ne;}
+  users[email]=u;saveUsers(users);
+  currentUser=u;
+  try{var s=JSON.parse(localStorage.getItem('lq_session')||'{}');s.email=email;s.name=name;s.nick=nick;localStorage.setItem('lq_session',JSON.stringify(s));}catch(e){lqSilent(e,'prof');}
+  try{updateMoreProfile();}catch(e){lqSilent(e,'prof');}
+  msg('✅ Perfil guardado'+(emailChanged?' (usa tu nuevo correo al entrar)':''),true);
+}
+(function(){
+  var go=function(){var t=0,iv=setInterval(function(){t++;try{var a=document.querySelector('#more-menu .mm-avatar');if(a&&!a.getAttribute('data-prof')){a.setAttribute('data-prof','1');a.style.cursor='pointer';a.title='Editar perfil';a.onclick=lqProfToggle;}if(a||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},400);};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v58 · ajustes de perfil: solo Nombre, Apodo, Imagen y Correo
+   ═══════════════════════════════════════════════════════════════════════ */
+function lqProfToggle(){
+  var p=document.getElementById('lq-prof');
+  if(p){p.style.display=p.style.display==='none'?'block':'none';return;}
+  var box=document.getElementById('more-menu-box');if(!box||!currentUser)return;
+  p=document.createElement('div');p.id='lq-prof';
+  var inp='style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-size:13px;margin-top:4px;box-sizing:border-box;font-family:inherit;"';
+  var lab='style="font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;margin-top:10px;display:block;"';
+  var adm=isAdmin,esc=function(x){return String(x||'').replace(/"/g,'&quot;');};
+  p.innerHTML='<div style="padding:12px 16px;border-bottom:1px solid var(--bd);">'
+   +'<div style="font-size:13px;font-weight:800;color:var(--gold2);">✏️ Ajustes de perfil</div>'
+   +'<label '+lab+'>Nombre</label><input id="pf-name" '+inp+' value="'+esc(currentUser.name)+'">'
+   +'<label '+lab+'>Apodo</label><input id="pf-nick" '+inp+' value="'+esc(currentUser.nick)+'">'
+   +'<label '+lab+'>Cambio de imagen</label><input id="pf-img" type="file" accept="image/*" '+inp+'>'
+   +'<label '+lab+'>Cambio de correo'+(adm?' (fijo en el administrador)':'')+'</label><input id="pf-email" type="email" '+inp+(adm?' readonly':'')+' value="'+esc(currentUser.email)+'">'
+   +'<div id="pf-msg" style="font-size:11.5px;min-height:16px;margin:8px 0;color:var(--red2);"></div>'
+   +'<button type="button" onclick="lqProfSave()" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--gold);background:rgba(245,158,11,.12);color:var(--gold2);font-weight:800;cursor:pointer;font-family:inherit;">Guardar cambios</button></div>';
+  var pf=box.querySelector('.mm-profile');if(pf)pf.insertAdjacentElement('afterend',p);else box.insertBefore(p,box.firstChild);
+}
+/* Imagen: se reduce a 128 px para que ocupe poco */
+function lqProfImage(file,cb){
+  if(!file||!/^image\//.test(file.type)){cb(null);return;}
+  var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+    var s=128,c=document.createElement('canvas');c.width=s;c.height=s;var x=c.getContext('2d');
+    var k=Math.min(im.width,im.height);x.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,s,s);
+    cb(c.toDataURL('image/jpeg',0.82));};im.onerror=function(){cb(null);};im.src=r.result;};
+  r.readAsDataURL(file);
+}
+function lqProfShowAvatar(){
+  var el=document.querySelector('#more-menu .mm-avatar');if(!el||!currentUser)return;
+  if(currentUser.avatar){el.innerHTML='<img src="'+currentUser.avatar+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';}
+  else el.textContent='🐺';
+}
+function lqProfSave(){
+  var g=function(i){return (document.getElementById(i)||{}).value||'';};
+  var msg=function(t,ok){var m=document.getElementById('pf-msg');if(m){m.style.color=ok?'var(--grn2)':'var(--red2)';m.textContent=t;}};
+  var clean=function(s){return String(s).replace(/[<>&"'`]/g,'').trim();};
+  var users=getUsers(),email=currentUser.email,u=users[email];
+  if(!u){msg('No encuentro tu cuenta.',false);return;}
+  var name=clean(g('pf-name')),nick=clean(g('pf-nick')),ne=String(g('pf-email')||'').trim().toLowerCase();
+  if(name.length<2){msg('El nombre necesita al menos 2 letras.',false);return;}
+  var emailChanged=!isAdmin&&ne&&ne!==email;
+  if(emailChanged){
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ne)){msg('El correo no es válido.',false);return;}
+    if(users[ne]){msg('Ya existe una cuenta con ese correo.',false);return;}
+  }
+  var f=document.getElementById('pf-img'),file=f&&f.files&&f.files[0];
+  var finish=function(newAvatar){
+    u.name=name;u.nick=nick;if(newAvatar)u.avatar=newAvatar;
+    if(emailChanged){delete users[email];u.email=ne;users[ne]=u;email=ne;}
+    users[email]=u;saveUsers(users);currentUser=u;
+    try{var s=JSON.parse(localStorage.getItem('lq_session')||'{}');s.email=email;s.name=name;s.nick=nick;localStorage.setItem('lq_session',JSON.stringify(s));}catch(e){lqSilent(e,'prof');}
+    try{updateMoreProfile();lqProfShowAvatar();}catch(e){lqSilent(e,'prof');}
+    msg('✅ Perfil guardado'+(emailChanged?' · usa tu nuevo correo al entrar':''),true);
+  };
+  if(file){lqProfImage(file,function(d){if(!d){msg('No pude leer esa imagen.',false);return;}finish(d);});}
+  else finish(null);
+}
+/* el menú siempre muestra la imagen guardada */
+(function(){
+  var _ump=updateMoreProfile;
+  updateMoreProfile=function(){var r=_ump.apply(this,arguments);try{lqProfShowAvatar();}catch(e){lqSilent(e,'avatar');}return r;};
 })();
 </script>
 </body>
