@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v61 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v64 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1017,6 +1017,47 @@ html{--wm-img:url(data:image/webp;base64,UklGRjT2AABXRUJQVlA4ICj2AABw8ASdASqwAgA
 #lq-wm{background-size:cover;background-position:center;opacity:var(--wm-op,.10);}
 body:not(.lq-wm-off) .page.on *:not(button):not(input):not(select):not(textarea):not(option):not(svg):not(path):not(canvas){background-color:color-mix(in srgb,var(--s1) 58%,transparent) !important;}
 body.light #lq-wm{opacity:calc(var(--wm-op,.10)*2);}
+
+/* ═══ v63 · REDISEÑO: CREACIÓN DE BOTS (solo esta pantalla) ═══ */
+#pg-builder .pgi{display:flex;flex-direction:column;gap:14px;padding:6px 2px 110px;}
+.bld-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 2px 2px;}
+.bld-head .bh-t{font-size:17px;font-weight:800;letter-spacing:.2px;color:var(--t1);}
+.bld-head .bh-s{font-size:11.5px;color:var(--t3);margin-top:3px;line-height:1.45;}
+.bld-head .bh-n{font-size:11px;color:var(--gold2);border:1px solid rgba(245,158,11,.35);border-radius:999px;padding:4px 10px;white-space:nowrap;}
+#pg-builder .ct-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media(min-width:720px){#pg-builder .ct-grid{grid-template-columns:repeat(4,1fr);}}
+#pg-builder .ct-card{position:relative;padding:14px 12px;border:1px solid var(--bd);border-radius:14px;background:var(--s2);text-align:left;transition:border-color .18s,background .18s,transform .18s;}
+#pg-builder .ct-card:hover{border-color:rgba(245,158,11,.5);transform:translateY(-1px);}
+#pg-builder .ct-card.on{border-color:var(--gold);background:rgba(245,158,11,.08);box-shadow:0 0 0 1px rgba(245,158,11,.25) inset;}
+#pg-builder .ct-card .ct-ico{font-size:22px;margin-bottom:8px;}
+#pg-builder .ct-card .ct-nm{font-size:12.5px;font-weight:700;color:var(--t1);line-height:1.3;}
+#pg-builder .ct-card .ct-desc{font-size:10.5px;color:var(--t3);margin-top:4px;line-height:1.4;}
+#pg-builder .ct-card .ct-nm span.exp{font-size:9.5px;color:var(--gold2);margin-left:4px;}
+#pg-builder > .pgi > div[style*="grid-column"]{color:var(--gold2) !important;font-size:10.5px !important;letter-spacing:1.2px !important;margin:6px 2px 0 !important;}
+#pg-builder .bld-form{background:var(--s1);border:1px solid var(--bd);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;}
+#pg-builder .bld-title{font-size:14px;font-weight:800;color:var(--t1);display:flex;align-items:center;gap:8px;}
+#pg-builder .bld-title::before{content:'';width:4px;height:16px;border-radius:2px;background:var(--gold);}
+#pg-builder .param-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(min-width:720px){#pg-builder .param-grid{grid-template-columns:repeat(3,1fr);}}
+#pg-builder .f{gap:6px;}
+#pg-builder .f label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;}
+#pg-builder .f input,#pg-builder .f select{background:var(--s2);border:1px solid var(--bd2);border-radius:11px;padding:11px 12px;font-size:13.5px;color:var(--t1);transition:border-color .15s,box-shadow .15s;}
+#pg-builder .f input:focus,#pg-builder .f select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,158,11,.15);}
+#pg-builder .f input.bad{border-color:var(--red);}
+#pg-builder .bld-section{grid-column:1/-1;font-size:10.5px;font-weight:800;color:var(--gold2);letter-spacing:1.2px;text-transform:uppercase;margin-top:4px;padding-top:10px;border-top:1px solid var(--bd);}
+#bHint{font-size:11.5px;color:var(--t2);line-height:1.5;background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;}
+#bExtra{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+#bExtra .f{min-width:0;}
+#pg-builder .btn-build{padding:14px;border-radius:14px;font-size:13.5px;letter-spacing:.3px;}
+#pg-builder .btn-build:disabled{opacity:.55;cursor:not-allowed;}
+#bSaveBtn{background:linear-gradient(135deg,#F59E0B,#D97706) !important;color:#0A0E14 !important;border:none !important;box-shadow:0 8px 24px rgba(245,158,11,.25);}
+#bSum{position:sticky;bottom:calc(var(--nb,64px) + 8px);display:flex;flex-wrap:wrap;gap:8px;background:rgba(10,14,20,.92);border:1px solid var(--bd2);border-radius:14px;padding:10px 12px;font-size:11.5px;color:var(--t2);backdrop-filter:none;}
+#bSum b{color:var(--t1);font-family:'JetBrains Mono',monospace;font-weight:700;}
+#bSum .bs-i{flex:1 1 30%;min-width:0;}
+#bSum .bs-i span{display:block;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--t3);}
+body.light #bSum{background:rgba(255,255,255,.95);}
+
+#pg-builder .bld-form{padding-bottom:132px;}
 </style>
 </head>
 <body>
@@ -9123,7 +9164,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v42';
+var LQ_VERSION='v64';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9328,7 +9369,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v58';
+LQ_VERSION='v64';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -11185,6 +11226,91 @@ Object.assign(LOGIC_DESC,{
   tick_extreme:'Para Tick alto/bajo: entra si el último tick es el máximo o mínimo de los últimos 5.',
   accu_quiet:'Para Acumuladores: entra solo en calma, cuando el crecimiento es más probable.'
 });
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v62 · CREACIÓN DE BOTS: todos los contratos visibles · validación clara ·
+   nombres sin duplicar · sin doble creación
+   ═══════════════════════════════════════════════════════════════════════ */
+/* 1) Multiplicadores y acumuladores estaban ocultos: ahora se pueden elegir */
+(function(){
+  Object.keys(CT_RULES).forEach(function(k){if(CT_RULES[k]&&CT_RULES[k].hidden)delete CT_RULES[k].hidden;});
+})();
+
+/* 2) Validación antes de crear, con mensajes concretos */
+(function(){
+  var _bb=buildBot;
+  var busy=false;
+  buildBot=function(){
+    if(busy)return;
+    var g=function(x){return document.getElementById(x);};
+    var errs=[];
+    if(!selectedCT)errs.push('Elige primero un tipo de contrato.');
+    var stake=+(g('bStk')&&g('bStk').value);
+    if(!(stake>=0.35))errs.push('La apuesta mínima es $0.35.');
+    if(stake>1000)errs.push('La apuesta no puede pasar de $1000.');
+    var sl=+(g('bSL')&&g('bSL').value),tp=+(g('bTP')&&g('bTP').value);
+    if(g('bSL')&&!(sl>0))errs.push('El Stop Loss debe ser mayor que 0.');
+    if(g('bTP')&&!(tp>0))errs.push('La meta debe ser mayor que 0.');
+    var mrt=+(g('bMrt')&&g('bMrt').value);
+    if(g('bMrt')&&!(mrt>=1&&mrt<=5))errs.push('La martingala debe estar entre 1 y 5.');
+    var nm=(g('bName')&&g('bName').value||'').trim();
+    if(nm.length>40)errs.push('El nombre no puede tener más de 40 caracteres.');
+    if(errs.length){toast('⚠ '+errs[0],'warn',3500);return;}
+    /* nombre único: si ya existe, se añade un número */
+    if(!editingId&&g('bName')){
+      var base=nm||('Bot #'+botN),name=base,k=2,taken=function(n){return Object.values(userBots).some(function(b){return b&&b.name===n;})||Object.values(allBots()).some(function(b){return b&&b.name===n;});};
+      while(taken(name)){name=base+' ('+k+')';k++;}
+      g('bName').value=name;
+    }
+    busy=true;var btn=g('bSaveBtn');if(btn)btn.disabled=true;
+    try{_bb.apply(this,arguments);}
+    finally{setTimeout(function(){busy=false;if(btn)btn.disabled=false;},900);}
+  };
+})();
+
+/* v63 · resumen en vivo y encabezado del constructor */
+(function(){
+  var g=function(i){return document.getElementById(i);};
+  function head(){
+    var pgi=document.querySelector('#pg-builder .pgi');if(!pgi||g('bHead'))return;
+    var h=document.createElement('div');h.id='bHead';h.className='bld-head';
+    h.innerHTML='<div><div class="bh-t">Crear bot</div><div class="bh-s">Elige el contrato, configura el dinero y revisa el resumen antes de crear.</div></div><div class="bh-n" id="bCount"></div>';
+    pgi.insertBefore(h,pgi.firstChild);
+    var cnt=function(){var n=Object.keys(CONTRACT_TYPES).length;var c=g('bCount');if(c)c.textContent=n+' contratos';};cnt();
+  }
+  function sum(){
+    var f=g('bldForm');if(!f||g('bSum'))return;
+    var s=document.createElement('div');s.id='bSum';
+    s.innerHTML='<div class="bs-i"><span>Contrato</span><b id="bsT">—</b></div><div class="bs-i"><span>Apuesta</span><b id="bsS">—</b></div><div class="bs-i"><span>Stop / Meta</span><b id="bsL">—</b></div><div class="bs-i"><span>Martingala</span><b id="bsM">—</b></div>';
+    f.appendChild(s);
+    ['bStk','bSL','bTP','bMrt'].forEach(function(id){var e=g(id);if(e)e.addEventListener('input',update);});
+    var sel=g('bSide');
+    update();
+  }
+  function update(){
+    var t=g('bsT');if(!t)return;
+    var ct=selectedCT&&CONTRACT_TYPES[selectedCT];
+    g('bsT').textContent=ct?ct.label:'—';
+    var st=+(g('bStk')&&g('bStk').value);g('bsS').textContent=st?'$'+st.toFixed(2):'—';
+    var sl=g('bSL')&&g('bSL').value,tp=g('bTP')&&g('bTP').value;g('bsL').textContent=(sl||'—')+' / '+(tp||'—');
+    g('bsM').textContent=(g('bMrt')&&g('bMrt').value)?'×'+g('bMrt').value:'—';
+    ['bStk','bSL','bTP','bMrt'].forEach(function(id){var e=g(id);if(!e)return;var v=+e.value;var bad=(id==='bStk'&&!(v>=0.35))||(id==='bSL'&&e.value!==''&&!(v>0))||(id==='bTP'&&e.value!==''&&!(v>0))||(id==='bMrt'&&e.value!==''&&!(v>=1&&v<=5));e.classList.toggle('bad',!!bad);});
+  }
+  var _sel=selectCT;
+  selectCT=function(){var r=_sel.apply(this,arguments);try{update();}catch(e){}return r;};
+  var t=0,iv=setInterval(function(){t++;try{head();sum();if(g('bSum')&&g('bHead')||t>40)clearInterval(iv);}catch(e){clearInterval(iv);}},400);
+})();
+
+/* v64 · alertas y ventaja solo de bots que existen (el historial no se borra) */
+(function(){
+  var exists=function(id){
+    return !!((typeof userBots!=='undefined'&&userBots[id])||(typeof BUILTIN!=='undefined'&&BUILTIN[id])||allBots()[id]);
+  };
+  var _al=q27Alerts;
+  q27Alerts=function(){return _al.apply(this,arguments).filter(function(a){return exists(a.id);});};
+  var _ed=q27EdgeRows;
+  q27EdgeRows=function(){return _ed.apply(this,arguments).filter(function(r){return exists(r.id);});};
+})();
 </script>
 </body>
 </html>
