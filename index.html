@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v64 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v65 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1058,6 +1058,10 @@ body.light #lq-wm{opacity:calc(var(--wm-op,.10)*2);}
 body.light #bSum{background:rgba(255,255,255,.95);}
 
 #pg-builder .bld-form{padding-bottom:132px;}
+
+/* v65 · PC: barra superior que se ajusta; el botón de tema no se muestra */
+#dnav{flex-wrap:wrap !important;row-gap:4px;align-items:center;}
+#themeBtn{display:none !important;}
 </style>
 </head>
 <body>
@@ -9164,7 +9168,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v64';
+var LQ_VERSION='v65';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9369,7 +9373,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v64';
+LQ_VERSION='v65';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -11310,6 +11314,21 @@ Object.assign(LOGIC_DESC,{
   q27Alerts=function(){return _al.apply(this,arguments).filter(function(a){return exists(a.id);});};
   var _ed=q27EdgeRows;
   q27EdgeRows=function(){return _ed.apply(this,arguments).filter(function(r){return exists(r.id);});};
+})();
+
+/* v65 · barra de PC: Conectar y Más visibles; sin botón de tema claro; herramientas siempre a la vista */
+(function(){
+  function fix(){
+    var nav=document.getElementById('dnav');if(!nav)return false;
+    if(nav.getAttribute('data-v65'))return true;
+    nav.querySelectorAll('button').forEach(function(b){if(/toggleSB/.test(b.getAttribute('onclick')||''))b.remove();});
+    var c=document.createElement('button');c.className='nt';c.textContent='🔗 Conectar';c.onclick=function(){openApiModal();};
+    var m=document.createElement('button');m.className='nt';m.textContent='⋯ Más';m.onclick=function(){openMoreMenu();};
+    c.style.marginLeft='auto';
+    nav.appendChild(c);nav.appendChild(m);
+    nav.setAttribute('data-v65','1');return true;
+  }
+  var t=0,iv=setInterval(function(){t++;try{if(fix()||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},300);
 })();
 </script>
 </body>
