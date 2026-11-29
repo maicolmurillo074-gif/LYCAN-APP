@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v66 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v67 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9168,7 +9168,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v66';
+var LQ_VERSION='v67';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9373,7 +9373,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v66';
+LQ_VERSION='v67';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -11489,6 +11489,152 @@ function lqGpToggle(){var b=document.getElementById('lqGp');if(b)b.style.display
   };
   var t=0,iv=setInterval(function(){t++;try{if(ui()||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},400);
   var _sw=switchSym;switchSym=function(sym){var r=_sw.apply(this,arguments);try{if(chartTypeVal==='candles')lqLoadTF();LQG.pend=null;lqUi();}catch(e){}return r;};
+})();
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v67 · GRÁFICO: velas construidas desde los ticks en vivo · zoom (rueda,
+   pellizco y botones) · entradas y salidas claras, enlazadas por contrato
+   ═══════════════════════════════════════════════════════════════════════ */
+LQG.live=LQG.live||{};LQG.nView=LQG.nView||null;LQG.curCid=null;LQG.curType=null;LQG.curProfit=null;
+/* construye velas de 1m, 5m, 30m, 1h y 4h con cada tick que llega */
+function lqTickBuild(price,epoch){
+  if(!currentSym||!isFinite(price))return;
+  var now=epoch?+epoch:Date.now()/1000;
+  [60,300,1800,3600,14400].forEach(function(tf){
+    var key=currentSym+'|'+tf,arr=LQG.live[key]||(LQG.live[key]=[]);
+    var b=Math.floor(now/tf)*tf,last=arr[arr.length-1];
+    if(last&&last.t===b){last.h=Math.max(last.h,price);last.l=Math.min(last.l,price);last.c=price;}
+    else{arr.push({t:b,o:price,h:price,l:price,c:price,live:true});if(arr.length>400)arr.splice(0,arr.length-400);}
+  });
+}
+/* historia de Deriv + velas en vivo: las en vivo mandan donde se superponen */
+function lqBars(){
+  var key=lqKey(),hist=(CANDLE_DB&&CANDLE_DB[key])||[],live=LQG.live[key]||[];
+  if(!live.length)return hist;
+  var t0=live[0].t;
+  return hist.filter(function(b){return b.t<t0;}).concat(live);
+}
+/* registro de entradas y salidas con su contrato, para enlazarlas */
+function lqMark(kind,price,win){
+  if(!price||!isFinite(price))return;
+  var cid=LQG.curCid||(kind+'_'+Date.now());
+  LQG.marks.push({sym:currentSym,t:Date.now()/1000,price:+price,kind:kind,win:!!win,cid:cid,ct:LQG.curType||'CALL',profit:(kind==='out'&&isFinite(LQG.curProfit))?LQG.curProfit:null});
+  if(LQG.marks.length>300)LQG.marks.splice(0,LQG.marks.length-300);
+  lqSaveMarks();
+}
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      if(d&&d.msg_type==='tick'&&d.tick&&d.tick.symbol===currentSym)lqTickBuild(+d.tick.quote,+d.tick.epoch);
+      if(d&&d.msg_type==='buy'&&d.buy){
+        LQG.curCid=String(d.buy.contract_id);
+        var p=(d.echo_req&&d.echo_req.parameters)||{};
+        var ct=String(p.contract_type||d.buy.longcode||'').toUpperCase();
+        LQG.curType=/PUT|DOWN|FALL|LOW|ODD|UNDER|BAJ/.test(ct)?'PUT':'CALL';
+        LQG.curProfit=null;
+      }
+      if(d&&d.msg_type==='proposal_open_contract'&&d.proposal_open_contract){
+        LQG.curCid=String(d.proposal_open_contract.contract_id);
+        LQG.curProfit=+d.proposal_open_contract.profit;
+      }
+    }catch(e){lqSilent(e,'v67');}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* ── dibujo ── */
+function lqDrawCandles(){
+  var W=cv.width,H=cv.height;if(!W||!H||W<10||H<10)return;
+  ctx.clearRect(0,0,W,H);var isDark=!lightMode;
+  ctx.fillStyle=isDark?'#06080C':'#F7FAFC';ctx.fillRect(0,0,W,H);lqDrawWM(W,H);
+  var dW=W-PAD.l-PAD.r,dH=H-PAD.t-PAD.b;if(dW<10||dH<10)return;
+  var bars=lqBars();
+  if(bars.length<2){ctx.fillStyle='#374557';ctx.font='12px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('Formando velas de '+(TF_LABEL[LQG.tf]||'')+' con los ticks…',W/2,H/2);LQG.layout=null;lqLoadTF();return;}
+  var auto=Math.max(10,Math.floor(dW/9));
+  var N=Math.min(bars.length,Math.max(8,LQG.nView||auto));
+  var view=bars.slice(-N),start=bars.length-view.length;
+  var hi=Math.max.apply(null,view.map(function(b){return b.h;})),lo=Math.min.apply(null,view.map(function(b){return b.l;}));
+  var rng=(hi-lo)||Math.max(0.001,hi*0.00002),pad=rng*0.1,mn=lo-pad,mx=hi+pad,R=mx-mn;
+  var toY=function(v){return PAD.t+dH-((v-mn)/R)*dH;};
+  var slot=dW/view.length,xOf=function(i){return PAD.l+(i+0.5)*slot;};
+  LQG.layout={mn:mn,mx:mx,dW:dW,dH:dH,n:view.length,start:start,t0:view[0].t,tf:LQG.tf};
+  ctx.strokeStyle=isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.06)';ctx.lineWidth=1;
+  for(var g=0;g<=4;g++){var gy=PAD.t+(dH/4)*g;ctx.beginPath();ctx.moveTo(PAD.l,gy);ctx.lineTo(W-PAD.r,gy);ctx.stroke();ctx.fillStyle='#374557';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText((mx-(R/4)*g).toFixed(4),PAD.l-5,gy+3);}
+  var up=isDark?'#10B981':'#059669',dn=isDark?'#EF4444':'#DC2626',bw=Math.max(3,Math.min(18,slot*0.62));
+  view.forEach(function(b,i){
+    var x=xOf(i),col=b.c>=b.o?up:dn;
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,toY(b.h));ctx.lineTo(x,toY(b.l));ctx.stroke();
+    var top=toY(Math.max(b.o,b.c)),bot=toY(Math.min(b.o,b.c));ctx.fillStyle=col;ctx.fillRect(x-bw/2,top,bw,Math.max(1,bot-top));
+  });
+  var lp=view[view.length-1].c;ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(245,158,11,.55)';ctx.beginPath();ctx.moveTo(PAD.l,toY(lp));ctx.lineTo(W-PAD.r,toY(lp));ctx.stroke();ctx.setLineDash([]);
+  /* ── entradas y salidas ── */
+  var idxOf=function(t){var k=-1;for(var i=0;i<view.length;i++){if(t>=view[i].t)k=i;}return (k>=0&&t<view[k].t+LQG.tf)?k:(t>=view[view.length-1].t?view.length-1:-1);};
+  var stack={},byCid={};
+  LQG.marks.forEach(function(m){
+    if(m.sym!==currentSym)return;
+    var idx=idxOf(m.t);if(idx<0)return;
+    var x=xOf(idx),s=stack[idx]=(stack[idx]||0);stack[idx]++;
+    if(m.kind==='in'){
+      var call=m.ct!=='PUT';
+      var y=call?toY(view[idx].l)+10+s*12:toY(view[idx].h)-10-s*12;
+      ctx.fillStyle='#F59E0B';ctx.strokeStyle='#0A0E14';ctx.lineWidth=1;ctx.beginPath();
+      if(call){ctx.moveTo(x,y-7);ctx.lineTo(x-6,y+4);ctx.lineTo(x+6,y+4);}else{ctx.moveTo(x,y+7);ctx.lineTo(x-6,y-4);ctx.lineTo(x+6,y-4);}
+      ctx.closePath();ctx.fill();ctx.stroke();
+      byCid[m.cid]=byCid[m.cid]||{};byCid[m.cid].ein={x:x,y:y};byCid[m.cid].ep=m.price;
+    }else{
+      var ey=toY(m.price)-s*12;var c=m.win?'#10B981':'#EF4444';
+      ctx.beginPath();ctx.arc(x,ey,5,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4;ctx.stroke();
+      if(m.profit!==null&&m.profit!==undefined){var txt=(m.profit>=0?'+':'')+m.profit.toFixed(2);ctx.font='bold 10px Inter,sans-serif';var tw=ctx.measureText(txt).width;ctx.fillStyle=isDark?'rgba(6,8,12,.85)':'rgba(255,255,255,.9)';ctx.fillRect(x+7,ey-16,tw+8,14);ctx.fillStyle=c;ctx.textAlign='left';ctx.fillText(txt,x+11,ey-5);}
+      byCid[m.cid]=byCid[m.cid]||{};byCid[m.cid].xout={x:x,y:ey};
+    }
+  });
+  /* línea punteada que une cada entrada con su salida */
+  Object.keys(byCid).forEach(function(cid){var q=byCid[cid];if(q.ein&&q.xout){ctx.setLineDash([3,3]);ctx.strokeStyle=q.xout.y<=q.ein.y?'rgba(16,185,129,.7)':'rgba(239,68,68,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q.ein.x,q.ein.y);ctx.lineTo(q.xout.x,q.xout.y);ctx.stroke();ctx.setLineDash([]);}});
+  /* herramientas */
+  var ds=LQG.drawings[lqKey()]||[];
+  var idxOfT=function(t){var k=0;for(var i=0;i<view.length;i++){if(view[i].t<=t)k=i;}return k;};
+  ds.forEach(function(d){
+    ctx.strokeStyle='#D4AF37';ctx.lineWidth=1.2;
+    if(d.type==='h'){var y=toY(d.price);if(y<PAD.t||y>PAD.t+dH)return;ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();}
+    else if(d.type==='v'){var x=xOf(idxOfT(d.t));ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,PAD.t+dH);ctx.stroke();}
+    else if(d.type==='t'){ctx.beginPath();ctx.moveTo(xOf(idxOfT(d.p1.t)),toY(d.p1.price));ctx.lineTo(xOf(idxOfT(d.p2.t)),toY(d.p2.price));ctx.stroke();}
+  });
+  if(LQG.pend){ctx.fillStyle='#D4AF37';ctx.beginPath();ctx.arc(xOf(idxOfT(LQG.pend.t)),toY(LQG.pend.price),3,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#374557';ctx.font='9px JetBrains Mono,monospace';ctx.textAlign='left';
+  ctx.fillText((TF_LABEL[LQG.tf]||'')+' · '+view.length+' velas · '+(LQG.nView?'zoom':'auto'),PAD.l,H-3);
+}
+/* ── zoom ── */
+function lqZoom(f){
+  var n=LQG.nView||Math.max(10,Math.floor((cv.width-PAD.l-PAD.r)/9));
+  LQG.nView=Math.max(8,Math.min(400,Math.round(n*f)));
+  drawChart();
+}
+function lqZoomReset(){LQG.nView=null;drawChart();}
+(function(){
+  cv.style.touchAction='none';
+  cv.addEventListener('wheel',function(e){if(chartTypeVal!=='candles')return;e.preventDefault();lqZoom(e.deltaY<0?0.8:1.25);},{passive:false});
+  var pts={},pd=null;
+  cv.addEventListener('pointerdown',function(e){pts[e.pointerId]={x:e.clientX,y:e.clientY};});
+  var up=function(e){delete pts[e.pointerId];if(Object.keys(pts).length<2)pd=null;};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('pointermove',function(e){
+    if(chartTypeVal!=='candles'||Object.keys(pts).length<2)return;
+    var ks=Object.keys(pts);
+    if(!pts[e.pointerId])return;
+    pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    var others=ks.filter(function(k){return k!=e.pointerId;}).map(function(k){return pts[k];});
+    var other=others[0];if(!other||!other.x)return;
+    var d=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+    if(pd&&d>0){var ratio=pd/d;if(Math.abs(ratio-1)>0.03)lqZoom(ratio);}
+    pd=d;
+  });
+  var row=function(){
+    var box=document.getElementById('lqGp');if(!box||document.getElementById('lqZoomRow'))return;
+    var r=document.createElement('div');r.id='lqZoomRow';r.style.cssText='margin-top:8px;';
+    r.innerHTML='<div style="font-size:9.5px;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px;">Zoom (rueda o pellizco en el gráfico)</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="lq-chip" onclick="lqZoom(0.8)">＋ Acercar</button><button type="button" class="lq-chip" onclick="lqZoom(1.25)">－ Alejar</button><button type="button" class="lq-chip" onclick="lqZoomReset()">⟲ Ajustar</button></div>';
+    box.appendChild(r);
+  };
+  var t=0,iv=setInterval(function(){t++;try{row();if(document.getElementById('lqZoomRow')||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},400);
 })();
 </script>
 </body>
