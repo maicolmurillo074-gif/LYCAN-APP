@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v65 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v66 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9168,7 +9168,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v65';
+var LQ_VERSION='v66';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9373,7 +9373,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v65';
+LQ_VERSION='v66';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -11329,6 +11329,166 @@ Object.assign(LOGIC_DESC,{
     nav.setAttribute('data-v65','1');return true;
   }
   var t=0,iv=setInterval(function(){t++;try{if(fix()||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},300);
+})();
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v66 · GRÁFICO: velas (1m, 5m, 30m, 1h, 4h) · herramientas (horizontal,
+   vertical, tendencia) · marcas de entrada y salida · ajustes desplegables
+   ═══════════════════════════════════════════════════════════════════════ */
+var TF_LABEL={60:'1m',300:'5m',1800:'30m',3600:'1h',14400:'4h'};
+var LQG={type:'line',tf:60,tool:null,pend:null,drawings:{},marks:[],seenIn:{},seenOut:{},loaded:{},layout:null};
+try{var _dw=JSON.parse(localStorage.getItem('lq_draw')||'null');if(_dw&&typeof _dw==='object')LQG.drawings=_dw;}catch(e){}
+try{var _mk=JSON.parse(localStorage.getItem('lq_marks')||'null');if(Array.isArray(_mk))LQG.marks=_mk.slice(-300);}catch(e){}
+['1800','3600','14400'].forEach(function(g){var n=+g;if(CANDLE_GRANS.indexOf(n)<0)CANDLE_GRANS.push(n);});
+function lqKey(){return currentSym+'|'+LQG.tf;}
+function lqBars(){return (CANDLE_DB&&CANDLE_DB[lqKey()])||[];}
+function lqSaveDraw(){try{localStorage.setItem('lq_draw',JSON.stringify(LQG.drawings));}catch(e){}}
+function lqSaveMarks(){try{localStorage.setItem('lq_marks',JSON.stringify(LQG.marks.slice(-300)));}catch(e){}}
+/* pide a Deriv las velas de la temporalidad elegida (no se pide dos veces en 60 s) */
+function lqLoadTF(){
+  if(!ws||ws.readyState!==1||!currentSym)return;
+  var k=lqKey(),now=Date.now();
+  if(LQG.loaded[k]&&now-LQG.loaded[k]<60000)return;
+  LQG.loaded[k]=now;
+  try{ws.send(JSON.stringify({ticks_history:currentSym,adjust_start_time:1,count:150,end:'latest',granularity:LQG.tf,style:'candles'}));}catch(e){}
+}
+/* marcas de compra y cierre: se guardan con el mercado y la hora */
+function lqMark(kind,price,win){
+  if(!price||!isFinite(price))return;
+  LQG.marks.push({sym:currentSym,t:Date.now()/1000,price:+price,kind:kind,win:!!win});
+  if(LQG.marks.length>300)LQG.marks.splice(0,LQG.marks.length-300);
+  lqSaveMarks();
+}
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      if(d&&d.msg_type==='buy'&&d.buy){
+        var id=String(d.buy.contract_id);
+        if(!LQG.seenIn[id]){LQG.seenIn[id]=1;lqMark('in',lastTickPrice,false);}
+      }
+      if(d&&d.msg_type==='proposal_open_contract'&&d.proposal_open_contract){
+        var c=d.proposal_open_contract,cid=String(c.contract_id);
+        if((c.is_sold===1||c.is_sold===true)&&!LQG.seenOut[cid]){
+          LQG.seenOut[cid]=1;
+          var ex=+c.exit_tick||+c.sell_spot||lastTickPrice;
+          lqMark('out',ex,(+c.profit)>0);
+        }
+      }
+    }catch(e){lqSilent(e,'marks');}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* ── dibujo de velas ── */
+function lqDrawCandles(){
+  var W=cv.width,H=cv.height;if(!W||!H||W<10||H<10)return;
+  ctx.clearRect(0,0,W,H);var isDark=!lightMode;
+  ctx.fillStyle=isDark?'#06080C':'#F7FAFC';ctx.fillRect(0,0,W,H);lqDrawWM(W,H);
+  var dW=W-PAD.l-PAD.r,dH=H-PAD.t-PAD.b;if(dW<10||dH<10)return;
+  var bars=lqBars();
+  if(bars.length<2){ctx.fillStyle='#374557';ctx.font='12px Inter,sans-serif';ctx.textAlign='center';ctx.fillText('Cargando velas de '+(TF_LABEL[LQG.tf]||'')+'…',W/2,H/2);lqLoadTF();LQG.layout=null;return;}
+  var N=Math.max(10,Math.floor(dW/9)),view=bars.slice(-N),start=bars.length-view.length;
+  var hi=Math.max.apply(null,view.map(function(b){return b.h;})),lo=Math.min.apply(null,view.map(function(b){return b.l;}));
+  var rng=(hi-lo)||0.001,pad=rng*0.08,mn=lo-pad,mx=hi+pad,R=mx-mn;
+  var toY=function(v){return PAD.t+dH-((v-mn)/R)*dH;};
+  var slot=dW/view.length,xOf=function(i){return PAD.l+(i+0.5)*slot;};
+  LQG.layout={mn:mn,mx:mx,dW:dW,dH:dH,n:view.length,start:start,t0:view[0].t,tf:LQG.tf};
+  ctx.strokeStyle=isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.06)';ctx.lineWidth=1;
+  for(var g=0;g<=4;g++){var gy=PAD.t+(dH/4)*g;ctx.beginPath();ctx.moveTo(PAD.l,gy);ctx.lineTo(W-PAD.r,gy);ctx.stroke();ctx.fillStyle='#374557';ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText((mx-(R/4)*g).toFixed(4),PAD.l-5,gy+3);}
+  var up=isDark?'#10B981':'#059669',dn=isDark?'#EF4444':'#DC2626',bw=Math.max(3,slot*0.62);
+  view.forEach(function(b,i){
+    var x=xOf(i),col=b.c>=b.o?up:dn;
+    ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,toY(b.h));ctx.lineTo(x,toY(b.l));ctx.stroke();
+    var top=toY(Math.max(b.o,b.c)),bot=toY(Math.min(b.o,b.c));ctx.fillStyle=col;ctx.fillRect(x-bw/2,top,bw,Math.max(1,bot-top));
+  });
+  var lp=view[view.length-1].c;ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(245,158,11,.6)';ctx.beginPath();ctx.moveTo(PAD.l,toY(lp));ctx.lineTo(W-PAD.r,toY(lp));ctx.stroke();ctx.setLineDash([]);
+  /* marcas de entrada y salida de este mercado y temporalidad */
+  LQG.marks.forEach(function(m){
+    if(m.sym!==currentSym)return;
+    var idx=-1;for(var i=0;i<view.length;i++){if(m.t>=view[i].t&&m.t<view[i].t+LQG.tf){idx=i;break;}}
+    if(idx<0)return;
+    var x=xOf(idx),y=toY(m.price),c=m.kind==='in'?'#F59E0B':(m.win?'#10B981':'#EF4444');
+    ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;ctx.stroke();
+    ctx.fillStyle=c;ctx.font='bold 8px Inter,sans-serif';ctx.textAlign='center';ctx.fillText(m.kind==='in'?'E':'S',x,y-8);
+  });
+  /* herramientas guardadas para este mercado y temporalidad */
+  var ds=LQG.drawings[lqKey()]||[];
+  var idxOfT=function(t){var k=0;for(var i=0;i<view.length;i++){if(view[i].t<=t)k=i;}return k;};
+  ds.forEach(function(d){
+    ctx.strokeStyle='#D4AF37';ctx.lineWidth=1.2;
+    if(d.type==='h'){var y=toY(d.price);if(y<PAD.t||y>PAD.t+dH)return;ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();}
+    else if(d.type==='v'){var x=xOf(idxOfT(d.t));ctx.beginPath();ctx.moveTo(x,PAD.t);ctx.lineTo(x,PAD.t+dH);ctx.stroke();}
+    else if(d.type==='t'){ctx.beginPath();ctx.moveTo(xOf(idxOfT(d.p1.t)),toY(d.p1.price));ctx.lineTo(xOf(idxOfT(d.p2.t)),toY(d.p2.price));ctx.stroke();}
+  });
+  if(LQG.pend){ctx.fillStyle='#D4AF37';ctx.beginPath();ctx.arc(xOf(idxOfT(LQG.pend.t)),toY(LQG.pend.price),3,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle='#374557';ctx.font='8px JetBrains Mono,monospace';ctx.textAlign='left';
+  ctx.fillText((TF_LABEL[LQG.tf]||'')+' · '+view.length+' velas',PAD.l,H-3);
+}
+/* líneas horizontales también sobre línea y área */
+function lqDrawHLines(){
+  var ds=(LQG.drawings[lqKey()]||[]).filter(function(d){return d.type==='h';});
+  if(!ds.length||!LQG.layout)return;
+  var W=cv.width,H=cv.height,dH=H-PAD.t-PAD.b;
+  ds.forEach(function(d){var y=PAD.t+dH-((d.price-(LQG.layout.mn||0))/((LQG.layout.mx-LQG.layout.mn)||1))*dH;if(y<PAD.t||y>PAD.t+dH)return;ctx.strokeStyle='#D4AF37';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(PAD.l,y);ctx.lineTo(W-PAD.r,y);ctx.stroke();});
+}
+var _dcOrig=drawChart;
+drawChart=function(){
+  if(chartTypeVal==='pnl')chartTypeVal='line';
+  if(chartTypeVal==='candles'){try{lqDrawCandles();}catch(e){lqSilent(e,'candles');}return;}
+  var r=_dcOrig.apply(this,arguments);
+  try{lqDrawHLines();}catch(e){}
+  return r;
+};
+/* ── interacción con las herramientas (toque o clic) ── */
+(function(){
+  var toPt=function(e){var r=cv.getBoundingClientRect(),sx=cv.width/r.width,sy=cv.height/r.height;return {x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};};
+  cv.addEventListener('pointerdown',function(e){
+    if(!LQG.tool||!LQG.layout)return;
+    var L=LQG.layout,p=toPt(e);
+    var i=Math.round((p.x-PAD.l)/L.dW*L.n-0.5);i=Math.max(0,Math.min(L.n-1,i));
+    var v=lqBars().slice(-L.n);var b=v[i];if(!b)return;
+    var price=L.mn+(1-(p.y-PAD.t)/L.dH)*(L.mx-L.mn);
+    var k=lqKey();LQG.drawings[k]=LQG.drawings[k]||[];
+    if(LQG.tool==='h')LQG.drawings[k].push({type:'h',price:price});
+    else if(LQG.tool==='v')LQG.drawings[k].push({type:'v',t:b.t});
+    else if(LQG.tool==='t'){
+      if(!LQG.pend){LQG.pend={t:b.t,price:price};drawChart();return;}
+      LQG.drawings[k].push({type:'t',p1:LQG.pend,p2:{t:b.t,price:price}});LQG.pend=null;
+    }
+    LQG.tool=null;lqSaveDraw();drawChart();lqUi();
+  });
+})();
+/* ── ajustes desplegables junto a la volatilidad ── */
+function lqUi(){
+  var box=document.getElementById('lqGp');if(!box)return;
+  box.querySelectorAll('[data-type]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-type')===chartTypeVal);});
+  box.querySelectorAll('[data-tf]').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-tf')===LQG.tf);b.disabled=chartTypeVal!=='candles';});
+  box.querySelectorAll('[data-tool]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tool')===LQG.tool);b.disabled=chartTypeVal!=='candles'&&b.getAttribute('data-tool')!=='h';});
+}
+function lqSetType(t){chartTypeVal=t;if(t==='candles')lqLoadTF();LQG.layout=null;drawChart();lqUi();}
+function lqSetTF(g){LQG.tf=+g;LQG.pend=null;lqLoadTF();drawChart();lqUi();}
+function lqSetTool(t){LQG.tool=(LQG.tool===t?null:t);LQG.pend=null;lqUi();var h=document.getElementById('lqHint');if(h)h.textContent=LQG.tool?(t==='h'?'Toca el gráfico para colocar la línea horizontal.':t==='v'?'Toca una vela para colocar la línea vertical.':'Toca el primer punto y luego el segundo.'):'';}
+function lqClearDraw(){delete LQG.drawings[lqKey()];LQG.pend=null;lqSaveDraw();drawChart();}
+function lqGpToggle(){var b=document.getElementById('lqGp');if(b)b.style.display=b.style.display==='none'?'block':'none';}
+(function(){
+  var ui=function(){
+    var bar=document.querySelector('#csec .ctb');if(!bar||document.getElementById('lqGp'))return false;
+    document.querySelectorAll('#csec .cb').forEach(function(b){b.style.display='none';});
+    var btn=document.createElement('button');btn.type='button';btn.id='lqGb';btn.className='pill-btn';btn.textContent='⚙ Gráfico';btn.onclick=lqGpToggle;
+    var sel=document.getElementById('symSel');if(sel&&sel.parentNode===bar)sel.insertAdjacentElement('afterend',btn);else bar.appendChild(btn);
+    var p=document.createElement('div');p.id='lqGp';p.style.cssText='display:none;width:100%;padding:10px;margin-top:6px;border:1px solid var(--bd2);border-radius:12px;background:var(--s1);font-size:11px;';
+    var row=function(t,items){return '<div style="margin-bottom:8px;"><div style="font-size:9.5px;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px;">'+t+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;">'+items+'</div></div>';};
+    var chip=function(attr,label,fn){return '<button type="button" class="lq-chip" '+attr+' onclick="'+fn+'">'+label+'</button>';};
+    p.innerHTML=row('Tipo',chip('data-type="line"','〰 Línea',"lqSetType('line')")+chip('data-type="area"','◭ Área',"lqSetType('area')")+chip('data-type="candles"','🕯 Velas',"lqSetType('candles')"))
+     +row('Temporalidad (velas)',['60','300','1800','3600','14400'].map(function(g){return chip('data-tf="'+g+'"',TF_LABEL[g],'lqSetTF('+g+')');}).join(''))
+     +row('Herramientas',chip('data-tool="h"','— Horizontal',"lqSetTool('h')")+chip('data-tool="v"','│ Vertical',"lqSetTool('v')")+chip('data-tool="t"','╱ Tendencia',"lqSetTool('t')")+chip('data-tool="clear"','🗑 Borrar',"lqClearDraw()"))
+     +'<div id="lqHint" style="color:var(--t3);font-size:10.5px;min-height:14px;"></div>';
+    bar.parentNode.insertBefore(p,bar.nextSibling);
+    var css=document.createElement('style');css.textContent='.lq-chip{padding:6px 10px;border-radius:999px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;}.lq-chip.on{border-color:var(--gold);color:var(--gold2);background:rgba(245,158,11,.12);}.lq-chip:disabled{opacity:.4;cursor:not-allowed;}';document.head.appendChild(css);
+    lqUi();return true;
+  };
+  var t=0,iv=setInterval(function(){t++;try{if(ui()||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},400);
+  var _sw=switchSym;switchSym=function(sym){var r=_sw.apply(this,arguments);try{if(chartTypeVal==='candles')lqLoadTF();LQG.pend=null;lqUi();}catch(e){}return r;};
 })();
 </script>
 </body>
