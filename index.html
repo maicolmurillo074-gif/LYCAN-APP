@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v67 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v4.0 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -6747,6 +6747,7 @@ function sbFillBots(force){
 var AUDCTX={last:null,hist:[]};
 function audNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function audMoney(x){return (x>=0?'+':'-')+'$'+Math.abs(x).toFixed(2);}
+function audMoneyC(x){var t=audMoney(x);var c=(+x>0)?'var(--grn2)':((+x<0)?'var(--red2)':'var(--t2)');return '<span style="color:'+c+';font-weight:700">'+t+'</span>';}
 function audCol(x){return x>0?'var(--grn2)':x<0?'var(--red2)':'var(--t2)';}
 function audAgo(ts){if(!ts)return 'nunca';var s=Math.round((Date.now()-ts)/1000);if(s<60)return 'hace '+s+' s';var m=Math.floor(s/60);if(m<60)return 'hace '+m+' min';var h=Math.floor(m/60);return h<24?'hace '+h+' h':'hace '+Math.floor(h/24)+' d';}
 function audOps(src,since){
@@ -7530,7 +7531,7 @@ function q27TabAdv(){
   h+=rows.map(function(r){
     var E=r.E;
     return '<div class="q27-row"><div style="min-width:0"><b>'+E.ico+' '+audEsc(r.name)+'</b><div class="q27-sub">'+r.S.n+' ops · acierto '+LQS.pct(E.p)+(r.S.n>=5?' (rango '+LQS.pct(E.lo)+'–'+LQS.pct(E.hi)+')':'')+' · equilibrio '+LQS.pct(E.be)+' · racha máx. '+r.streak+'</div><div class="q27-sub" style="color:'+E.col+';font-weight:700;">'+E.label+'</div></div>'
-      +'<div style="text-align:right;font-weight:800;color:'+audCol(r.S.pnl)+';font-family:\'JetBrains Mono\',monospace;">'+audMoney(r.S.pnl)+'</div></div>';
+      +'<div style="text-align:right;font-weight:800;color:'+audCol(r.S.pnl)+';font-family:\'JetBrains Mono\',monospace;">'+audMoneyC(r.S.pnl)+'</div></div>';
   }).join('');
   h+='<div class="q27-note"><b>Cómo leerlo:</b> el equilibrio es el % de aciertos que necesitas para no perder según lo que te paga cada contrato (se calcula con tus ganancias reales). Solo es «ventaja probable» si el extremo bajo del rango supera ese equilibrio. Con menos de 30 operaciones no se concluye nada.</div>';
   return h;
@@ -7561,20 +7562,20 @@ function q27TabHrs(){
   h+='<div class="q27-h">Rendimiento por hora (tu hora local)</div><div class="q27-heat">'+H.map(function(c){
     var a=c.n?Math.min(.55,Math.abs(c.pnl/c.n)/(mx||1)*.55+.08):0;
     var bg=!c.n?'transparent':(c.pnl>=0?'rgba(16,185,129,'+a+')':'rgba(239,68,68,'+a+')');
-    return '<div style="background:'+bg+';color:'+(c.n?'var(--t1)':'var(--t3)')+'">'+('0'+c.h).slice(-2)+'h<br><b>'+(c.n?audMoney(c.pnl).replace('$',''):'·')+'</b><br>'+(c.n?c.n+'op':'')+'</div>';
+    var tc=!c.n?'var(--t3)':(c.pnl>=0?'var(--grn2)':'var(--red2)');return '<div style="background:'+bg+';color:'+tc+'">'+('0'+c.h).slice(-2)+'h<br><b>'+(c.n?audMoneyC(c.pnl).replace('$',''):'·')+'</b><br>'+(c.n?c.n+'op':'')+'</div>';
   }).join('')+'</div>';
   var BW=null,len=3;
   [2,3,4,6].forEach(function(L){var r=q27BestWindow(H,L,Math.max(10,Math.round(ops.length*0.12)));if(r.best&&r.best.pnl>0&&(!BW||r.best.sc>BW.best.sc)){BW=r;len=L;}});
   if(BW){
     var b=BW.best,e=(b.s+b.len)%24;
-    h+='<div class="q27-h">Ventana sugerida para el bot por horario</div><div class="q27-card"><b style="color:var(--grn2)">'+q27Hh(b.s)+' → '+q27Hh(e)+'</b><div class="q27-sub">'+b.n+' ops · acierto '+LQS.pct(b.w/b.n)+' · '+audMoney(b.pnl)+'</div>'
+    h+='<div class="q27-h">Ventana sugerida para el bot por horario</div><div class="q27-card"><b style="color:var(--grn2)">'+q27Hh(b.s)+' → '+q27Hh(e)+'</b><div class="q27-sub">'+b.n+' ops · acierto '+LQS.pct(b.w/b.n)+' · '+audMoneyC(b.pnl)+'</div>'
       +'<button type="button" class="q27-btn sm g" style="margin-top:6px" onclick="q27ApplyWindow('+b.s+','+e+')">Aplicar al horario</button></div>';
-    if(BW.worst&&BW.worst.pnl<0&&BW.worst.s!==b.s){var w=BW.worst;h+='<div class="q27-sub" style="margin-top:6px">⚠ Evita: <b>'+q27Hh(w.s)+' → '+q27Hh((w.s+w.len)%24)+'</b> ('+audMoney(w.pnl)+' en '+w.n+' ops).</div>';}
+    if(BW.worst&&BW.worst.pnl<0&&BW.worst.s!==b.s){var w=BW.worst;h+='<div class="q27-sub" style="margin-top:6px">⚠ Evita: <b>'+q27Hh(w.s)+' → '+q27Hh((w.s+w.len)%24)+'</b> ('+audMoneyC(w.pnl)+' en '+w.n+' ops).</div>';}
   }else h+='<div class="q27-note">Todavía ninguna franja horaria mostró ganancia con muestra suficiente. No fuerces una ventana.</div>';
   var M=LQS.group(ops,function(o){return o.sym||null;}),mk=Object.keys(M);
   if(mk.length){
     h+='<div class="q27-h">Por mercado</div>'+mk.map(function(k){return {k:k,S:LQS.sum(M[k].ops)};}).sort(function(a,b){return b.S.pnl-a.S.pnl;}).map(function(r){
-      return '<div class="q27-row"><div><b>'+audEsc(r.k)+'</b><div class="q27-sub">'+r.S.n+' ops · acierto '+LQS.pct(r.S.rate)+'</div></div><b style="color:'+audCol(r.S.pnl)+'">'+audMoney(r.S.pnl)+'</b></div>';}).join('');
+      return '<div class="q27-row"><div><b>'+audEsc(r.k)+'</b><div class="q27-sub">'+r.S.n+' ops · acierto '+LQS.pct(r.S.rate)+'</div></div><b style="color:'+audCol(r.S.pnl)+'">'+audMoneyC(r.S.pnl)+'</b></div>';}).join('');
   }
   h+='<div class="q27-note">Las horas con pocas operaciones engañan. Usa esto como pista, no como regla, y valida la ventana con el bot por horario en demo.</div>';
   return h;
@@ -7595,17 +7596,17 @@ function q27EngineStats(src){
 function q27TabEng(){
   var A=q27EngineStats('main'),B=q27EngineStats('sched');
   var card=function(t,X){return '<div class="q27-card"><b>'+t+'</b><div class="q27-sub">'+X.S.n+' operaciones</div>'
-    +'<div style="font-size:16px;font-weight:800;color:'+audCol(X.S.pnl)+';font-family:\'JetBrains Mono\',monospace;margin:4px 0">'+audMoney(X.S.pnl)+'</div>'
-    +'<div class="q27-sub">Acierto '+LQS.pct(X.S.rate)+'</div><div class="q27-sub">Por op. '+audMoney(X.per)+'</div><div class="q27-sub">Racha máx. '+X.streak+'</div><div class="q27-sub">Caída máx. -$'+X.dd.toFixed(2)+'</div>'
+    +'<div style="font-size:16px;font-weight:800;color:'+audCol(X.S.pnl)+';font-family:\'JetBrains Mono\',monospace;margin:4px 0">'+audMoneyC(X.S.pnl)+'</div>'
+    +'<div class="q27-sub">Acierto '+LQS.pct(X.S.rate)+'</div><div class="q27-sub">Por op. '+audMoneyC(X.per)+'</div><div class="q27-sub">Racha máx. '+X.streak+'</div><div class="q27-sub">Caída máx. -$'+X.dd.toFixed(2)+'</div>'
     +'<div class="q27-sub" style="color:'+X.E.col+';font-weight:700;margin-top:4px">'+X.E.ico+' '+X.E.label+'</div></div>';};
   var h='<div class="q27-cols">'+card('🤖 Tradicional',A)+card('⏰ Horario',B)+'</div>';
   var days=[];for(var i=6;i>=0;i--){var d0=audDayStart(i),d1=audDayStart(i-1);var a=LQS.sum(LQS.ops('main',d0,d1)),b=LQS.sum(LQS.ops('sched',d0,d1));days.push({d:new Date(d0),a:a,b:b});}
   var mxv=0;days.forEach(function(x){mxv=Math.max(mxv,Math.abs(x.a.pnl),Math.abs(x.b.pnl));});
   var bar=function(v){var w=mxv?Math.round(Math.abs(v)/mxv*60):0;return '<span style="display:inline-block;height:7px;width:'+w+'px;border-radius:3px;background:'+(v>=0?'var(--grn)':'var(--red)')+';vertical-align:middle"></span>';};
   h+='<div class="q27-h">Últimos 7 días</div><div class="q27-tbl"><table><tr><th>Día</th><th>Tradicional</th><th>Horario</th></tr>'+days.map(function(x){
-    return '<tr><td>'+('0'+x.d.getDate()).slice(-2)+'/'+('0'+(x.d.getMonth()+1)).slice(-2)+'</td><td style="color:'+audCol(x.a.pnl)+'">'+(x.a.n?audMoney(x.a.pnl)+' '+bar(x.a.pnl):'—')+'</td><td style="color:'+audCol(x.b.pnl)+'">'+(x.b.n?audMoney(x.b.pnl)+' '+bar(x.b.pnl):'—')+'</td></tr>';}).join('')+'</table></div>';
+    return '<tr><td>'+('0'+x.d.getDate()).slice(-2)+'/'+('0'+(x.d.getMonth()+1)).slice(-2)+'</td><td style="color:'+audCol(x.a.pnl)+'">'+(x.a.n?audMoneyC(x.a.pnl)+' '+bar(x.a.pnl):'—')+'</td><td style="color:'+audCol(x.b.pnl)+'">'+(x.b.n?audMoneyC(x.b.pnl)+' '+bar(x.b.pnl):'—')+'</td></tr>';}).join('')+'</table></div>';
   var msg='';
-  if(A.S.n>=20&&B.S.n>=20){var better=B.per>A.per?'el horario':'el tradicional';msg='Por operación rinde mejor <b>'+better+'</b> ('+audMoney(Math.max(A.per,B.per))+' vs '+audMoney(Math.min(A.per,B.per))+'). Con muestras pequeñas la diferencia puede ser azar.';}
+  if(A.S.n>=20&&B.S.n>=20){var better=B.per>A.per?'el horario':'el tradicional';msg='Por operación rinde mejor <b>'+better+'</b> ('+audMoneyC(Math.max(A.per,B.per))+' vs '+audMoneyC(Math.min(A.per,B.per))+'). Con muestras pequeñas la diferencia puede ser azar.';}
   else msg='Faltan operaciones para comparar (mínimo 20 por motor).';
   return h+'<div class="q27-note">'+msg+'</div>';
 }
@@ -7621,7 +7622,7 @@ function q27Alerts(){
     var sev=0,why=[];
     if(z<-1.5){sev=Math.max(sev,2);why.push('acierto reciente '+LQS.pct(pr)+' vs '+LQS.pct(pb)+' histórico');}
     if(streak>=4){sev=Math.max(sev,streak>=6?3:2);why.push(streak+' derrotas seguidas');}
-    if(pnlR<0&&Math.abs(pnlR)>3*Math.max(.35,Math.abs(LQS.sum(os).pnl)/os.length)*5){sev=Math.max(sev,2);why.push('pérdida reciente '+audMoney(pnlR));}
+    if(pnlR<0&&Math.abs(pnlR)>3*Math.max(.35,Math.abs(LQS.sum(os).pnl)/os.length)*5){sev=Math.max(sev,2);why.push('pérdida reciente '+audMoneyC(pnlR));}
     if(sev)out.push({id:id,name:LQS.botName(id),sev:sev,why:why.join(' · '),key:id+':'+os.length});
   });
   return out.sort(function(a,b){return b.sev-a.sev;});
@@ -7681,10 +7682,10 @@ function q27BuildReport(){
   var L=[];L.push('📰 INFORME DEL DÍA · '+new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'}));
   if(!st.n)L.push('Hoy todavía no hay operaciones.');
   else{
-    L.push('Resultado: '+audMoney(st.pnl)+' en '+st.n+' operaciones ('+LQS.pct(st.rate)+' de acierto).');
-    L.push('• Tradicional: '+audMoney(stm.pnl)+' ('+stm.n+' ops)');L.push('• Horario: '+audMoney(sts.pnl)+' ('+sts.n+' ops)');
-    if(sy.n)L.push('Ayer: '+audMoney(sy.pnl)+' en '+sy.n+' ops → hoy '+(st.pnl>=sy.pnl?'mejor':'peor')+' por '+audMoney(Math.abs(st.pnl-sy.pnl)).replace(/^[+-]/,'$').replace('$$','$')+'.');
-    var bt=audByBot(T);if(bt.length){L.push('Mejor bot: '+bt[0].name+' ('+audMoney(bt[0].pnl)+')');if(bt.length>1)L.push('Peor bot: '+bt[bt.length-1].name+' ('+audMoney(bt[bt.length-1].pnl)+')');}
+    L.push('Resultado: '+audMoneyC(st.pnl)+' en '+st.n+' operaciones ('+LQS.pct(st.rate)+' de acierto).');
+    L.push('• Tradicional: '+audMoneyC(stm.pnl)+' ('+stm.n+' ops)');L.push('• Horario: '+audMoneyC(sts.pnl)+' ('+sts.n+' ops)');
+    if(sy.n)L.push('Ayer: '+audMoneyC(sy.pnl)+' en '+sy.n+' ops → hoy '+(st.pnl>=sy.pnl?'mejor':'peor')+' por '+audMoneyC(Math.abs(st.pnl-sy.pnl)).replace(/^[+-]/,'$').replace('$$','$')+'.');
+    var bt=audByBot(T);if(bt.length){L.push('Mejor bot: '+bt[0].name+' ('+audMoneyC(bt[0].pnl)+')');if(bt.length>1)L.push('Peor bot: '+bt[bt.length-1].name+' ('+audMoneyC(bt[bt.length-1].pnl)+')');}
     L.push('Peor racha de derrotas hoy: '+LQS.maxLossStreak(T)+'.');
   }
   L.push('Filtro de seguridad: '+(GCFG.on?'activo (tradicional '+guardName(guardLevel('main'))+', horario '+guardName(guardLevel('sched'))+')':'APAGADO'));
@@ -7824,7 +7825,7 @@ async function q27OosRun(){
     if(R1.error||R2.error){out.innerHTML='<div class="lqx-err">⚠ '+audEsc(R1.error||R2.error)+'</div>';st.textContent='';return;}
     var tr=q27Summ(R1),te=q27Summ(R2),V=q27OosVerdict(tr,te);
     Q27V.val[bot.id||q27G('q27-vbot').value]={ts:Date.now(),asset:asset,tr:{n:tr.n,rate:tr.rate,pnl:tr.pnl,be:tr.be},te:{n:te.n,rate:te.rate,lo:te.lo,hi:te.hi,pnl:te.pnl,be:te.be,worst:te.worst,dd:te.dd},k:V.k};q27SaveVal();
-    var col=function(x){return x>=0?'var(--grn2)':'var(--red2)';},col2=function(S){return '<div class="q27-card"><div class="q27-sub">Operaciones <b>'+S.n+'</b></div><div class="q27-sub">Acierto <b>'+LQS.pct(S.rate)+'</b> ('+LQS.pct(S.lo)+'–'+LQS.pct(S.hi)+')</div><div class="q27-sub">Equilibrio <b>'+LQS.pct(S.be)+'</b></div><div class="q27-sub">Resultado <b style="color:'+col(S.pnl)+'">'+audMoney(S.pnl)+'</b></div><div class="q27-sub">Factor <b>'+(S.pf===Infinity?'∞':S.pf.toFixed(2))+'</b></div><div class="q27-sub">Peor racha <b>'+S.worst+'</b> · caída <b>-$'+S.dd.toFixed(2)+'</b></div></div>';};
+    var col=function(x){return x>=0?'var(--grn2)':'var(--red2)';},col2=function(S){return '<div class="q27-card"><div class="q27-sub">Operaciones <b>'+S.n+'</b></div><div class="q27-sub">Acierto <b>'+LQS.pct(S.rate)+'</b> ('+LQS.pct(S.lo)+'–'+LQS.pct(S.hi)+')</div><div class="q27-sub">Equilibrio <b>'+LQS.pct(S.be)+'</b></div><div class="q27-sub">Resultado <b style="color:'+col(S.pnl)+'">'+audMoneyC(S.pnl)+'</b></div><div class="q27-sub">Factor <b>'+(S.pf===Infinity?'∞':S.pf.toFixed(2))+'</b></div><div class="q27-sub">Peor racha <b>'+S.worst+'</b> · caída <b>-$'+S.dd.toFixed(2)+'</b></div></div>';};
     out.innerHTML='<div class="q27-card" style="margin:8px 0;border-color:'+V.col+'"><b style="color:'+V.col+'">'+V.ico+' '+V.label+'</b><div class="q27-sub">'+audEsc(V.note)+'</div></div>'
       +'<div class="q27-cols"><div><div class="q27-h">Entrenamiento ('+k+' ticks)</div>'+col2(tr)+'<canvas id="q27-eq1" style="width:100%;display:block;margin-top:6px"></canvas></div><div><div class="q27-h">Prueba ('+(P.length-k)+' ticks)</div>'+col2(te)+'<canvas id="q27-eq2" style="width:100%;display:block;margin-top:6px"></canvas></div></div>'
       +'<div class="q27-note">Resultados históricos con pagos estimados: no garantizan el futuro. Una sola prueba puede ser suerte: repítela con otro mercado o rango antes de confiar.</div>';
@@ -8120,10 +8121,10 @@ function q27HistRender(){
   var rows=q27HistFiltered(),S=LQS.sum(rows);
   if(!rows.length){out.innerHTML='<div class="q27-note">No hay operaciones con esos filtros.</div>';return;}
   var eq=[0],t=0;rows.forEach(function(o){t+=Number(o.profit)||0;eq.push(t);});
-  out.innerHTML='<div class="lqx-kpis">'+q27Kpi('Operaciones',S.n)+q27Kpi('Acierto',LQS.pct(S.rate))+q27Kpi('Resultado',audMoney(S.pnl),audCol(S.pnl))+q27Kpi('Peor racha',LQS.maxLossStreak(rows))+'</div>'
+  out.innerHTML='<div class="lqx-kpis">'+q27Kpi('Operaciones',S.n)+q27Kpi('Acierto',LQS.pct(S.rate))+q27Kpi('Resultado',audMoneyC(S.pnl),audCol(S.pnl))+q27Kpi('Peor racha',LQS.maxLossStreak(rows))+'</div>'
    +'<canvas id="h27-eq" style="width:100%;display:block"></canvas>'
    +'<div class="q27-h">Últimas 40 operaciones</div><div class="q27-tbl" style="max-height:340px;overflow-y:auto"><table><tr><th>Hora</th><th>Bot</th><th>Res.</th><th>P/L</th><th></th></tr>'+rows.slice(-40).reverse().map(function(o){
-     return '<tr><td>'+audEsc(o.t||'')+(o.src==='sched'?' ⏰':'')+'</td><td>'+audEsc(LQS.botName(o.strat))+'</td><td>'+(o.res==='WIN'?'✅':'❌')+'</td><td style="color:'+audCol(o.profit)+'">'+audMoney(Number(o.profit)||0)+'</td><td>'+(o.at?'<button type="button" class="q27-btn sm" onclick="q27Note('+o.at+')">'+(Q27N[o.at]?'📝':'＋')+'</button>':'')+'</td></tr>'+(Q27N[o.at]?'<tr><td colspan="5" style="text-align:left;color:var(--t3);white-space:normal">📝 '+audEsc(Q27N[o.at])+'</td></tr>':'');}).join('')+'</table></div>';
+     return '<tr><td>'+audEsc(o.t||'')+(o.src==='sched'?' ⏰':'')+'</td><td>'+audEsc(LQS.botName(o.strat))+'</td><td>'+(o.res==='WIN'?'✅':'❌')+'</td><td style="color:'+audCol(o.profit)+'">'+audMoneyC(Number(o.profit)||0)+'</td><td>'+(o.at?'<button type="button" class="q27-btn sm" onclick="q27Note('+o.at+')">'+(Q27N[o.at]?'📝':'＋')+'</button>':'')+'</td></tr>'+(Q27N[o.at]?'<tr><td colspan="5" style="text-align:left;color:var(--t3);white-space:normal">📝 '+audEsc(Q27N[o.at])+'</td></tr>':'');}).join('')+'</table></div>';
   try{lqxDrawEquity(q27G('h27-eq'),eq,[],{h:140});}catch(e){lqSilent(e,'q27HistRender')}
 }
 function q27HistCsv(){
@@ -8145,7 +8146,7 @@ function q27HistCsv(){
       var ops=LQS.ops('all');if(ops.length<10)return {html:'Necesito al menos 10 operaciones para sugerir una ventana.'};
       var H=q27HourStats(ops),best=null;[2,3,4,6].forEach(function(L){var r=q27BestWindow(H,L,Math.max(10,Math.round(ops.length*.12)));if(r.best&&r.best.pnl>0&&(!best||r.best.sc>best.sc))best=r.best;});
       if(!best)return {html:'Ninguna franja tiene ganancia con muestra suficiente todavía. No forcemos una ventana.'};
-      return {html:'🕐 Mejor ventana según tus datos: <b>'+q27Hh(best.s)+' → '+q27Hh((best.s+best.len)%24)+'</b> ('+best.n+' ops, '+audMoney(best.pnl)+'). Aplícala desde LYCAN AI → Horas.<br><span style="color:var(--t3)">Con pocas operaciones puede ser azar.</span>'};}},
+      return {html:'🕐 Mejor ventana según tus datos: <b>'+q27Hh(best.s)+' → '+q27Hh((best.s+best.len)%24)+'</b> ('+best.n+' ops, '+audMoneyC(best.pnl)+'). Aplícala desde LYCAN AI → Horas.<br><span style="color:var(--t3)">Con pocas operaciones puede ser azar.</span>'};}},
     {n:'q_alertas',re:[/(alerta|deterior|empeor|esta fallando|va mal|bot malo)/],fn:function(){
       var A=q27Alerts();return {html:A.length?'🚨 <b>Alertas</b>:<br>'+A.map(function(a){return (a.sev>=3?'🔴 ':'🟠 ')+audEsc(a.name)+': '+audEsc(a.why);}).join('<br>'):'✅ Ningún bot muestra deterioro con los datos actuales.'};}},
     {n:'q_informe',re:[/(informe|reporte|resumen del dia|como termine|como me fue)/],fn:function(){return {html:audEsc(q27BuildReport()).replace(/\n/g,'<br>')};}},
@@ -8154,7 +8155,7 @@ function q27HistCsv(){
       return {html:'🚦 <b>Semáforo</b>:<br>'+D.map(function(d){return ic[d.lvl]+' '+audEsc(d.name);}).join('<br>')+'<br><span style="color:var(--t3)">Detalle en Laboratorio → Validación.</span>'};}},
     {n:'q_practica',re:[/(practica|paper|sin dinero|simulacion)/],need:1,fn:function(){
       if(!PR.list.length)return {html:'No hay bots en práctica. Agrégalos en Laboratorio → Práctica.'};
-      return {html:'🧪 <b>Práctica</b>:<br>'+PR.list.map(function(E){var X=prEdge(E);return X.ico+' '+audEsc(LQS.botName(E.id))+' · '+E.n+'/'+PR.minOps+' ops · '+audMoney(E.pnl);}).join('<br>')};}}
+      return {html:'🧪 <b>Práctica</b>:<br>'+PR.list.map(function(E){var X=prEdge(E);return X.ico+' '+audEsc(LQS.botName(E.id))+' · '+E.n+'/'+PR.minOps+' ops · '+audMoneyC(E.pnl);}).join('<br>')};}}
   );
 })();
 
@@ -9168,7 +9169,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v67';
+var LQ_VERSION='v4.0';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9373,7 +9374,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v67';
+LQ_VERSION='v4.0';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -11494,8 +11495,7 @@ function lqGpToggle(){var b=document.getElementById('lqGp');if(b)b.style.display
 /* ═══════════════════════════════════════════════════════════════════════
    v67 · GRÁFICO: velas construidas desde los ticks en vivo · zoom (rueda,
    pellizco y botones) · entradas y salidas claras, enlazadas por contrato
-   ═══════════════════════════════════════════════════════════════════════ */
-LQG.live=LQG.live||{};LQG.nView=LQG.nView||null;LQG.curCid=null;LQG.curType=null;LQG.curProfit=null;
+   ═══════════════════════════════════════════════════════════════════════ */LQG.live=LQG.live||{};LQG.nView=LQG.nView||null;LQG.curCid=null;LQG.curType=null;LQG.curProfit=null;
 /* construye velas de 1m, 5m, 30m, 1h y 4h con cada tick que llega */
 function lqTickBuild(price,epoch){
   if(!currentSym||!isFinite(price))return;
@@ -11543,6 +11543,10 @@ function lqMark(kind,price,win){
   };
 })();
 /* ── dibujo ── */
+var LQG_MARK_SECONDS=5;
+/* mientras haya marcas visibles, el gráfico se repinta cada segundo para que desaparezcan a tiempo */
+setInterval(function(){try{if(chartTypeVal==='candles'&&LQG.marks.some(function(m){return Date.now()/1000-m.t<=LQG_MARK_SECONDS+1;}))drawChart();}catch(e){}},1000);
+
 function lqDrawCandles(){
   var W=cv.width,H=cv.height;if(!W||!H||W<10||H<10)return;
   ctx.clearRect(0,0,W,H);var isDark=!lightMode;
@@ -11570,8 +11574,10 @@ function lqDrawCandles(){
   /* ── entradas y salidas ── */
   var idxOf=function(t){var k=-1;for(var i=0;i<view.length;i++){if(t>=view[i].t)k=i;}return (k>=0&&t<view[k].t+LQG.tf)?k:(t>=view[view.length-1].t?view.length-1:-1);};
   var stack={},byCid={};
+  var nowS=Date.now()/1000;
   LQG.marks.forEach(function(m){
     if(m.sym!==currentSym)return;
+    if(nowS-m.t>LQG_MARK_SECONDS)return;   /* solo 5 s en pantalla; el historial se conserva */
     var idx=idxOf(m.t);if(idx<0)return;
     var x=xOf(idx),s=stack[idx]=(stack[idx]||0);stack[idx]++;
     if(m.kind==='in'){
@@ -11635,6 +11641,71 @@ function lqZoomReset(){LQG.nView=null;drawChart();}
     box.appendChild(r);
   };
   var t=0,iv=setInterval(function(){t++;try{row();if(document.getElementById('lqZoomRow')||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},400);
+})();
+
+/* v3.6 · VIDEOS TUTORIALES: el administrador agrega enlaces; la guía de uso los muestra */
+var LQV={list:[]};
+try{var _lv=JSON.parse(localStorage.getItem('lq_videos')||'null');if(Array.isArray(_lv))LQV.list=_lv.slice(0,50);}catch(e){}
+function lqVidSave(){try{localStorage.setItem('lq_videos',JSON.stringify(LQV.list));}catch(e){lqSilent(e,'vid');}}
+/* YouTube y Vimeo se incrustan en la guía; el resto se muestra como enlace */
+function lqVidEmbed(url){
+  var u=String(url||'').trim(),m;
+  if((m=u.match(/(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/)))return 'https://www.youtube-nocookie.com/embed/'+m[1];
+  if((m=u.match(/vimeo\.com\/(?:video\/)?(\d{6,})/)))return 'https://player.vimeo.com/video/'+m[1];
+  return null;
+}
+function lqVidSafeUrl(u){return /^https?:\/\//i.test(String(u))?String(u):'#';}
+function lqVidEsc(s){return String(s||'').replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];});}
+function lqVidAdd(){
+  var g=function(i){return (document.getElementById(i)||{}).value||'';};
+  var t=g('vid-t').trim(),u=g('vid-u').trim(),d=g('vid-d').trim();
+  if(t.length<2){toast('Escribe un título para el video','warn',2500);return;}
+  if(!/^https?:\/\//i.test(u)){toast('El enlace debe empezar con https://','warn',3000);return;}
+  if(LQV.list.length>=50){toast('Máximo 50 videos','warn',2500);return;}
+  LQV.list.push({t:t.slice(0,80),u:u.slice(0,400),d:d.slice(0,300)});lqVidSave();lqVidRender();
+  ['vid-t','vid-u','vid-d'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
+  toast('🎬 Video agregado a la guía','win',2500);
+}
+function lqVidDel(i){if(!confirm('¿Quitar este video de la guía?'))return;LQV.list.splice(i,1);lqVidSave();lqVidRender();}
+/* tarjeta en el panel de administrador */
+function lqVidRender(){
+  var c=document.getElementById('adm-videos');if(!c)return;
+  var rows=LQV.list.map(function(v,i){return '<div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);"><div style="flex:1;min-width:0;"><div style="font-size:12.5px;font-weight:700;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+lqVidEsc(v.t)+'</div><div style="font-size:10.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+lqVidEsc(v.u)+'</div></div><button type="button" class="adm-b" onclick="lqVidDel('+i+')">🗑</button></div>';}).join('');
+  c.innerHTML='<div class="adm-h">🎬 Videos tutoriales</div>'
+   +'<div style="font-size:11px;color:var(--t2);line-height:1.5;margin-bottom:8px;">Agrega enlaces de YouTube o Vimeo (se ven dentro de la guía). Otros enlaces se muestran como botón.</div>'
+   +(rows||'<div style="font-size:11.5px;color:var(--t3);padding:6px 0;">Todavía no hay videos.</div>')
+   +'<div style="margin-top:10px;display:grid;gap:6px;">'
+   +'<input id="vid-t" placeholder="Título del video" maxlength="80" style="padding:9px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:inherit;font-size:13px;">'
+   +'<input id="vid-u" placeholder="https://youtube.com/watch?v=…" maxlength="400" style="padding:9px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:inherit;font-size:13px;">'
+   +'<input id="vid-d" placeholder="Descripción corta (opcional)" maxlength="300" style="padding:9px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:inherit;font-size:13px;">'
+   +'<button type="button" class="adm-b" onclick="lqVidAdd()">➕ Agregar video</button></div>';
+}
+(function(){
+  var t=0,iv=setInterval(function(){t++;try{
+    var dash=document.getElementById('adm-dash');
+    if(dash&&!document.getElementById('adm-videos')){var c=document.createElement('div');c.id='adm-videos';c.className='adm-card';dash.appendChild(c);lqVidRender();}
+    if(t>200)clearInterval(iv);}catch(e){clearInterval(iv);}},500);
+})();
+/* sección «Videos tutoriales» dentro de la guía de uso (se actualiza al abrirla) */
+function lqVidGuideHtml(){
+  if(!LQV.list.length)return '<p>Todavía no hay videos tutoriales. El administrador puede agregarlos desde su panel.</p>';
+  return LQV.list.map(function(v){
+    var emb=lqVidEmbed(v.u);
+    var media=emb?'<div style="position:relative;padding-top:56.25%;margin:8px 0;border-radius:10px;overflow:hidden;border:1px solid var(--bd2);"><iframe src="'+lqVidEmbed(v.u)+'" title="'+lqVidEsc(v.t)+'" loading="lazy" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>'
+                :'<a href="'+lqVidSafeUrl(v.u)+'" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0;padding:9px 12px;border-radius:10px;border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-weight:700;">▶ Abrir video</a>';
+    return '<h3>🎬 '+lqVidEsc(v.t)+'</h3>'+(v.d?'<p>'+lqVidEsc(v.d)+'</p>':'')+media;
+  }).join('');
+}
+(function(){
+  var sec=function(){
+    if(typeof GUIDE==='undefined')return;
+    var e=GUIDE.filter(function(x){return x.id==='videos';})[0];
+    if(!e){e={id:'videos',ico:'🎬',t:'23. Videos tutoriales',h:''};GUIDE.push(e);}
+    e.h=lqVidGuideHtml();
+  };
+  sec();
+  var _gr=gdRender;
+  gdRender=function(){sec();return _gr.apply(this,arguments);};
 })();
 </script>
 </body>
