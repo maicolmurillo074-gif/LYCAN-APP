@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v4.1.2 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v4.3.2 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1062,6 +1062,40 @@ body.light #bSum{background:rgba(255,255,255,.95);}
 /* v65 · PC: barra superior que se ajusta; el botón de tema no se muestra */
 #dnav{flex-wrap:wrap !important;row-gap:4px;align-items:center;}
 #themeBtn{display:none !important;}
+
+/* ═══ v4.2 · barra, Trading y Objetivo ═══ */
+.bni-admin .ic{width:30px;height:30px;display:flex;align-items:center;justify-content:center;}
+.trd-tabs{display:flex;gap:6px;margin:4px 0 10px;overflow-x:auto;scrollbar-width:none;}
+.trd-tabs::-webkit-scrollbar{display:none;}
+.trd-t{flex:1 0 auto;padding:9px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.trd-t.on{border-color:var(--gold);color:var(--gold2);background:rgba(245,158,11,.12);}
+.obj-hero{background:var(--s1);border:1px solid var(--bd2);border-radius:16px;padding:14px;margin-bottom:10px;}
+.obj-k{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;}
+.obj-big{font-size:30px;font-weight:800;font-family:'JetBrains Mono',monospace;margin:2px 0 8px;}
+.obj-bar{height:8px;border-radius:4px;background:var(--s3,#111);overflow:hidden;}
+.obj-bar span{display:block;height:100%;background:linear-gradient(90deg,#D97706,#F59E0B);}
+.obj-row{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--t2);margin-top:6px;flex-wrap:wrap;}
+.obj-st{font-size:12px;color:var(--t2);margin:8px 2px;}
+.obj-st .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--t3);margin-right:4px;}
+.obj-st .dot.on{background:var(--grn2);box-shadow:0 0 8px var(--grn2);}
+.obj-btns{display:flex;gap:8px;margin-bottom:10px;}
+.obj-go{flex:1;padding:13px;border-radius:14px;border:1px solid var(--gold);background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;}
+.obj-go.stop{background:rgba(239,68,68,.12);color:var(--red2);border-color:rgba(239,68,68,.6);}
+.obj-rs{padding:13px 14px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;}
+.obj-rs:disabled,.obj-go:disabled{opacity:.5;}
+.obj-card{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;}
+.obj-h{font-size:12.5px;font-weight:800;color:var(--t1);margin-bottom:8px;}
+.obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.obj-grid .lb{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;}
+.obj-grid .in{width:100%;padding:9px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:'JetBrains Mono',monospace;font-size:13px;box-sizing:border-box;}
+.obj-note{font-size:11px;color:var(--t3);line-height:1.5;margin-top:10px;}
+.lg{font-size:11.5px;color:var(--t2);padding:5px 0;border-bottom:1px solid var(--bd);font-family:'JetBrains Mono',monospace;}
+
+/* v4.2.1 */
+.trd-tabs{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:6px;padding:8px 10px 8px;margin:0 0 6px;overflow-x:auto;scrollbar-width:none;}
+.trd-t{flex:1 0 auto;padding:9px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+.trd-t.on{border-color:var(--gold) !important;color:var(--gold2) !important;background:rgba(245,158,11,.14) !important;}
+#bni-admin .ic img{border:none;}
 </style>
 </head>
 <body>
@@ -9169,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v4.1.2';
+var LQ_VERSION='v4.3.2';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9374,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v4.1.2';
+LQ_VERSION='v4.3.2';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -11873,6 +11907,340 @@ function lqVidesView(){
       +'<a href="'+lqVidSafeUrl(v.u)+'" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0;padding:9px 12px;border-radius:10px;border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-weight:700;">▶ Ver en YouTube</a></div>';
   }).join('');
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v4.2 · barra nueva (Inicio · Trading · Admin · Conectar · Más) ·
+   pestaña Trading (Panel T · Horario · Objetivo) · bot Objetivo (divisas,
+   sin martingala, horario de mercado, hora de Bogotá)
+   ═══════════════════════════════════════════════════════════════════════ */
+var OBJ_SYM='frxEURUSD';
+var OBJ={cfg:{capital:50,goal:100,freno:20,risk:2,maxOps:4,dur:5},bal:null,dayKey:'',dayPnl:0,dayOps:0,pnl:0,
+  running:false,pxs:[],open:null,pending:null,lastOpAt:0,status:'Detenido',log:[]};
+try{var _ob=JSON.parse(localStorage.getItem('lq_obj')||'null');if(_ob&&typeof _ob==='object'){OBJ.cfg=Object.assign(OBJ.cfg,_ob.cfg||{});OBJ.bal=_ob.bal;OBJ.dayKey=_ob.dayKey||'';OBJ.dayPnl=+_ob.dayPnl||0;OBJ.dayOps=+_ob.dayOps||0;OBJ.pnl=+_ob.pnl||0;OBJ.log=(_ob.log||[]).slice(-30);}}catch(e){}
+function objSave(){try{localStorage.setItem('lq_obj',JSON.stringify({cfg:OBJ.cfg,bal:OBJ.bal,dayKey:OBJ.dayKey,dayPnl:OBJ.dayPnl,dayOps:OBJ.dayOps,pnl:OBJ.pnl,log:OBJ.log.slice(-30)}));}catch(e){}}
+function objNow(){return window.__objNow||new Date();}
+function objLog(t){OBJ.log.push(new Date(Date.now()-5*3600e3).toISOString().slice(11,16)+'  '+t);if(OBJ.log.length>30)OBJ.log.splice(0,OBJ.log.length-30);objSave();}
+/* Horario de mercado (UTC): cierre de fin de semana y pausa diaria de 21:55 a 22:10. */
+function objMarketOk(d,durMin){
+  var m=d.getUTCDay()*1440+d.getUTCHours()*60+d.getUTCMinutes();
+  var closed=function(x){x=((x%10080)+10080)%10080;var day=Math.floor(x/1440),mm=x%1440;
+    if(day===5&&mm>=1315)return true;          /* viernes desde 21:55 */
+    if(day===6)return true;                    /* sábado */
+    if(day===0&&mm<1325)return true;           /* domingo hasta 22:05 */
+    if(day>=1&&day<=4&&mm>=1315&&mm<1330)return true; /* pausa diaria */
+    return false;};
+  if(closed(m))return false;
+  for(var k=1;k<=7*1440;k++){if(closed(m+k)){return k>=durMin+2;}}
+  return true;
+}
+/* Estrategia: cruce EMA 20/50 con pendiente a favor y volatilidad normal */
+function objSignal(px){
+  if(!px||px.length<60)return null;
+  var ema=function(a,p){var k=2/(p+1),e=a[0];for(var i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e;};
+  var e20=ema(px.slice(-40),20),e50=ema(px,50),e20b=ema(px.slice(-43,-3),20);
+  var mv=function(a,n){var s=0,c=0;for(var i=Math.max(1,a.length-n);i<a.length;i++){s+=Math.abs(a[i]-a[i-1]);c++;}return c?s/c:0;};
+  var v=mv(px,20),vb=mv(px,100)||v;
+  if(vb>0&&(v<0.4*vb||v>2*vb))return null;
+  var gap=Math.abs(e20-e50);if(gap<0.5*v)return null;   /* medias demasiado juntas: sin dirección clara */
+  if(e20>e50&&e20>e20b)return 'CALL';
+  if(e20<e50&&e20<e20b)return 'PUT';
+  return null;
+}
+function objAvailable(){return OBJ.bal===null?OBJ.cfg.capital:OBJ.bal;}
+function objDayRoll(){var k=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);if(OBJ.dayKey!==k){OBJ.dayKey=k;OBJ.dayPnl=0;OBJ.dayOps=0;}}
+function objStop(msg){OBJ.running=false;OBJ.pending=null;OBJ.status=msg;objLog('⏹ '+msg);try{ws&&ws.readyState===1&&ws.send(JSON.stringify({forget_all:'ticks'}));}catch(e){}objRender();}
+function objStart(){
+  if(!connected||!ws||ws.readyState!==1){toast('Conecta primero (botón Conectar)','warn',3000);return;}
+  if(env!=='demo'){if(!confirm('Vas a iniciar el Objetivo en cuenta REAL con dinero real. ¿Confirmas?'))return;}
+  objDayRoll();
+  if(OBJ.bal===null)OBJ.bal=OBJ.cfg.capital;
+  if(OBJ.bal>=OBJ.cfg.goal){toast('Ya alcanzaste la meta. Reinicia el capital para seguir.','info',3000);return;}
+  OBJ.running=true;OBJ.status='Analizando '+OBJ_SYM;OBJ.pxs=[];
+  try{ws.send(JSON.stringify({ticks:OBJ_SYM,subscribe:1,passthrough:{obj:1,step:'tick'}}));}catch(e){lqSilent(e,'obj');}
+  objLog('▶ Iniciado en '+(env==='demo'?'DEMO':'REAL')+' · capital $'+OBJ.bal.toFixed(2));objRender();
+}
+function objToggle(){if(OBJ.running)objStop('Detenido por ti');else objStart();}
+function objReset(){if(OBJ.running){toast('Detén el Objetivo antes de reiniciar','warn',2500);return;}if(!confirm('¿Reiniciar el capital a $'+OBJ.cfg.capital+'? Se conserva el historial.'))return;OBJ.bal=OBJ.cfg.capital;OBJ.dayPnl=0;OBJ.dayOps=0;OBJ.status='Detenido';objLog('↺ Capital reiniciado a $'+OBJ.cfg.capital);objRender();}
+function objSetCfg(k,v){var n=+v;if(!isFinite(n)||n<=0)return;OBJ.cfg[k]=n;objSave();objRender();}
+/* Entrada: propuesta → compra. Una operación a la vez. */
+function objTick(){
+  if(!OBJ.running||OBJ.open||OBJ.pending)return;
+  objDayRoll();
+  var c=OBJ.cfg,bal=objAvailable();
+  if(bal>=c.goal){objStop('Meta alcanzada ($'+bal.toFixed(2)+')');return;}
+  if(OBJ.dayPnl<=-c.freno){objStop('Freno de pérdida del día (−$'+c.freno+')');return;}
+  if(OBJ.dayOps>=c.maxOps){OBJ.status='Máximo de '+c.maxOps+' operaciones del día: espera a mañana';objRender();return;}
+  if(Date.now()-OBJ.lastOpAt<60000){OBJ.status='Esperando un minuto entre operaciones';return;}
+  if(!objMarketOk(objNow(),c.dur)){OBJ.status='Mercado cerrado o sin tiempo para '+c.dur+' min: no abre contratos';return;}
+  var dir=objSignal(OBJ.pxs);
+  if(!dir){OBJ.status='Sin señal de calidad';return;}
+  var stake=Math.max(0.35,Math.round(bal*c.risk)/100);
+  if(stake>bal){OBJ.status='Saldo insuficiente para la apuesta mínima';return;}
+  OBJ.pending={dir:dir,stake:stake};OBJ.status='Pidiendo precio: '+(dir==='CALL'?'subida':'bajada')+' $'+stake.toFixed(2);
+  try{ws.send(JSON.stringify({proposal:1,amount:stake,basis:'stake',contract_type:dir,currency:'USD',duration:c.dur,duration_unit:'m',symbol:OBJ_SYM,passthrough:{obj:1,step:'prop'}}));}catch(e){lqSilent(e,'obj');OBJ.pending=null;}
+  objRender();
+}
+/* Respuestas de Deriv al motor Objetivo (solo las que llevan passthrough.obj) */
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      var pt=d&&d.passthrough;
+      if(pt&&pt.obj){
+        if(d.error){objLog('⚠ '+(d.error.message||'error de Deriv'));OBJ.pending=null;OBJ.open=null;objRender();}
+        else if(pt.step==='tick'&&d.tick){OBJ.pxs.push(+d.tick.quote);if(OBJ.pxs.length>200)OBJ.pxs.shift();objTick();}
+        else if(pt.step==='prop'&&d.proposal&&OBJ.pending){
+          ws.send(JSON.stringify({buy:d.proposal.id,price:d.proposal.ask_price,passthrough:{obj:1,step:'buy'}}));
+        }
+        else if(pt.step==='buy'&&d.buy&&OBJ.pending){
+          OBJ.open={cid:d.buy.contract_id,dir:OBJ.pending.dir,stake:OBJ.pending.stake,t:Date.now()};
+          OBJ.pending=null;OBJ.dayOps++;OBJ.lastOpAt=Date.now();
+          ws.send(JSON.stringify({proposal_open_contract:1,contract_id:d.buy.contract_id,subscribe:1,passthrough:{obj:1,step:'poc'}}));
+          objLog('▶ Entrada '+OBJ.open.dir+' $'+OBJ.open.stake.toFixed(2)+' ('+OBJ_SYM+')');objRender();
+        }
+        else if(pt.step==='poc'&&d.proposal_open_contract&&OBJ.open&&d.proposal_open_contract.contract_id===OBJ.open.cid){
+          var c=d.proposal_open_contract;
+          if(c.is_sold===1||c.is_sold===true){
+            var p=+c.profit||0;OBJ.bal=objAvailable()+p;OBJ.pnl+=p;OBJ.dayPnl+=p;
+            opHistory.push({n:opHistory.length+1,sym:OBJ_SYM,strat:'objetivo',src:'obj',type:OBJ.open.dir,res:p>0?'WIN':'LOSS',stk:OBJ.open.stake,profit:p,t:new Date(Date.now()-5*3600e3).toISOString().slice(11,19),at:Date.now()});
+            try{saveSession();}catch(e){}
+            objLog((p>=0?'✅ Ganada ':'❌ Perdida ')+(p>=0?'+':'')+'$'+p.toFixed(2)+' · saldo $'+OBJ.bal.toFixed(2));
+            OBJ.open=null;
+            if(d.subscription&&d.subscription.id)ws.send(JSON.stringify({forget:d.subscription.id}));
+            objRender();
+          }
+        }
+      }
+    }catch(e){lqSilent(e,'obj');}
+    if(d&&d.passthrough&&d.passthrough.obj)return;
+    return _hm.apply(this,arguments);
+  };
+})();
+/* ── pantalla Objetivo ── */
+function objRender(){
+  var b=document.getElementById('obj-body');if(!b)return;
+  var c=OBJ.cfg,bal=objAvailable(),pct=Math.max(0,Math.min(100,((bal-c.capital)/(c.goal-c.capital))*100));
+  var inp=function(k,lab,v,st){return '<div><div class="lb">'+lab+'</div><input type="number" step="0.01" value="'+v+'" '+(OBJ.running?'disabled':'')+' onchange="objSetCfg(\''+k+'\',this.value)" class="in"></div>';};
+  var lastLog=OBJ.log.slice(-12).reverse().map(function(x){return '<div class="lg">'+x.replace(/[<>&]/g,'')+'</div>';}).join('')||'<div class="lg" style="color:var(--t3)">Sin actividad todavía.</div>';
+  b.innerHTML='<div class="obj-hero"><div class="obj-k">Saldo</div><div class="obj-big" style="color:'+(bal>=c.capital?'var(--grn2)':'var(--red2)')+'">$'+bal.toFixed(2)+'</div>'
+   +'<div class="obj-bar"><span style="width:'+pct.toFixed(0)+'%"></span></div>'
+   +'<div class="obj-row"><span>Meta $'+c.goal+'</span><span>Freno −$'+c.freno+'</span></div>'
+   +'<div class="obj-row"><span>P&L total <b style="color:'+(OBJ.pnl>=0?'var(--grn2)':'var(--red2)')+'">'+(OBJ.pnl>=0?'+':'')+'$'+OBJ.pnl.toFixed(2)+'</b></span><span>Hoy <b style="color:'+(OBJ.dayPnl>=0?'var(--grn2)':'var(--red2)')+'">'+(OBJ.dayPnl>=0?'+':'')+'$'+OBJ.dayPnl.toFixed(2)+'</b> · '+OBJ.dayOps+'/'+c.maxOps+' ops</span></div></div>'
+   +'<div class="obj-st"><span class="dot '+(OBJ.running?'on':'')+'"></span> '+(OBJ.running?'ACTIVO':'DETENIDO')+' · '+OBJ.status+'</div>'
+   +'<div class="obj-btns"><button type="button" class="obj-go '+(OBJ.running?'stop':'')+'" onclick="objToggle()">'+(OBJ.running?'⏹ Detener':'▶ Iniciar')+'</button><button type="button" class="obj-rs" onclick="objReset()" '+(OBJ.running?'disabled':'')+'>↺ Reiniciar capital</button></div>'
+   +'<div class="obj-card"><div class="obj-h">Configuración</div><div class="obj-grid">'
+   +inp('capital','Capital inicial ($)',c.capital)+inp('goal','Meta ($)',c.goal)+inp('freno','Freno de pérdida ($)',c.freno)+inp('risk','Riesgo por operación (%)',c.risk)+inp('maxOps','Máx. operaciones/día',c.maxOps)+inp('dur','Duración (minutos)',c.dur)
+   +'</div><div class="obj-note">Mercado: EUR/USD · Estrategia: cruce EMA 20/50 con pendiente y volatilidad normal · Sin martingala · Hora de Bogotá · Modo: '+(env==='demo'?'DEMO':'REAL')+'</div></div>'
+   +'<div class="obj-card"><div class="obj-h">Registro</div>'+lastLog+'</div>';
+}
+/* ── barra nueva, pestaña Trading y página Objetivo ── */
+function trdGo(id){
+  if(id==='obj'){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});var o=document.getElementById('pg-obj');if(o){o.classList.add('on');objRender();}document.querySelectorAll('.nt,.bni').forEach(function(t){t.classList.toggle('on',t.dataset.p==='obj'||t.dataset.p==='trading');});return;}
+  goPage(id);
+}
+function lqNavBuild(){
+  var bar=document.getElementById('bnav');if(!bar||bar.getAttribute('data-v42'))return false;
+  var find=function(sel){return bar.querySelector(sel);};
+  var oldBots=find('[data-p="bots"]'),oldHor=find('[data-p="horario"]'),trade=find('[data-p="trade"]'),api=find('.bni-api');
+  if(oldBots)oldBots.remove();if(oldHor)oldHor.remove();
+  var tr=document.createElement('button');tr.className='bni';tr.dataset.p='trading';tr.innerHTML='<span class="ic"><span style="font-size:20px;line-height:1">📊</span></span><span>Trading</span>';tr.onclick=function(){trdGo('bots');};
+  var ad=document.createElement('button');ad.className='bni bni-admin';ad.id='bni-admin';ad.onclick=function(){if(isAdmin){showAdminPanel();}else{openMoreMenu();setTimeout(function(){try{lqProfToggle();}catch(e){}},250);}};
+  if(trade)trade.insertAdjacentElement('afterend',tr);
+  tr.insertAdjacentElement('afterend',ad);
+  bar.setAttribute('data-v42','1');
+  lqAdminAvatar();
+  return true;
+}
+function lqAdminAvatar(){
+  var ad=document.getElementById('bni-admin');if(!ad)return;
+  var img=currentUser&&currentUser.avatar?'<img src="'+currentUser.avatar+'" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);">':'<span style="font-size:20px;line-height:1">🐺</span>';
+  ad.innerHTML='<span class="ic">'+img+'</span><span>'+(isAdmin?'Admin':'Perfil')+'</span>';
+}
+function lqTrdTabs(){
+  var h='<div class="trd-tabs">'+[['bots','📊 Panel T'],['horario','⏰ Horario'],['obj','🎯 Objetivo']].map(function(t){return '<button type="button" class="trd-t" data-trd="'+t[0]+'" onclick="trdGo(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';
+  ['pg-bots','pg-horario','pg-obj'].forEach(function(id){var p=document.getElementById(id);if(!p||p.querySelector('.trd-tabs'))return;var w=p.querySelector('.pgi')||p;w.insertAdjacentHTML('afterbegin',h);});
+  document.querySelectorAll('.trd-t').forEach(function(b){b.classList.toggle('on',false);});
+}
+function lqObjPage(){
+  if(document.getElementById('pg-obj'))return true;
+  var ref=document.getElementById('pg-horario');if(!ref)return false;
+  var p=document.createElement('div');p.className='page';p.id='pg-obj';
+  p.innerHTML='<div class="pgi" style="padding:12px 12px 120px;"><div id="obj-body"></div></div>';
+  ref.insertAdjacentElement('afterend',p);objRender();return true;
+}
+(function(){
+  var _gp=goPage;
+  goPage=function(id){
+    var r=_gp.apply(this,arguments);
+    try{
+      var trd=(id==='bots'||id==='horario'||id==='obj');
+      document.querySelectorAll('.bni').forEach(function(t){if(t.dataset.p==='trading')t.classList.toggle('on',trd);});
+      document.querySelectorAll('.trd-t').forEach(function(t){t.classList.toggle('on',t.dataset.trd===id);});
+    }catch(e){}
+    return r;
+  };
+  var t=0,iv=setInterval(function(){t++;try{var a=lqNavBuild(),b=lqObjPage();if(b)lqTrdTabs();if((a&&b)||t>60)clearInterval(iv);}catch(e){clearInterval(iv);}},300);
+  setInterval(lqAdminAvatar,1000);
+})();
+
+/* v4.2.1 · correcciones: iconos monocromos en la barra · selector de Trading arriba y fijo · Objetivo se marca */
+var LQ_ICO_TRADING='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>';
+var LQ_ICO_ADMIN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.4-2.2 3.4-3.2 5.5-3.2s4.1 1 5.5 3.2"/></svg>';
+function lqAdminAvatar(){
+  var ad=document.getElementById('bni-admin');if(!ad)return;
+  var inner=currentUser&&currentUser.avatar
+    ?'<img src="'+currentUser.avatar+'" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;">'
+    :LQ_ICO_ADMIN;
+  var html='<span class="ic">'+inner+'</span><span>'+(isAdmin?'Admin':'Perfil')+'</span>';
+  if(ad.getAttribute('data-html')!==html){ad.innerHTML=html;ad.setAttribute('data-html',html);}
+}
+(function(){
+  var fixNav=function(){
+    var tr=document.querySelector('#bnav [data-p="trading"]');if(!tr)return;
+    if(tr.getAttribute('data-ico')!=='1'){tr.innerHTML='<span class="ic">'+LQ_ICO_TRADING+'</span><span>Trading</span>';tr.setAttribute('data-ico','1');}
+  };
+  fixNav();setInterval(function(){try{fixNav();lqAdminAvatar();}catch(e){}},800);
+})();
+/* selector Trading arriba de cada página y fijo al desplazarse */
+function lqTrdTabs(){
+  var h=[['bots','📊 Panel T'],['horario','⏰ Horario'],['obj','🎯 Objetivo']];
+  ['pg-bots','pg-horario','pg-obj'].forEach(function(id){
+    var p=document.getElementById(id);if(!p)return;
+    var old=p.querySelector(':scope > .trd-tabs');if(old)old.remove();
+    var box=document.createElement('div');box.className='trd-tabs';
+    box.innerHTML=h.map(function(t){return '<button type="button" class="trd-t" data-trd="'+t[0]+'" onclick="trdGo(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
+    p.insertBefore(box,p.firstChild);
+    box.querySelectorAll('.trd-t').forEach(function(b){b.classList.toggle('on',b.dataset.trd===id.replace('pg-','').replace('bots','bots'));});
+  });
+}
+/* al entrar a Objetivo se marca su botón (antes no se marcaba porque no pasaba por goPage) */
+(function(){
+  var _tg=trdGo;
+  trdGo=function(id){
+    var r=_tg.apply(this,arguments);
+    try{document.querySelectorAll('.trd-t').forEach(function(b){b.classList.toggle('on',b.dataset.trd===id);});}catch(e){}
+    return r;
+  };
+})();
+
+/* v4.3 · Objetivo: mercados (divisas y materias primas) · estado del bot · selector de Trading visible arriba */
+var OBJ_MARKETS=[
+ {g:'Divisas',s:'frxEURUSD',n:'EUR/USD'},{g:'Divisas',s:'frxGBPUSD',n:'GBP/USD'},{g:'Divisas',s:'frxAUDUSD',n:'AUD/USD'},{g:'Divisas',s:'frxUSDJPY',n:'USD/JPY'},
+ {g:'Materias primas',s:'frxXAUUSD',n:'Oro (XAU/USD)'},{g:'Materias primas',s:'frxXAGUSD',n:'Plata (XAG/USD)'}];
+OBJ.cfg.market=OBJ.cfg.market||'frxEURUSD';
+OBJ.state=OBJ.state||'idle';
+OBJ_SYM=OBJ.cfg.market;
+function objMarketName(s){var m=OBJ_MARKETS.filter(function(x){return x.s===s;})[0];return m?m.n:s;}
+function objSetMarket(s){
+  if(OBJ.running){toast('Detén el Objetivo antes de cambiar de mercado','warn',2600);objRender();return;}
+  OBJ.cfg.market=s;OBJ_SYM=s;objSave();objRender();
+}
+function objSetState(st,txt){OBJ.state=st;if(txt!==undefined)OBJ.status=txt;}
+/* el estado se actualiza con cada paso del motor */
+(function(){
+  var _tick=objTick;
+  objTick=function(){
+    var r=_tick.apply(this,arguments);
+    try{
+      if(!OBJ.running){objSetState('stopped');return r;}
+      if(OBJ.open){objSetState('operating','Operando: contrato abierto en '+objMarketName(OBJ.cfg.market));}
+      else if(!objMarketOk(objNow(),OBJ.cfg.dur)){objSetState('closed','Mercado cerrado o sin tiempo para '+OBJ.cfg.dur+' min');}
+      else if(OBJ.state!=='error'&&OBJ.state!=='operating'){objSetState('analyzing','Analizando '+objMarketName(OBJ.cfg.market)+': buscando señal');}
+    }catch(e){}
+    return r;
+  };
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{if(d&&d.error&&d.passthrough&&d.passthrough.obj){objSetState('error','Error de Deriv: '+(d.error.message||'desconocido')+'. Revisa la conexión o el token.');}}catch(e){}
+    var r=_hm.apply(this,arguments);
+    try{if(OBJ.open&&OBJ.state!=='error'){objSetState('operating','Operando: contrato abierto en '+objMarketName(OBJ.cfg.market));objRender();}}catch(e){}
+    return r;
+  };
+})();
+function objStateHtml(){
+  var m={idle:['#94A3B8','DETENIDO'],stopped:['#94A3B8','DETENIDO'],analyzing:['#F59E0B','ANALIZANDO'],operating:['#34D399','OPERANDO'],error:['#F87171','ERROR'],closed:['#60A5FA','MERCADO CERRADO']}[OBJ.state]||['#94A3B8','DETENIDO'];
+  return '<span class="obj-pill" style="border-color:'+m[0]+';color:'+m[0]+'"><span class="obj-pd" style="background:'+m[0]+'"></span>'+m[1]+'</span> <span class="obj-st-t">'+OBJ.status+'</span>';
+}
+/* pantalla: selector de mercado (divisas / materias primas) + estado */
+function objRender(){
+  var b=document.getElementById('obj-body');if(!b)return;
+  var c=OBJ.cfg,bal=objAvailable(),pct=Math.max(0,Math.min(100,((bal-c.capital)/(c.goal-c.capital))*100));
+  var inp=function(k,lab,v){return '<div><div class="lb">'+lab+'</div><input type="number" step="0.01" value="'+v+'" '+(OBJ.running?'disabled':'')+' onchange="objSetCfg(\''+k+'\',this.value)" class="in"></div>';};
+  var groups=['Divisas','Materias primas'];
+  var mk='<select class="in" '+(OBJ.running?'disabled':'')+' onchange="objSetMarket(this.value)" style="width:100%;">'
+    +groups.map(function(g){return '<optgroup label="'+g+'">'+OBJ_MARKETS.filter(function(x){return x.g===g;}).map(function(x){return '<option value="'+x.s+'"'+(x.s===c.market?' selected':'')+'>'+x.n+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>';
+  var lastLog=OBJ.log.slice(-12).reverse().map(function(x){return '<div class="lg">'+x.replace(/[<>&]/g,'')+'</div>';}).join('')||'<div class="lg" style="color:var(--t3)">Sin actividad todavía.</div>';
+  b.innerHTML='<div class="obj-hero"><div class="obj-k">Saldo</div><div class="obj-big" style="color:'+(bal>=c.capital?'var(--grn2)':'var(--red2)')+'">$'+bal.toFixed(2)+'</div>'
+   +'<div class="obj-bar"><span style="width:'+pct.toFixed(0)+'%"></span></div>'
+   +'<div class="obj-row"><span>Meta $'+c.goal+'</span><span>Freno −$'+c.freno+'</span></div>'
+   +'<div class="obj-row"><span>P&L total <b style="color:'+(OBJ.pnl>=0?'var(--grn2)':'var(--red2)')+'">'+(OBJ.pnl>=0?'+':'')+'$'+OBJ.pnl.toFixed(2)+'</b></span><span>Hoy <b style="color:'+(OBJ.dayPnl>=0?'var(--grn2)':'var(--red2)')+'">'+(OBJ.dayPnl>=0?'+':'')+'$'+OBJ.dayPnl.toFixed(2)+'</b> · '+OBJ.dayOps+'/'+c.maxOps+' ops</span></div></div>'
+   +'<div class="obj-estado">'+objStateHtml()+'</div>'
+   +'<div class="obj-btns"><button type="button" class="obj-go '+(OBJ.running?'stop':'')+'" onclick="objToggle()">'+(OBJ.running?'⏹ Detener':'▶ Iniciar')+'</button><button type="button" class="obj-rs" onclick="objReset()" '+(OBJ.running?'disabled':'')+'>↺ Reiniciar capital</button></div>'
+   +'<div class="obj-card"><div class="obj-h">Mercado</div>'+mk+'<div class="obj-note">Divisas y materias primas de Deriv. El mercado elegido se usa al iniciar; cámbialo solo con el Objetivo detenido.</div></div>'
+   +'<div class="obj-card"><div class="obj-h">Configuración</div><div class="obj-grid">'
+   +inp('capital','Capital inicial ($)',c.capital)+inp('goal','Meta ($)',c.goal)+inp('freno','Freno de pérdida ($)',c.freno)+inp('risk','Riesgo por operación (%)',c.risk)+inp('maxOps','Máx. operaciones/día',c.maxOps)+inp('dur','Duración (minutos)',c.dur)
+   +'</div><div class="obj-note">Estrategia: cruce EMA 20/50 con pendiente y volatilidad normal · Sin martingala · Hora de Bogotá · Modo: '+(env==='demo'?'DEMO':'REAL')+'</div></div>'
+   +'<div class="obj-card"><div class="obj-h">Registro</div>'+lastLog+'</div>';
+}
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.obj-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid;border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;letter-spacing:.6px;}.obj-pd{width:7px;height:7px;border-radius:50%;}.obj-st-t{font-size:12px;color:var(--t2);}.obj-estado{margin:8px 2px 10px;line-height:1.5;}'
+   +'.trd-tabs{position:static !important;top:auto !important;background:transparent !important;padding:4px 10px 8px !important;}';
+  document.head.appendChild(st);
+})();
+/* al iniciar, el estado pasa a ANALIZANDO de inmediato */
+(function(){
+  var _st=objStart;
+  objStart=function(){var r=_st.apply(this,arguments);try{if(OBJ.running)objSetState('analyzing','Analizando '+objMarketName(OBJ.cfg.market)+': esperando datos del mercado');objRender();}catch(e){}return r;};
+})();
+
+/* v4.3.1 · selector de Trading como Ayuda y tutorial: título y botones grandes arriba, sin tapar */
+function lqTrdTabs(){
+  var h=[['bots','📊 Panel T'],['horario','⏰ Horario'],['obj','🎯 Objetivo']];
+  ['pg-bots','pg-horario','pg-obj'].forEach(function(id){
+    var p=document.getElementById(id);if(!p)return;
+    p.querySelectorAll(':scope > .trd-wrap, :scope .trd-tabs').forEach(function(x){x.remove();});
+    var w=document.createElement('div');w.className='trd-wrap';
+    w.innerHTML='<div class="trd-ht">📊 Trading</div><div class="trd-tabs">'
+      +h.map(function(t){return '<button type="button" class="trd-t'+(t[0]===id.replace('pg-','').replace('bots','bots')?' on':'')+'" data-trd="'+t[0]+'" onclick="trdGo(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';
+    p.insertBefore(w,p.firstChild);
+  });
+}
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.trd-wrap{position:relative;z-index:20;background:var(--bg);padding:12px 12px 14px;margin:0;}'
+   +'.trd-ht{font-size:17px;font-weight:800;color:var(--t1);margin:0 2px 10px;}'
+   +'.trd-tabs{display:flex;gap:8px;}'
+   +'.trd-tabs .trd-t{flex:1;padding:13px 6px;border-radius:18px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center;}'
+   +'.trd-tabs .trd-t.on{border-color:var(--gold) !important;color:var(--gold2) !important;background:rgba(245,158,11,.12) !important;}';
+  document.head.appendChild(st);
+  var _tg=trdGo;
+  trdGo=function(id){var r=_tg.apply(this,arguments);try{document.querySelectorAll('.trd-t').forEach(function(b){b.classList.toggle('on',b.dataset.trd===id);});}catch(e){}return r;};
+  setTimeout(function(){try{lqTrdTabs();}catch(e){}},600);
+})();
+
+/* v4.3.2 · sin modo lectura · Admin junto a Conectar, con el mismo tamaño que los demás iconos */
+function lqQuitReadMode(){
+  document.querySelectorAll('.aud-h').forEach(function(h){
+    if(/solo lectura/i.test(h.textContent)){var s=h.parentElement;if(s&&s.parentElement)s.remove();else h.remove();}
+  });
+  document.querySelectorAll('button').forEach(function(b){if(/solo lectura/i.test(b.textContent))b.remove();});
+}
+setInterval(lqQuitReadMode,1500);
+function lqNavOrder(){
+  var bar=document.getElementById('bnav');if(!bar)return;
+  var ad=document.getElementById('bni-admin'),api=bar.querySelector('.bni-api');
+  if(ad&&api&&ad.previousElementSibling!==api)api.insertAdjacentElement('afterend',ad);
+}
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#bni-admin .ic{font-size:20px;line-height:1.2;display:flex;align-items:center;justify-content:center;width:auto;height:auto;}'
+   +'#bni-admin .ic svg{width:22px;height:22px;display:block;}'
+   +'#bni-admin .ic img{width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;border:1px solid var(--bd2);}';
+  document.head.appendChild(st);
+  setInterval(lqNavOrder,800);
+  setTimeout(function(){try{lqQuitReadMode();lqNavOrder();}catch(e){}},500);
+})();
 </script>
 </body>
 </html>
