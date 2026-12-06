@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v4.3.2 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v4.6 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v4.3.2';
+var LQ_VERSION='v4.6';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v4.3.2';
+LQ_VERSION='v4.6';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -12241,6 +12241,461 @@ function lqNavOrder(){
   setInterval(lqNavOrder,800);
   setTimeout(function(){try{lqQuitReadMode();lqNavOrder();}catch(e){}},500);
 })();
+
+/* v4.3.3 · el Objetivo nunca se queda en silencio: muestra el motivo exacto y libera propuestas sin respuesta */
+(function(){
+  var _tick=objTick;
+  objTick=function(){
+    try{
+      if(OBJ.pending&&!OBJ.pending.t)OBJ.pending.t=Date.now();
+      if(OBJ.pending&&Date.now()-OBJ.pending.t>20000){
+        objLog('⚠ Deriv no respondió al pedir precio: se libera para volver a intentar');
+        OBJ.pending=null;
+      }
+    }catch(e){}
+    var r=_tick.apply(this,arguments);
+    try{
+      if(OBJ.running&&!OBJ.open&&!OBJ.pending&&OBJ.state!=='closed'&&OBJ.state!=='error'&&OBJ.pxs.length<60){
+        OBJ.status='Recopilando datos del mercado ('+OBJ.pxs.length+'/60 ticks de '+objMarketName(OBJ.cfg.market)+')';
+      }
+    }catch(e){}
+    return r;
+  };
+  var _st=objStart;
+  objStart=function(){var r=_st.apply(this,arguments);try{if(OBJ.running)objLog('Analizando '+objMarketName(OBJ.cfg.market)+' con la hora de Bogotá');}catch(e){}return r;};
+})();
+
+/* v4.4 · Objetivo con estado detallado, detección de falta de datos, registro completo y parada aislada */
+OBJ.log=(OBJ.log||[]).slice(-300);
+function objLog(t){
+  var ts=new Date(Date.now()-5*3600e3).toISOString().slice(11,19);
+  OBJ.log.push(ts+'  '+t);if(OBJ.log.length>300)OBJ.log.splice(0,OBJ.log.length-300);objSave();
+}
+/* tiempos del motor */
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      var pt=d&&d.passthrough;
+      if(pt&&pt.obj&&pt.step==='tick'&&d.tick){
+        OBJ.lastTickAt=Date.now();OBJ.ticksN=(OBJ.ticksN||0)+1;
+        if(d.subscription&&d.subscription.id)OBJ.subId=d.subscription.id;
+        if(!OBJ.firstTickLogged){OBJ.firstTickLogged=true;objLog('✔ Llegan ticks de '+objMarketName(OBJ.cfg.market)+' (suscripción confirmada)');}
+        if(OBJ.stall){OBJ.stall=false;objLog('✔ Se recuperaron los ticks de '+objMarketName(OBJ.cfg.market));}
+      }
+      if(pt&&pt.obj&&d.error){OBJ.lastErr=(d.error.message||'error')+' ('+new Date().toISOString().slice(11,19)+')';objLog('⚠ Deriv: '+(d.error.message||'error'));}
+    }catch(e){}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* inicio: se registra cada paso */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    OBJ.startAt=Date.now();OBJ.firstTickLogged=false;OBJ.lastTickAt=0;OBJ.ticksN=0;OBJ.subId=null;OBJ.stall=false;
+    if(!connected||!ws||ws.readyState!==1){objLog('⚠ No hay conexión con Deriv: conecta primero');}
+    var r=_st.apply(this,arguments);
+    try{if(OBJ.running)objLog('▶ Suscribiendo ticks de '+objMarketName(OBJ.cfg.market)+' ('+OBJ.cfg.market+')');}catch(e){}
+    return r;
+  };
+})();
+/* parada aislada: solo se cancela la suscripción del Objetivo (no la del gráfico) */
+function objStop(msg){
+  OBJ.running=false;OBJ.pending=null;OBJ.status=msg;objSetState('stopped');
+  try{if(OBJ.subId&&ws&&ws.readyState===1)ws.send(JSON.stringify({forget:OBJ.subId}));}catch(e){}
+  OBJ.subId=null;objLog('⏹ '+msg);objRender();
+}
+/* vigilante: si no llegan ticks, lo dice y reintenta */
+setInterval(function(){
+  try{
+    if(!OBJ.running||!connected)return;
+    var ref=OBJ.lastTickAt||OBJ.startAt||Date.now(),age=Math.round((Date.now()-ref)/1000);
+    if(age>=45&&!OBJ.stall){
+      OBJ.stall=true;OBJ.lastStallLog=Date.now();
+      objSetState('nodata','Sin ticks de '+objMarketName(OBJ.cfg.market)+' desde hace '+age+' s');
+      objLog('⚠ Sin ticks desde hace '+age+' s. Posible causa: mercado cerrado en Deriv o suscripción no confirmada. Reintentando.');
+      try{ws.send(JSON.stringify({ticks:OBJ.cfg.market,subscribe:1,passthrough:{obj:1,step:'tick'}}));}catch(e){}
+      objRender();
+    }else if(OBJ.stall&&Date.now()-(OBJ.lastStallLog||0)>60000){
+      OBJ.lastStallLog=Date.now();
+      objLog('… siguen sin llegar ticks ('+age+' s). Esperando.');
+      try{ws.send(JSON.stringify({ticks:OBJ.cfg.market,subscribe:1,passthrough:{obj:1,step:'tick'}}));}catch(e){}
+    }
+    if(OBJ.running&&!OBJ.stall){var sec=Math.max(0,Math.round((Date.now()-(OBJ.lastStallLog||0))/1000));}
+    if(OBJ.running)objRender();
+  }catch(e){}
+},5000);
+/* pantalla: estado detallado */
+function objRender(){
+  var b=document.getElementById('obj-body');if(!b)return;
+  var c=OBJ.cfg,bal=objAvailable(),pct=Math.max(0,Math.min(100,((bal-c.capital)/(c.goal-c.capital))*100));
+  var now=Date.now(),lt=OBJ.lastTickAt?Math.round((now-OBJ.lastTickAt)/1000)+' s':'—';
+  var mk=objMarketOk(objNow(),c.dur);
+  var row=function(k,v,col){return '<div class="obj-dt"><span>'+k+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+v+'</b></div>';};
+  var inp=function(k,lab,v){return '<div><div class="lb">'+lab+'</div><input type="number" step="0.01" value="'+v+'" '+(OBJ.running?'disabled':'')+' onchange="objSetCfg(\''+k+'\',this.value)" class="in"></div>';};
+  var groups=['Divisas','Materias primas'];
+  var mkSel='<select class="in" '+(OBJ.running?'disabled':'')+' onchange="objSetMarket(this.value)" style="width:100%;">'+groups.map(function(g){return '<optgroup label="'+g+'">'+OBJ_MARKETS.filter(function(x){return x.g===g;}).map(function(x){return '<option value="'+x.s+'"'+(x.s===c.market?' selected':'')+'>'+x.n+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>';
+  var logHtml=OBJ.log.slice().reverse().map(function(x){return '<div class="lg">'+x.replace(/[<>&]/g,'')+'</div>';}).join('')||'<div class="lg" style="color:var(--t3)">Sin actividad todavía.</div>';
+  var op=OBJ.open?(OBJ.open.dir==='CALL'?'Subida':'Bajada')+' · $'+OBJ.open.stake.toFixed(2)+' · desde hace '+Math.round((now-OBJ.open.t)/1000)+' s':'Ninguna';
+  b.innerHTML='<div class="obj-hero"><div class="obj-k">Saldo</div><div class="obj-big" style="color:'+(bal>=c.capital?'var(--grn2)':'var(--red2)')+'">$'+bal.toFixed(2)+'</div>'
+   +'<div class="obj-bar"><span style="width:'+pct.toFixed(0)+'%"></span></div>'
+   +'<div class="obj-row"><span>Meta $'+c.goal+'</span><span>Freno −$'+c.freno+'</span></div>'
+   +'<div class="obj-row"><span>P&L total <b style="color:'+(OBJ.pnl>=0?'var(--grn2)':'var(--red2)')+'">'+(OBJ.pnl>=0?'+':'')+'$'+OBJ.pnl.toFixed(2)+'</b></span><span>Hoy <b style="color:'+(OBJ.dayPnl>=0?'var(--grn2)':'var(--red2)')+'">'+(OBJ.dayPnl>=0?'+':'')+'$'+OBJ.dayPnl.toFixed(2)+'</b> · '+OBJ.dayOps+'/'+c.maxOps+' ops</span></div></div>'
+   +'<div class="obj-estado">'+objStateHtml()+'</div>'
+   +'<div class="obj-btns"><button type="button" class="obj-go '+(OBJ.running?'stop':'')+'" onclick="objToggle()">'+(OBJ.running?'⏹ Detener':'▶ Iniciar')+'</button><button type="button" class="obj-rs" onclick="objReset()" '+(OBJ.running?'disabled':'')+'>↺ Reiniciar capital</button></div>'
+   +'<div class="obj-card"><div class="obj-h">Estado detallado</div>'
+   +row('Mercado',objMarketName(c.market)+' ('+c.market+')')
+   +row('Conexión con Deriv',(connected&&ws&&ws.readyState===1)?'Conectada':'Sin conexión',(connected&&ws&&ws.readyState===1)?'var(--grn2)':'var(--red2)')
+   +row('Horario de mercado',mk?'Abierto (hay tiempo para '+c.dur+' min)':'Cerrado o sin tiempo',mk?'var(--grn2)':'var(--blue,#60A5FA)')
+   +row('Último tick recibido',lt)
+   +row('Ticks recibidos (sesión)',String(OBJ.ticksN||0))
+   +row('Datos para decidir',Math.min(OBJ.pxs.length,60)+' / 60 ticks')
+   +row('Operación abierta',op)
+   +row('Operaciones hoy',OBJ.dayOps+' / '+c.maxOps)
+   +row('Último error de Deriv',OBJ.lastErr||'Ninguno',OBJ.lastErr?'var(--red2)':null)
+   +'</div>'
+   +'<div class="obj-card"><div class="obj-h">Mercado y reglas</div>'+mkSel+'<div class="obj-note">El mercado se cambia solo con el Objetivo detenido.</div>'
+   +'<div class="obj-grid" style="margin-top:10px;">'+inp('capital','Capital inicial ($)',c.capital)+inp('goal','Meta ($)',c.goal)+inp('freno','Freno de pérdida ($)',c.freno)+inp('risk','Riesgo por operación (%)',c.risk)+inp('maxOps','Máx. operaciones/día',c.maxOps)+inp('dur','Duración (minutos)',c.dur)+'</div>'
+   +'<div class="obj-note">Estrategia: cruce EMA 20/50 con pendiente y volatilidad normal · Sin martingala · Hora de Bogotá · Modo: '+(env==='demo'?'DEMO':'REAL')+'</div></div>'
+   +'<div class="obj-card"><div class="obj-h">Registro del Objetivo <span style="color:var(--t3);font-weight:400;">('+OBJ.log.length+' eventos)</span></div><div class="obj-reg">'+logHtml+'</div></div>';
+}
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.obj-dt{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--t2);padding:6px 0;border-bottom:1px solid var(--bd);}.obj-dt b{color:var(--t1);font-family:"JetBrains Mono",monospace;text-align:right;}'
+   +'.obj-reg{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch;}'
+   +'.obj-pill[data-s="nodata"]{border-color:#FB923C;color:#FB923C;}';
+  document.head.appendChild(st);
+})();
+function objStateHtml(){
+  var m={idle:['#94A3B8','DETENIDO'],stopped:['#94A3B8','DETENIDO'],analyzing:['#F59E0B','ANALIZANDO'],operating:['#34D399','OPERANDO'],error:['#F87171','ERROR'],closed:['#60A5FA','MERCADO CERRADO'],nodata:['#FB923C','SIN DATOS']}[OBJ.state]||['#94A3B8','DETENIDO'];
+  return '<span class="obj-pill" style="border-color:'+m[0]+';color:'+m[0]+'"><span class="obj-pd" style="background:'+m[0]+'"></span>'+m[1]+'</span> <span class="obj-st-t">'+OBJ.status+'</span>';
+}
+
+/* v4.5 · Objetivo: reglas del mercado desde Deriv (duración y monto) · notificaciones propias con color y sonido configurable */
+OBJ.cfg.notif=OBJ.cfg.notif!==false;
+OBJ.cfg.snd=OBJ.cfg.snd||'campana';
+OBJ.rules=OBJ.rules||{};
+var OBJ_UNIT={s:1/60,m:1,h:60,d:1440};
+function objParseDur(v){var m=String(v||'').match(/^(\d+)([tsmhd])$/);if(!m)return null;var n=+m[1],u=m[2];if(u==='t')return null;return {min:n*(OBJ_UNIT[u]||1)};}
+/* 1) Pedir a Deriv las duraciones permitidas para el mercado */
+function objLoadRules(cb){
+  if(!connected||!ws||ws.readyState!==1)return false;
+  OBJ.rulesPending=cb||null;
+  try{ws.send(JSON.stringify({contracts_for:OBJ.cfg.market,passthrough:{obj:1,step:'rules',sym:OBJ.cfg.market}}));}catch(e){return false;}
+  return true;
+}
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      var pt=d&&d.passthrough;
+      if(pt&&pt.obj&&pt.step==='rules'){
+        if(d.error){objLog('⚠ No pude leer las reglas de '+objMarketName(pt.sym)+': '+(d.error.message||'error'));OBJ.rules[pt.sym]={error:d.error.message||'error'};}
+        else{
+          var av=(d.contracts_for&&d.contracts_for.available)||[];
+          var ups=av.filter(function(x){return x.contract_type==='CALL'||x.contract_type==='PUT';});
+          var mins=[],maxs=[];
+          ups.forEach(function(x){var a=objParseDur(x.min_contract_duration),b=objParseDur(x.max_contract_duration);if(a&&a.min)mins.push(a.min);if(b&&b.min)maxs.push(b.min);});
+          OBJ.rules[pt.sym]={min:mins.length?Math.max.apply(null,mins):null,max:maxs.length?Math.min.apply(null,maxs):null,ok:ups.length>0,at:Date.now()};
+          objLog('✔ Reglas de '+objMarketName(pt.sym)+': duración entre '+(OBJ.rules[pt.sym].min||'?')+' y '+(OBJ.rules[pt.sym].max||'?')+' min');
+        }
+        var cb=OBJ.rulesPending;OBJ.rulesPending=null;if(cb)cb();objRender();
+        return;
+      }
+    }catch(e){lqSilent(e,'rules');}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* 2) Antes de arrancar: duración y monto deben estar permitidos */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    if(OBJ.running)return;
+    OBJ.running=false;
+    var r0=OBJ.rules[OBJ.cfg.market];
+    if(!r0||Date.now()-(r0.at||0)>600000){
+      objSetState('analyzing','Verificando con Deriv la duración y el monto permitidos…');objRender();
+      if(!objLoadRules(function(){objStart();}))objLog('⚠ Conecta primero para verificar las reglas del mercado');
+      return;
+    }
+    var r=OBJ.rules[OBJ.cfg.market];
+    if(r.error||!r.ok){objLog('⚠ No hay contratos CALL/PUT disponibles para '+objMarketName(OBJ.cfg.market));OBJ.status='Mercado sin contratos disponibles';objSetState('error',OBJ.status);objRender();return;}
+    if(r.min&&OBJ.cfg.dur<r.min){objLog('⚠ Duración de '+OBJ.cfg.dur+' min no permitida (mínimo '+r.min+' min)');objSetState('error','Duración no permitida: el mínimo para '+objMarketName(OBJ.cfg.market)+' es '+r.min+' min');objRender();return;}
+    if(r.max&&OBJ.cfg.dur>r.max){objLog('⚠ Duración de '+OBJ.cfg.dur+' min no permitida (máximo '+r.max+' min)');objSetState('error','Duración no permitida: el máximo para '+objMarketName(OBJ.cfg.market)+' es '+r.max+' min');objRender();return;}
+    if(Math.max(0.35,Math.round(objAvailable()*OBJ.cfg.risk)/100)>objAvailable()){objSetState('error','Saldo insuficiente para la apuesta mínima');objRender();return;}
+    return _st.apply(this,arguments);
+  };
+})();
+/* 3) Notificaciones del Objetivo: color propio + sonido configurable */
+var OBJ_TONES={off:null,suave:[[660,0.25,0.0]],campana:[[880,0.5,0],[1320,0.5,0.12]],alerta:[[440,0.12,0],[440,0.12,0.2]]};
+function objPlayTone(name){
+  try{
+    var seq=OBJ_TONES[name];if(!seq)return;
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    var c=window.__objAC||(window.__objAC=new AC());
+    seq.forEach(function(t){var o=c.createOscillator(),g=c.createGain();o.type=name==='alerta'?'square':'sine';o.frequency.value=t[0];g.gain.setValueAtTime(0.0001,c.currentTime+t[2]);g.gain.exponentialRampToValueAtTime(0.25,c.currentTime+t[2]+0.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t[2]+t[1]);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t[2]);o.stop(c.currentTime+t[2]+t[1]+0.05);});
+  }catch(e){}
+}
+function objToast(msg,kind){
+  if(OBJ.cfg.notif===false)return;
+  var col={in:'#2DD4BF',win:'#34D399',loss:'#F87171',err:'#FB923C',stop:'#A78BFA',warn:'#FBBF24'}[kind]||'#2DD4BF';
+  var el=document.createElement('div');
+  el.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10120;max-width:92vw;padding:12px 16px;border-radius:14px;border:1.5px solid '+col+';background:rgba(8,20,24,.96);color:'+col+';font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4);';
+  el.textContent='🎯 '+msg;document.body.appendChild(el);
+  setTimeout(function(){el.remove();},4200);
+  objPlayTone(OBJ.cfg.snd);
+}
+/* cada evento del registro del Objetivo dispara su notificación */
+(function(){
+  var _lg=objLog;
+  objLog=function(t){
+    _lg.apply(this,arguments);
+    try{
+      var k=/Entrada/.test(t)?'in':/Ganada/.test(t)?'win':/Perdida/.test(t)?'loss':/^⏹/.test(t)?'stop':/^⚠/.test(t)?'err':/Sin ticks|siguen sin/.test(t)?'warn':null;
+      if(k)objToast(t.replace(/^[^\w¿¡]+/,''),k);
+    }catch(e){}
+  };
+})();
+/* ajustes de notificación debajo de la configuración */
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var b=document.getElementById('obj-body');if(!b)return;
+      var old=document.getElementById('obj-notif');if(old)old.remove();
+      var c=document.createElement('div');c.id='obj-notif';c.className='obj-card';
+      c.innerHTML='<div class="obj-h">🔔 Notificaciones del Objetivo</div>'
+        +'<label class="obj-sw"><input type="checkbox" '+(OBJ.cfg.notif!==false?'checked':'')+' onchange="objSetNotif(this.checked)"> Mostrar avisos (entradas, resultados, errores)</label>'
+        +'<div class="obj-sndrow"><span>Sonido</span><select class="in" onchange="objSetSnd(this.value)">'
+        +[['off','Sin sonido'],['suave','Suave'],['campana','Campana'],['alerta','Alerta']].map(function(o){return '<option value="'+o[0]+'"'+(OBJ.cfg.snd===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')
+        +'</select><button type="button" class="obj-rs" onclick="objPlayTone(OBJ.cfg.snd)">▶ Probar</button></div>'
+        +'<div class="obj-note">Los avisos del Objetivo usan color turquesa propio, para distinguirlos de los del bot tradicional y el horario.</div>';
+      b.appendChild(c);
+    }catch(e){}
+  };
+  window.objSetNotif=function(v){OBJ.cfg.notif=!!v;objSave();};
+  window.objSetSnd=function(v){OBJ.cfg.snd=v;objSave();objPlayTone(v);};
+  var st=document.createElement('style');
+  st.textContent='.obj-sw{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t2);margin:6px 0;}.obj-sndrow{display:flex;align-items:center;gap:8px;margin-top:8px;}.obj-sndrow span{font-size:12px;color:var(--t2);min-width:60px;}.obj-sndrow select{flex:1;}';
+  document.head.appendChild(st);
+})();
+
+/* v4.5.1 · correcciones de la auditoría del Objetivo + monto y duración en cada operación */
+/* C3 · la operación abierta se guarda y se recupera */
+(function(){
+  objSave=function(){try{localStorage.setItem('lq_obj',JSON.stringify({cfg:OBJ.cfg,bal:OBJ.bal,dayKey:OBJ.dayKey,dayPnl:OBJ.dayPnl,dayOps:OBJ.dayOps,pnl:OBJ.pnl,log:OBJ.log.slice(-300),open:OBJ.open||null,rules:OBJ.rules||{}}));}catch(e){}};
+  try{var s=JSON.parse(localStorage.getItem('lq_obj')||'null');if(s&&s.open){OBJ.open=s.open;objLog('↻ Se recuperó una operación abierta ('+(s.open.dir||'')+' $'+(+s.open.stake||0).toFixed(2)+'): se consulta su resultado en Deriv');}if(s&&s.rules)OBJ.rules=s.rules;}catch(e){}
+})();
+/* C2 · operación abierta: se consulta a Deriv al pasar su duración; si no cierra, se detiene y avisa */
+function objCheckOpen(){
+  if(!OBJ.open||!connected||!ws||ws.readyState!==1)return;
+  var now=Date.now(),lim=(OBJ.open.dur||OBJ.cfg.dur||5)*60000;
+  if(now-OBJ.open.t<lim)return;
+  if(!OBJ.open.lastChk||now-OBJ.open.lastChk>30000){
+    OBJ.open.lastChk=now;
+    try{ws.send(JSON.stringify({proposal_open_contract:1,contract_id:OBJ.open.cid,passthrough:{obj:1,step:'poc'}}));}catch(e){}
+    if(!OBJ.open.noted){OBJ.open.noted=true;objLog('… contrato #'+OBJ.open.cid+' pasó su duración: consultando a Deriv su resultado');}
+  }
+  if(!OBJ.open.firstChk)OBJ.open.firstChk=now;
+  if(now-OBJ.open.firstChk>10*60000){
+    var cid=OBJ.open.cid;OBJ.open=null;
+    objStop('No pude confirmar el cierre del contrato #'+cid+' tras 10 min de consultas. Revísalo en Deriv antes de volver a iniciar.');
+  }
+}
+setInterval(function(){try{objCheckOpen();}catch(e){}},5000);
+/* M2 · el sonido se reactiva con el primer toque (los navegadores lo bloquean hasta entonces) */
+document.addEventListener('pointerdown',function(){try{var c=window.__objAC;if(c&&c.state==='suspended')c.resume();}catch(e){}},{passive:true});
+/* C1 · cambiar de cuenta detiene el Objetivo */
+(function(){
+  var _se=setEnv;
+  setEnv=function(e){
+    if(OBJ.running&&e!==env){objStop('Cambiaste de cuenta: el Objetivo se detuvo por seguridad');}
+    return _se.apply(this,arguments);
+  };
+})();
+/* A1 · límites de configuración */
+(function(){
+  var _sc=objSetCfg;
+  objSetCfg=function(k,v){
+    var n=+v;
+    var lim={risk:[0.1,5],maxOps:[1,10],dur:[1,60],capital:[1,100000],goal:[1,100000],freno:[1,100000]}[k];
+    if(lim&&(!isFinite(n)||n<lim[0]||n>lim[1])){toast('Valor fuera de rango para '+k+': entre '+lim[0]+' y '+lim[1],'warn',3000);objRender();return;}
+    if(k==='risk'&&n>5){toast('El riesgo máximo por operación es 5 %','warn',3000);return;}
+    return _sc.apply(this,arguments);
+  };
+})();
+/* C4 + A2 + monto/tiempo · antes de arrancar y antes de cada entrada */
+function objMinStake(){var r=OBJ.rules[OBJ.cfg.market]||{};return r.minStake||0.35;}
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    if(OBJ.running)return;
+    if(env==='real'){
+      var rb=window._lqBal;
+      if(typeof rb!=='number'||!isFinite(rb)){objSetState('error','No puedo leer el saldo real de la cuenta: reconecta e intenta de nuevo');objRender();return;}
+      if(OBJ.cfg.capital>rb){objSetState('error','El capital del Objetivo ($'+OBJ.cfg.capital+') supera tu saldo real ($'+rb.toFixed(2)+')');objLog('⚠ Capital mayor que el saldo real: no se inicia');objRender();return;}
+    }
+    var st=Math.max(objMinStake(),Math.round(objAvailable()*OBJ.cfg.risk)/100);
+    if(st>objAvailable()*OBJ.cfg.risk/100*1.5){objSetState('error','La apuesta mínima ($'+objMinStake().toFixed(2)+') supera el riesgo de '+OBJ.cfg.risk+'% con este capital. Sube el capital o baja el riesgo');objLog('⚠ Apuesta mínima mayor que el riesgo permitido: no se inicia');objRender();return;}
+    return _st.apply(this,arguments);
+  };
+})();
+/* registro de cada entrada con su monto y su duración */
+(function(){
+  var _lg=objLog;
+  objLog=function(t){
+    if(/Entrada/.test(t)&&OBJ.open)t=t+' · '+(OBJ.open.dur||OBJ.cfg.dur)+' min · contrato #'+OBJ.open.cid;
+    return _lg.call(this,t);
+  };
+})();
+(function(){
+  var _tick=objTick;
+  objTick=function(){
+    /* duración del contrato guardada con la operación */
+    var r=_tick.apply(this,arguments);
+    try{
+      /* M1 · el mensaje de máximo diario no se sobrescribe */
+      if(OBJ.running&&!OBJ.open&&OBJ.dayOps>=OBJ.cfg.maxOps){OBJ.status='Máximo de '+OBJ.cfg.maxOps+' operaciones del día: espera a mañana';}
+    }catch(e){}
+    return r;
+  };
+})();
+(function(){
+  var _pt=objTick;
+  objTick=function(){
+    try{
+      if(OBJ.running&&!OBJ.open&&!OBJ.pending){
+        var bal=objAvailable(),stake=Math.max(objMinStake(),Math.round(bal*OBJ.cfg.risk)/100);
+        if(env==='real'&&typeof window._lqBal==='number'&&stake>window._lqBal){objSetState('error','Saldo real insuficiente para la apuesta ($'+stake.toFixed(2)+')');objStop('Saldo real insuficiente');return;}
+        var rr=OBJ.rules[OBJ.cfg.market]||{};
+        if(rr.maxStake&&stake>rr.maxStake){stake=rr.maxStake;}
+      }
+    }catch(e){}
+    return _pt.apply(this,arguments);
+  };
+})();
+/* la duración y el monto quedan fijos en el momento de la compra */
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    var r=_hm.apply(this,arguments);
+    try{if(d&&d.msg_type==='buy'&&d.passthrough&&d.passthrough.obj&&OBJ.open&&!OBJ.open.dur)OBJ.open.dur=OBJ.cfg.dur;}catch(e){}
+    return r;
+  };
+})();
+
+/* v4.5.2 · el Objetivo no inicia con el mercado cerrado; la verificación tiene plazo y se puede cancelar; siempre hay botón de parar */
+OBJ.verifying=false;
+var OBJ_VERIFY_MS=15000,objVerifyTimer=null;
+/* 1 · inicio: primero el horario; luego, la verificación con plazo */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    if(OBJ.running||OBJ.verifying)return;
+    if(!objMarketOk(objNow(),OBJ.cfg.dur)){
+      OBJ.running=false;objSetState('closed','Mercado cerrado: el Objetivo no puede iniciar hasta que abra');
+      objLog('⛔ Intento de inicio con el mercado cerrado: no se inició');objRender();return;
+    }
+    var rr=OBJ.rules[OBJ.cfg.market];
+    if(!rr||Date.now()-(rr.at||0)>600000){
+      OBJ.verifying=true;objSetState('verifying','Verificando con Deriv la duración y el monto permitidos…');
+      objLog('… verificando reglas de '+objMarketName(OBJ.cfg.market)+' con Deriv');objRender();
+      clearTimeout(objVerifyTimer);
+      objVerifyTimer=setTimeout(function(){
+        if(OBJ.verifying){OBJ.verifying=false;objSetState('error','Deriv no respondió a la verificación en 15 s. Intenta de nuevo o revisa la conexión');objLog('⚠ Sin respuesta de Deriv a la verificación (15 s)');objRender();}
+      },OBJ_VERIFY_MS);
+      if(!objLoadRules(function(){clearTimeout(objVerifyTimer);OBJ.verifying=false;objStart();})){
+        clearTimeout(objVerifyTimer);OBJ.verifying=false;objSetState('error','Conecta primero con Deriv para verificar las reglas');objRender();
+      }
+      return;
+    }
+    return _st.apply(this,arguments);
+  };
+})();
+/* 2 · parar siempre: también mientras se verifica */
+(function(){
+  var _tg=objToggle;
+  objToggle=function(){
+    if(OBJ.verifying){
+      clearTimeout(objVerifyTimer);OBJ.verifying=false;OBJ.pending=null;
+      objSetState('stopped','Verificación cancelada por ti');objLog('⏹ Verificación cancelada por ti');objRender();return;
+    }
+    return _tg.apply(this,arguments);
+  };
+})();
+/* 3 · el botón refleja lo que pasa: Detener mientras esté en marcha o verificando; Iniciar deshabilitado si el mercado está cerrado */
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var b=document.querySelector('#obj-body .obj-go');if(!b)return;
+      var on=OBJ.running||OBJ.verifying;
+      b.className='obj-go'+(on?' stop':'');
+      b.textContent=on?'⏹ Detener':'▶ Iniciar';
+      b.disabled=false;
+      if(!on&&!objMarketOk(objNow(),OBJ.cfg.dur)){b.disabled=true;b.textContent='▶ Iniciar (mercado cerrado)';}
+    }catch(e){}
+  };
+  objStateHtml=function(){
+    var m={idle:['#94A3B8','DETENIDO'],stopped:['#94A3B8','DETENIDO'],verifying:['#38BDF8','VERIFICANDO'],analyzing:['#F59E0B','ANALIZANDO'],operating:['#34D399','OPERANDO'],error:['#F87171','ERROR'],closed:['#60A5FA','MERCADO CERRADO'],nodata:['#FB923C','SIN DATOS']}[OBJ.state]||['#94A3B8','DETENIDO'];
+    return '<span class="obj-pill" style="border-color:'+m[0]+';color:'+m[0]+'"><span class="obj-pd" style="background:'+m[0]+'"></span>'+m[1]+'</span> <span class="obj-st-t">'+OBJ.status+'</span>';
+  };
+  setTimeout(objRender,0);
+})();
+/* 4 · estado coherente: «analizando» solo cuando el bot está de verdad en marcha */
+(function(){
+  setInterval(function(){
+    try{
+      if(!OBJ.running&&!OBJ.verifying&&(OBJ.state==='analyzing'||OBJ.state==='nodata'||OBJ.state==='operating')&&!OBJ.open){objSetState('stopped','Detenido');objRender();}
+    }catch(e){}
+  },3000);
+})();
+
+/* v4.6 · el Objetivo opera en Demo o Real según la cuenta conectada; cada modo tiene su propio saldo y se muestra con claridad */
+OBJ.bals=OBJ.bals||{demo:null,real:null};
+(function(){
+  try{
+    var s=JSON.parse(localStorage.getItem('lq_obj')||'null');
+    if(s&&s.bals){OBJ.bals={demo:(s.bals.demo==null?null:+s.bals.demo),real:(s.bals.real==null?null:+s.bals.real)};}
+    else if(s&&s.bal!=null){OBJ.bals[env==='demo'?'demo':'real']=+s.bal;}
+  }catch(e){}
+  Object.defineProperty(OBJ,'bal',{configurable:true,enumerable:true,
+    get:function(){return OBJ.bals[env==='demo'?'demo':'real'];},
+    set:function(v){OBJ.bals[env==='demo'?'demo':'real']=(v==null?null:+v);}});
+})();
+objSave=function(){try{localStorage.setItem('lq_obj',JSON.stringify({cfg:OBJ.cfg,bals:OBJ.bals,dayKey:OBJ.dayKey,dayPnl:OBJ.dayPnl,dayOps:OBJ.dayOps,pnl:OBJ.pnl,log:OBJ.log.slice(-300),open:OBJ.open||null,rules:OBJ.rules||{}}));}catch(e){}};
+function objModeLabel(){return env==='demo'?'DEMO':'REAL';}
+/* modo visible y actualizado al cambiar la conexión */
+(function(){
+  var _se=setEnv;
+  setEnv=function(e){var r=_se.apply(this,arguments);try{objRender();}catch(x){}return r;};
+  var st=document.createElement('style');
+  st.textContent='.obj-modo{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:14px;padding:10px 14px;margin:0 0 10px;font-weight:800;letter-spacing:.6px;font-size:12px;border:1.5px solid;}'
+   +'.obj-modo.demo{color:#34D399;border-color:#34D399;background:rgba(52,211,153,.10);}'
+   +'.obj-modo.real{color:#F87171;border-color:#F87171;background:rgba(248,113,113,.10);}'
+   +'.obj-modo small{font-weight:600;letter-spacing:0;font-size:11px;color:var(--t2);}';
+  document.head.appendChild(st);
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var b=document.getElementById('obj-body');if(!b)return;
+      var old=b.querySelector('.obj-modo');if(old)old.remove();
+      var m=document.createElement('div');
+      var isDemo=env==='demo';
+      m.className='obj-modo '+(isDemo?'demo':'real');
+      m.innerHTML='<span>'+(isDemo?'🟢 MODO DEMO':'🔴 MODO REAL')+'</span><small>'+(isDemo?'Dinero virtual':'Dinero real · confirmación al iniciar')+'</small>';
+      b.insertBefore(m,b.firstChild);
+      var nt=b.querySelectorAll('.obj-note');
+      nt.forEach(function(n){n.textContent=n.textContent.replace(/Modo: (DEMO|REAL)/,'Modo: '+objModeLabel());});
+    }catch(e){}
+  };
+  setTimeout(objRender,0);
+})();
+/* el saldo mostrado es el del modo activo */
+function objAvailable(){return OBJ.bal==null?OBJ.cfg.capital:OBJ.bal;}
 </script>
 </body>
 </html>
