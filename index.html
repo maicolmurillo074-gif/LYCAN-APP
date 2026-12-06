@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v4.6 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v4.8 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v4.6';
+var LQ_VERSION='v4.8';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v4.6';
+LQ_VERSION='v4.8';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -12696,6 +12696,229 @@ function objModeLabel(){return env==='demo'?'DEMO':'REAL';}
 })();
 /* el saldo mostrado es el del modo activo */
 function objAvailable(){return OBJ.bal==null?OBJ.cfg.capital:OBJ.bal;}
+
+/* v4.7 · una sola calculadora de riesgo (pestaña 💥 Riesgo) · un solo generador de bots que usa el historial y el constructor */
+/* 1 · riesgo: la calculadora vive solo en la pestaña Riesgo */
+function lqRiskAttach(){var n=document.getElementById('lqRiskSlot');if(n)n.remove();}
+calcRisk=function(){if(typeof q27RskCalc==='function'){try{q27RskCalc();}catch(e){}}};
+/* 2 · historial por combinación de contrato y lógica (solo bots que existen) */
+function lqComboStats(){
+  var stats={},bots=allBots();
+  (opHistory||[]).forEach(function(o){
+    var b=bots[o.strat]||(typeof userBots!=='undefined'&&userBots[o.strat]);
+    if(!b||!b.ctType||!b.logic)return;
+    if(o.res!=='WIN'&&o.res!=='LOSS')return;
+    var k=b.ctType+'|'+b.logic;
+    stats[k]=stats[k]||{ct:b.ctType,logic:b.logic,n:0,w:0,profit:0};
+    stats[k].n++;if(o.res==='WIN')stats[k].w++;stats[k].profit+=(+o.profit||0);
+  });
+  return Object.keys(stats).map(function(k){var s=stats[k];s.rate=s.w/s.n;return s;});
+}
+/* punto de equilibrio aproximado de los contratos de Arriba/Abajo (pago ~95 %) */
+function lqBreakeven(ct){return 1/(1+0.95);}
+function lqRanking(minN){
+  return lqComboStats().filter(function(s){return s.n>=(minN||30);})
+    .map(function(s){s.edge=s.rate-lqBreakeven(s.ct);return s;})
+    .sort(function(a,b){return b.edge-a.edge;});
+}
+/* 3 · motor único de creación: usa el constructor (buildBot), no una ruta paralela */
+function lqGenCreate(opts){
+  opts=opts||{};
+  var rank=lqRanking(30),best=rank[0];
+  var ct=opts.ct||(best&&best.ct)||'rise_fall';
+  var logic=opts.logic||(best&&best.logic)||'ema_trend';
+  if(!CONTRACT_TYPES[ct]||!CONTRACT_TYPES[ct].logic||!CONTRACT_TYPES[ct].logic[logic])logic=Object.keys(CONTRACT_TYPES[ct].logic||{})[0]||'trend';
+  var before=Object.keys(userBots||{});
+  var g=function(i){return document.getElementById(i);};
+  if(typeof selectCT==='function')selectCT(ct);
+  if(g('bLogic'))g('bLogic').value=logic;
+  if(g('bStk'))g('bStk').value=String(Math.max(0.35,(+opts.stake)||0.35));
+  if(g('bMrt'))g('bMrt').value='1';
+  var name=(opts.name||('Bot '+(CONTRACT_TYPES[ct].label||ct)+' · '+logic)).slice(0,40);
+  if(g('bName'))g('bName').value=name;
+  buildBot();
+  var added=Object.keys(userBots||{}).filter(function(k){return before.indexOf(k)<0;});
+  if(!added.length)return {ok:false,msg:'El constructor no aceptó la configuración. Revisa el monto y el Stop Loss.'};
+  var id=added[0],b=userBots[id];
+  b.desc='Generado con '+(best?('historial: '+best.n+' ops, '+Math.round(best.rate*100)+'% de aciertos'):'sin historial suficiente: propuesta por defecto, valídala en demo');
+  b.martin=1;b.mrtMax=1;
+  try{saveSession();renderBots();}catch(e){}
+  return {ok:true,id:id,name:b.name,ct:ct,logic:logic,best:best};
+}
+/* 4 · Laboratorio: el botón usa el motor único; el objetivo se elige por historial o por contrato */
+function generateLabBot(){
+  var goal=(document.getElementById('lab-gen-goal')||{}).value||'auto';
+  var name=((document.getElementById('lab-gen-name')||{}).value||'').trim();
+  var fb=document.getElementById('lab-gen-feedback');
+  var r=lqGenCreate({ct:goal==='auto'?null:goal,name:name||null});
+  var top=lqRanking(30).slice(0,3).map(function(s){return (CONTRACT_TYPES[s.ct]||{}).label+' · '+s.logic+' ('+s.n+' ops, '+Math.round(s.rate*100)+'%)';});
+  if(fb)fb.textContent=r.ok?('Creado: '+r.name+' · '+((CONTRACT_TYPES[r.ct]||{}).label||r.ct)+' · lógica '+r.logic+'. '+(r.best?'Elegido por tu historial. ':'Sin historial suficiente (mínimo 30 operaciones por combinación): propuesta por defecto. ')+'Úsalo primero en DEMO.'):r.msg;
+  if(fb&&top.length)fb.textContent+=' Mejores de tu historial: '+top.join(' · ');
+  if(typeof toast==='function')toast(r.ok?'Bot creado en el constructor':'No se pudo crear el bot',r.ok?'win':'warn',2500);
+}
+/* 5 · el botón del constructor (Panel T) usa el mismo motor */
+function aiPropose(){var r=lqGenCreate({});if(typeof toast==='function')toast(r.ok?'Bot propuesto: '+r.name:r.msg,r.ok?'win':'warn',3000);}
+function generateAiBot(){aiPropose();}
+/* 6 · las opciones del Laboratorio: automático o por tipo de contrato */
+(function(){
+  var fill=function(){
+    var s=document.getElementById('lab-gen-goal');if(!s||s.getAttribute('data-v47'))return;
+    s.innerHTML='<option value="auto">🧠 Mejor según mi historial</option>'+Object.keys(CONTRACT_TYPES).map(function(k){return '<option value="'+k+'">'+(CONTRACT_TYPES[k].label||k)+'</option>';}).join('');
+    s.setAttribute('data-v47','1');
+  };
+  var t=0,iv=setInterval(function(){t++;try{fill();if(document.getElementById('lab-gen-goal')&&document.getElementById('lab-gen-goal').getAttribute('data-v47')||t>120)clearInterval(iv);}catch(e){clearInterval(iv);}},500);
+})();
+/* la calculadora antigua se retira del documento: solo queda la de 💥 Riesgo */
+(function(){
+  var clean=function(){['pg-calc','lqRiskCalc','lqRiskSlot'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});};
+  clean();setInterval(clean,2000);
+})();
+
+/* v4.8 · Panel T sin creación de bots (todo al Generador IA) · Riesgo: capital necesario según el historial · Objetivo: multiplicadores y acumuladores */
+/* ── 1 · Generador IA: el constructor sale de Panel T y se muestra en el Laboratorio ── */
+(function(){
+  var moveBuilder=function(){
+    var grid=document.getElementById('ctGrid');if(!grid)return;
+    var target=document.getElementById('lab-sec-gen');if(!target)return;
+    var box=document.getElementById('lqBuilderHome');
+    if(!box){box=document.createElement('div');box.id='lqBuilderHome';box.style.cssText='margin-top:12px;';
+      box.innerHTML='<div class="lqb-h">🧬 Constructor de bots</div><div class="lqb-s">Crea aquí tus bots: elige el contrato, la estrategia y el dinero. Para la prueba inicial, usa el generador de arriba o esta misma configuración.</div>';}
+    if(box.parentNode!==target)target.appendChild(box);
+    ['ctGrid','bldForm','bSaveBtn'].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode!==box&&!box.contains(e))box.appendChild(e);});
+    document.querySelectorAll('#pg-bots button').forEach(function(b){
+      if(/aiPropose|GENERADOR|Generador IA|Proponer|Crear bot|Nuevo bot|Crear/i.test((b.getAttribute('onclick')||'')+' '+b.textContent)&&!box.contains(b)){b.style.display='none';b.setAttribute('data-moved','1');}
+    });
+  };
+  setInterval(function(){try{moveBuilder();}catch(e){}},1500);
+  var st=document.createElement('style');
+  st.textContent='.lqb-h{font-size:14px;font-weight:800;color:var(--t1);margin:6px 0 4px;}.lqb-s{font-size:11.5px;color:var(--t2);margin-bottom:10px;line-height:1.5;}';
+  document.head.appendChild(st);
+})();
+/* ── 2 · Riesgo: cuánto capital necesita un bot según su peor racha de pérdidas ── */
+function lqCapStats(botId){
+  var ops=(opHistory||[]).filter(function(o){return o.strat===botId&&(o.res==='WIN'||o.res==='LOSS');})
+    .sort(function(a,b){return (a.at||0)-(b.at||0);});
+  var worstStreak=0,cur=0,worstDD=0,cum=0,peak=0,n=ops.length,lossCount=0;
+  ops.forEach(function(o){
+    var p=+o.profit||0;cum+=p;if(cum>peak)peak=cum;if(peak-cum>worstDD)worstDD=peak-cum;
+    if(o.res==='LOSS'){cur+=Math.abs(p);lossCount++;if(cur>worstStreak)worstStreak=cur;}else cur=0;
+  });
+  return {n:n,worstStreak:Math.round(worstStreak*100)/100,worstDD:Math.round(worstDD*100)/100,lossCount:lossCount};
+}
+function lqCapCalc(){
+  var sel=document.getElementById('lqcap-bot'),fac=document.getElementById('lqcap-f'),out=document.getElementById('lqcap-out');
+  if(!sel||!fac||!out)return;
+  var s=lqCapStats(sel.value),f=+fac.value||2;
+  if(s.n<10){out.innerHTML='<b>Historial insuficiente</b>: este bot tiene '+s.n+' operaciones cerradas. Necesitas al menos 10 para estimar cuánto capital requiere. Úsalo primero en demo.';return;}
+  var rec=Math.ceil(s.worstStreak*f*100)/100;
+  out.innerHTML='Peor racha de pérdidas de este bot: <b>$'+s.worstStreak.toFixed(2)+'</b> (en '+s.n+' operaciones, '+s.lossCount+' perdidas).<br>'
+    +'Peor caída desde un máximo: <b>$'+s.worstDD.toFixed(2)+'</b>.<br>'
+    +'Capital recomendado con margen ×'+f+': <b style="color:var(--gold2)">$'+rec.toFixed(2)+'</b>.'
+    +'<div class="lqb-s" style="margin-top:8px;">Con este capital, la peor racha que ya vivió el bot no te deja en $0. El historial no garantiza que no vuelva a pasar: el margen ×'+f+' es la protección.</div>';
+}
+(function(){
+  var _q=q27AiRender;
+  q27AiRender=function(){
+    var r=_q.apply(this,arguments);
+    try{
+      if(Q27.aiTab!=='rsk')return r;
+      var box=document.getElementById('q27-ai');if(!box||document.getElementById('lqCap'))return r;
+      var bots=allBots(),opts=Object.keys(bots).map(function(k){return '<option value="'+k+'">'+bots[k].name+'</option>';}).join('');
+      var c=document.createElement('div');c.id='lqCap';c.className='obj-card';c.style.marginTop='12px';
+      c.innerHTML='<div class="obj-h">💰 ¿Cuánto capital necesita este bot?</div>'
+        +'<div class="obj-grid"><div><div class="lb">Bot</div><select id="lqcap-bot" class="in">'+opts+'</select></div>'
+        +'<div><div class="lb">Margen de seguridad</div><select id="lqcap-f" class="in"><option value="1.5">×1,5</option><option value="2" selected>×2 (recomendado)</option><option value="3">×3 (muy prudente)</option></select></div></div>'
+        +'<div id="lqcap-out" style="font-size:12.5px;color:var(--t2);line-height:1.6;margin-top:10px;"></div>';
+      box.appendChild(c);
+      document.getElementById('lqcap-bot').onchange=lqCapCalc;
+      document.getElementById('lqcap-f').onchange=lqCapCalc;
+      lqCapCalc();
+    }catch(e){lqSilent(e,'capital');}
+    return r;
+  };
+})();
+/* ── 3 · Objetivo: multiplicadores y acumuladores (misma logística: mercado, horario, límites, notificaciones) ── */
+OBJ.cfg.ctype=OBJ.cfg.ctype||'rise_fall';
+OBJ.cfg.mult=OBJ.cfg.mult||10;
+OBJ.cfg.growth=OBJ.cfg.growth||0.01;
+var _objSignal0=objSignal,_objCheck0=objCheckOpen;
+/* el acumulador entra solo en calma; el multiplicador sigue la misma señal de tendencia */
+objSignal=function(px){
+  if(OBJ.cfg.ctype==='accu'){return (typeof tVol==='function'&&tVol(px).quiet)?'CALL':null;}
+  return _objSignal0(px);
+};
+/* convierte la propuesta del Objetivo en un multiplicador o un acumulador, con límites */
+function lqRewriteProposal(m){
+  if(!m||!m.passthrough||!m.passthrough.obj||m.passthrough.step!=='prop')return m;
+  var t=OBJ.cfg.ctype||'rise_fall';if(t==='rise_fall')return m;
+  var stake=+m.amount;
+  if(t==='multiplier'){
+    return {proposal:1,amount:stake,basis:'stake',contract_type:m.contract_type==='CALL'?'MULTUP':'MULTDOWN',currency:'USD',symbol:m.symbol,multiplier:OBJ.cfg.mult,limit_order:{stop_loss:Number(stake.toFixed(2)),take_profit:Number((stake*2).toFixed(2))},passthrough:m.passthrough};
+  }
+  if(t==='accu'){return {proposal:1,amount:stake,basis:'stake',contract_type:'ACCU',currency:'USD',symbol:m.symbol,growth_rate:OBJ.cfg.growth,passthrough:m.passthrough};}
+  return m;
+}
+(function(){
+  var _send=WebSocket.prototype.send;
+  WebSocket.prototype.send=function(data){
+    try{
+      if(typeof data==='string'&&data.indexOf('"step":"prop"')>=0&&data.indexOf('"obj":1')>=0){
+        data=JSON.stringify(lqRewriteProposal(JSON.parse(data)));
+      }
+    }catch(e){}
+    return _send.call(this,data);
+  };
+})();
+/* registro del tipo de contrato con cada operación */
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    var r=_hm.apply(this,arguments);
+    try{if(d&&d.msg_type==='buy'&&d.passthrough&&d.passthrough.obj&&OBJ.open&&!OBJ.open.ctype)OBJ.open.ctype=OBJ.cfg.ctype;}catch(e){}
+    return r;
+  };
+})();
+/* sin vencimiento: el multiplicador y el acumulador no tienen fecha de cierre; se siguen sin forzar la parada */
+objCheckOpen=function(){
+  if(!OBJ.open||!connected||!ws||ws.readyState!==1)return;
+  var t=OBJ.open.ctype||OBJ.cfg.ctype||'rise_fall';
+  if(t==='rise_fall'){return _objCheck0();}
+  var now=Date.now();
+  if(!OBJ.open.lastChk||now-OBJ.open.lastChk>60000){
+    OBJ.open.lastChk=now;
+    try{ws.send(JSON.stringify({proposal_open_contract:1,contract_id:OBJ.open.cid,passthrough:{obj:1,step:'poc'}}));}catch(e){}
+  }
+};
+/* panel de configuración: tipo de contrato del Objetivo */
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var b=document.getElementById('obj-body');if(!b)return;
+      var old=document.getElementById('obj-type');if(old)old.remove();
+      var c=document.createElement('div');c.id='obj-type';c.className='obj-card';
+      var t=OBJ.cfg.ctype;
+      c.innerHTML='<div class="obj-h">🧩 Tipo de contrato</div>'
+        +'<div class="obj-grid"><div><div class="lb">Contrato</div><select class="in" '+(OBJ.running?'disabled':'')+' onchange="objSetType(this.value)">'
+        +'<option value="rise_fall"'+(t==='rise_fall'?' selected':'')+'>Arriba / Abajo (con duración)</option>'
+        +'<option value="multiplier"'+(t==='multiplier'?' selected':'')+'>Multiplicadores (sin vencimiento)</option>'
+        +'<option value="accu"'+(t==='accu'?' selected':'')+'>Acumuladores (entra en calma)</option></select></div>'
+        +(t==='multiplier'?'<div><div class="lb">Multiplicador</div><input type="number" class="in" value="'+OBJ.cfg.mult+'" '+(OBJ.running?'disabled':'')+' onchange="objSetMult(this.value)"></div>':'')
+        +(t==='accu'?'<div><div class="lb">Crecimiento por tick</div><select class="in" '+(OBJ.running?'disabled':'')+' onchange="objSetGrowth(this.value)">'
+          +[0.01,0.02,0.03,0.04,0.05].map(function(g){return '<option value="'+g+'"'+(OBJ.cfg.growth===g?' selected':'')+'>'+Math.round(g*100)+' %</option>';}).join('')+'</select></div>':'')
+        +'</div><div class="obj-note">'
+        +(t==='multiplier'?'Cada operación lleva stop loss igual a la apuesta y take profit al doble: la pérdida nunca supera lo apostado. Verifica en Demo que el multiplicador esté permitido para el mercado.'
+          :t==='accu'?'El acumulador entra solo cuando el mercado está en calma. No tiene vencimiento: se cierra cuando el precio sale del rango. Pruébalo primero en Demo.'
+          :'Operación de duración fija, como hasta ahora.')+'</div>';
+      b.appendChild(c);
+    }catch(e){}
+  };
+  window.objSetType=function(v){if(OBJ.running){toast('Detén el Objetivo antes de cambiar el tipo de contrato','warn',2600);return;}OBJ.cfg.ctype=v;objSave();objRender();};
+  window.objSetMult=function(v){var n=+v;if(!isFinite(n)||n<1||n>1000){toast('Multiplicador fuera de rango','warn',2600);return;}OBJ.cfg.mult=n;objSave();};
+  window.objSetGrowth=function(v){OBJ.cfg.growth=+v;objSave();};
+  setTimeout(objRender,0);
+})();
 </script>
 </body>
 </html>

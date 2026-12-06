@@ -13,7 +13,7 @@
 ## Cada versión nueva (v44 incluida)
 1. Sube **`index.html`** y **`sw.js`** (reemplazan a los anteriores). Si hay íconos nuevos, súbelos también.
 2. Cierra la app por completo y ábrela de nuevo. Si ves el aviso «Hay una versión nueva», toca **Actualizar**.
-3. Para que aparezca ese aviso en futuras versiones, cambia el número en `sw.js` (`lycan-v45` → `lycan-v45`).
+3. Para que aparezca ese aviso en futuras versiones, cambia el número en `sw.js` (`lycan-v58` → `lycan-v58`).
 4. Actualiza con los bots detenidos. Tus datos se conservan; si falta algo, ☁️ **Respaldo en la nube → Versiones anteriores**.
 
 ## Avisos al celular y segundo plano (desde v44)
