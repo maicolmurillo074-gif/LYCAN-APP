@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v4.8 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v5.5.0 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v4.8';
+var LQ_VERSION='v5.5.0';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v4.8';
+LQ_VERSION='v5.5.0';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -12918,6 +12918,808 @@ objCheckOpen=function(){
   window.objSetMult=function(v){var n=+v;if(!isFinite(n)||n<1||n>1000){toast('Multiplicador fuera de rango','warn',2600);return;}OBJ.cfg.mult=n;objSave();};
   window.objSetGrowth=function(v){OBJ.cfg.growth=+v;objSave();};
   setTimeout(objRender,0);
+})();
+
+/* v4.8.1 · el Objetivo no se queda atascado en la verificación · reconecta si no llegan datos · apuesta fija configurable */
+OBJ.cfg.stake=(OBJ.cfg.stake>0)?OBJ.cfg.stake:1;
+if(!localStorage.getItem('lq_obj_risk5')){OBJ.cfg.risk=5;localStorage.setItem('lq_obj_risk5','1');try{objSave();}catch(e){}}
+/* 1 · verificación: si Deriv no responde en 15 s, se sigue; Deriv valida la duración en la propuesta */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    var was=OBJ.verifying;
+    var r=_st.apply(this,arguments);
+    try{
+      if(!was&&OBJ.verifying){
+        setTimeout(function(){
+          if(OBJ.verifying){
+            OBJ.verifying=false;
+            OBJ.rules[OBJ.cfg.market]={ok:true,unverified:true,min:null,max:null,at:Date.now()};
+            objLog('⚠ Deriv no confirmó las reglas en 15 s: se continúa. Si la duración no está permitida, Deriv la rechazará en la propuesta.');
+            objStart();
+          }
+        },14000);
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+/* 2 · sin datos: reconecta el socket (no solo vuelve a suscribirse) */
+setInterval(function(){
+  try{
+    if(OBJ.running&&OBJ.stall&&Date.now()-(OBJ.lastResume||0)>60000){
+      OBJ.lastResume=Date.now();
+      objLog('↻ Sin datos: reconectando con Deriv');
+      if(typeof lqResume==='function')lqResume('objetivo-sin-datos');
+    }
+  }catch(e){}
+},10000);
+/* 3 · apuesta fija: cuánto se apuesta por operación (por defecto $1, con el límite de riesgo) */
+function objEffStake(){
+  var bal=objAvailable();
+  return (OBJ.cfg.stake>0)?OBJ.cfg.stake:Math.max(0.35,Math.round(bal*OBJ.cfg.risk)/100);
+}
+(function(){
+  var _rw=lqRewriteProposal;
+  lqRewriteProposal=function(m){
+    if(m&&m.passthrough&&m.passthrough.obj&&m.passthrough.step==='prop'&&OBJ.cfg.stake>0){
+      m=Object.assign({},m,{amount:OBJ.cfg.stake});
+      if(OBJ.pending)OBJ.pending.stake=OBJ.cfg.stake;
+    }
+    return _rw(m);
+  };
+  var _ot=objTick;
+  objTick=function(){
+    try{
+      if(OBJ.running&&!OBJ.open&&!OBJ.pending){
+        var st=objEffStake(),lim=objAvailable()*OBJ.cfg.risk/100;
+        if(st>lim+1e-9){OBJ.status='La apuesta de $'+st.toFixed(2)+' supera el '+OBJ.cfg.risk+'% de tu saldo ($'+lim.toFixed(2)+'). Baja la apuesta o sube el capital.';return;}
+      }
+    }catch(e){}
+    return _ot.apply(this,arguments);
+  };
+})();
+(function(){
+  window.objSetStake=function(v){
+    var n=+v;
+    if(!isFinite(n)||n<0.35||n>1000){toast('La apuesta debe estar entre $0.35 y $1000','warn',2800);objRender();return;}
+    OBJ.cfg.stake=Math.round(n*100)/100;objSave();objRender();
+  };
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var b=document.getElementById('obj-body');if(!b)return;
+      var old=document.getElementById('obj-stake');if(old)old.remove();
+      var c=document.createElement('div');c.id='obj-stake';c.className='obj-card';
+      var pct=objAvailable()>0?(OBJ.cfg.stake/objAvailable()*100).toFixed(1):'—';
+      c.innerHTML='<div class="obj-h">💵 Apuesta por operación</div>'
+        +'<div class="obj-grid"><div><div class="lb">Monto por operación ($)</div><input type="number" step="0.05" min="0.35" class="in" value="'+OBJ.cfg.stake+'" '+(OBJ.running?'disabled':'')+' onchange="objSetStake(this.value)"></div>'
+        +'<div><div class="lb">Límite de riesgo</div><div class="in" style="padding:9px;">'+OBJ.cfg.risk+' % = $'+(objAvailable()*OBJ.cfg.risk/100).toFixed(2)+'</div></div></div>'
+        +'<div class="obj-note">Esta apuesta se usa en cada operación (contratos de 5 minutos). Hoy equivale al '+pct+' % de tu saldo. Si supera el límite de riesgo, el bot no opera y te avisa.</div>';
+      b.appendChild(c);
+    }catch(e){}
+  };
+  setTimeout(objRender,0);
+})();
+
+/* v4.9 · el Objetivo opera índices sintéticos (la misma base que los bots que funcionan). Divisas y materias primas salen: en Deriv van por MT5 */
+var OBJ_SYNTH_RE=/^(R_\d+|1HZ\d+V)$/;
+OBJ_MARKETS=[
+ {g:'Índices sintéticos',s:'R_10',n:'Vol 10'},{g:'Índices sintéticos',s:'R_25',n:'Vol 25'},{g:'Índices sintéticos',s:'R_50',n:'Vol 50'},{g:'Índices sintéticos',s:'R_75',n:'Vol 75'},{g:'Índices sintéticos',s:'R_100',n:'Vol 100'},
+ {g:'Índices sintéticos',s:'1HZ10V',n:'Vol 10 (1s)'},{g:'Índices sintéticos',s:'1HZ25V',n:'Vol 25 (1s)'},{g:'Índices sintéticos',s:'1HZ50V',n:'Vol 50 (1s)'},{g:'Índices sintéticos',s:'1HZ75V',n:'Vol 75 (1s)'},{g:'Índices sintéticos',s:'1HZ100V',n:'Vol 100 (1s)'}];
+if(!OBJ_SYNTH_RE.test(OBJ.cfg.market||'')){OBJ.cfg.market='R_10';}
+OBJ_SYM=OBJ.cfg.market;
+try{objSave();}catch(e){}
+/* horario: los índices sintéticos no cierran */
+var _objMarketOk0=objMarketOk;
+objMarketOk=function(d,durMin){
+  if(OBJ_SYNTH_RE.test(OBJ.cfg.market||''))return true;
+  return _objMarketOk0(d,durMin);
+};
+/* sin verificación de reglas en índices: igual que los bots que funcionan */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    if(OBJ_SYNTH_RE.test(OBJ.cfg.market||'')){
+      OBJ.rules[OBJ.cfg.market]={ok:true,unverified:true,min:null,max:null,at:Date.now()};
+    }
+    return _st.apply(this,arguments);
+  };
+})();
+/* selector: solo índices sintéticos */
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var s=document.querySelector('#obj-body select.in[onchange*="objSetMarket"]');
+      if(!s)return;
+      var cur=OBJ.cfg.market;
+      s.innerHTML='<optgroup label="Índices sintéticos">'+OBJ_MARKETS.map(function(x){return '<option value="'+x.s+'"'+(x.s===cur?' selected':'')+'>'+x.n+'</option>';}).join('')+'</optgroup>';
+      var note=s.parentNode.querySelector('.obj-note');
+      if(note)note.textContent='Índices de volatilidad de Deriv (los mismos que usan tus bots). Divisas y materias primas se operan en MT5, no aquí.';
+    }catch(e){}
+  };
+  setTimeout(objRender,0);
+})();
+/* validación: la meta debe ser mayor que el saldo; el freno debe ser menor que el saldo */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    if(OBJ.running||OBJ.verifying)return;
+    var bal=objAvailable();
+    if(OBJ.cfg.goal<=bal){OBJ.status='La meta ($'+OBJ.cfg.goal+') debe ser mayor que tu saldo ($'+bal.toFixed(2)+'). Sube la meta o baja el capital.';OBJ.state='error';objLog('⚠ Meta menor o igual al saldo: no se inicia');objRender();return;}
+    if(OBJ.cfg.freno>=bal){OBJ.status='El freno ($'+OBJ.cfg.freno+') debe ser menor que tu saldo ($'+bal.toFixed(2)+').';OBJ.state='error';objLog('⚠ Freno mayor o igual al saldo: no se inicia');objRender();return;}
+    return _st.apply(this,arguments);
+  };
+  var _sc=objSetCfg;
+  objSetCfg=function(k,v){
+    var n=+v;
+    if(k==='goal'&&isFinite(n)&&n<=OBJ.cfg.capital){toast('La meta debe ser mayor que el capital ($'+OBJ.cfg.capital+')','warn',3000);objRender();return;}
+    return _sc.apply(this,arguments);
+  };
+})();
+
+/* v4.9.1 · el Objetivo lee los ticks del mercado que llegan a la app (sin depender de su suscripción, que la app descarta si ya existe) */
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      if(d&&d.msg_type==='tick'&&d.tick&&OBJ.running&&!(d.passthrough&&d.passthrough.obj)&&d.tick.symbol===OBJ.cfg.market){
+        OBJ.pxs.push(+d.tick.quote);if(OBJ.pxs.length>200)OBJ.pxs.shift();
+        OBJ.lastTickAt=Date.now();OBJ.ticksN=(OBJ.ticksN||0)+1;
+        if(!OBJ.firstTickLogged){OBJ.firstTickLogged=true;objLog('✔ Llegan ticks de '+objMarketName(OBJ.cfg.market)+' (flujo de la app)');}
+        if(OBJ.stall){OBJ.stall=false;objLog('✔ Se recuperaron los ticks de '+objMarketName(OBJ.cfg.market));}
+        objTick();
+      }
+    }catch(e){lqSilent(e,'feed');}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* al iniciar, el gráfico principal se pone en el mercado del Objetivo: así sus ticks llegan por el flujo de la app */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    var r=_st.apply(this,arguments);
+    try{
+      if(OBJ.running&&typeof switchSym==='function'&&currentSym!==OBJ.cfg.market){
+        objLog('… el gráfico cambia a '+objMarketName(OBJ.cfg.market)+' para recibir sus ticks');
+        switchSym(OBJ.cfg.market);
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+
+/* v5 · Objetivo: divisas y materias primas con su configuración · índice Vol 10 cuando el mercado está cerrado · errores de Deriv visibles */
+/* A · respuestas: si Deriv responde sin la marca, se asocia a la petición original (por echo_req) */
+var OBJ_RECENT=[];
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      if(d&&typeof d==='object'&&OBJ.running){
+        OBJ_RECENT.push(String(d.msg_type||(d.error?'error':'?')));if(OBJ_RECENT.length>6)OBJ_RECENT.shift();
+        if(!d.passthrough&&d.echo_req&&d.echo_req.passthrough&&d.echo_req.passthrough.obj)d.passthrough=d.echo_req.passthrough;
+        if(d.error&&OBJ.pending&&!(d.passthrough&&d.passthrough.obj)){
+          objLog('⚠ Deriv rechazó la propuesta: '+(d.error.message||d.error.code||'error desconocido'));
+          OBJ.pending=null;OBJ.lastDiagAt=Date.now();objRender();
+        }
+      }
+    }catch(e){lqSilent(e,'v5route');}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* B · propuesta: si no responde en 8 s se reenvía una vez; a los 20 s se libera con diagnóstico */
+var OBJ_LAST_PROP=null;
+(function(){
+  var _send=WebSocket.prototype.send;
+  WebSocket.prototype.send=function(data){
+    try{if(typeof data==='string'&&data.indexOf('"step":"prop"')>=0&&data.indexOf('"obj":1')>=0)OBJ_LAST_PROP=data;}catch(e){}
+    return _send.call(this,data);
+  };
+})();
+/* C · mercado efectivo: el del Objetivo si está abierto; si no, Vol 10 (24/7) */
+var OBJ_SYNTH_DEFAULT='R_10';
+var OBJ_HOURS_OK=objMarketOk;               /* horario real del mercado elegido */
+function objEffMarket(){
+  if(OBJ.forceSynth)return OBJ_SYNTH_DEFAULT;
+  if(OBJ_SYNTH_RE.test(OBJ.cfg.market||''))return OBJ.cfg.market;
+  return OBJ_HOURS_OK(objNow(),OBJ.cfg.dur)?OBJ.cfg.market:OBJ_SYNTH_DEFAULT;
+}
+/* el Objetivo siempre puede arrancar: si el mercado elegido está cerrado opera Vol 10 */
+objMarketOk=function(){return true;};
+(function(){
+  var _ot=objTick;
+  objTick=function(){
+    try{
+      if(OBJ.pending&&OBJ.pending.t&&Date.now()-OBJ.pending.t>20000){
+        objLog('⚠ Deriv no respondió a la propuesta en 20 s. Últimos mensajes recibidos: '+(OBJ_RECENT.join(', ')||'ninguno')+'. Se vuelve a intentar.');
+        OBJ.pending=null;
+      }
+      if(OBJ.pending&&OBJ.pending.t&&!OBJ.pending.resent&&Date.now()-OBJ.pending.t>8000&&OBJ_LAST_PROP&&ws&&ws.readyState===1){
+        OBJ.pending.resent=true;objLog('… sin respuesta a la propuesta: se reenvía una vez');ws.send(OBJ_LAST_PROP);
+      }
+      if(OBJ.running&&!OBJ.open){
+        var eff=objEffMarket();
+        if(eff!==OBJ_SYM){
+          OBJ_SYM=eff;OBJ.pxs=[];
+          objLog(eff===OBJ.cfg.market?'✔ '+objMarketName(eff)+' abierto: vuelve a su mercado':'⏸ '+objMarketName(OBJ.cfg.market)+' cerrado: opera '+objMarketName(eff)+' hasta que abra');
+          if(typeof switchSym==='function'&&currentSym!==eff)switchSym(eff);
+        }
+      }
+    }catch(e){lqSilent(e,'v5tick');}
+    return _ot.apply(this,arguments);
+  };
+})();
+/* D · ticks del mercado efectivo cuando es el índice de respaldo (el del Objetivo ya lo cubre la capa anterior) */
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      if(d&&d.msg_type==='tick'&&d.tick&&OBJ.running&&!(d.passthrough&&d.passthrough.obj)&&d.tick.symbol===OBJ_SYM&&OBJ_SYM!==OBJ.cfg.market){
+        OBJ.pxs.push(+d.tick.quote);if(OBJ.pxs.length>200)OBJ.pxs.shift();
+        OBJ.lastTickAt=Date.now();OBJ.ticksN=(OBJ.ticksN||0)+1;
+        if(OBJ.stall){OBJ.stall=false;objLog('✔ Se recuperaron los ticks de '+objMarketName(OBJ_SYM));}
+        objTick();
+      }
+    }catch(e){lqSilent(e,'v5feed');}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* E · si el mercado elegido no envía ticks en 60 s, se usa Vol 10 */
+function lqV5Watch(){
+  try{
+    if(!OBJ.running||OBJ.forceSynth||OBJ_SYNTH_RE.test(OBJ.cfg.market||''))return;
+    var ref=OBJ.lastTickAt||OBJ.startAt||Date.now();
+    if(Date.now()-ref>60000){OBJ.forceSynth=true;objLog('⏸ '+objMarketName(OBJ.cfg.market)+' sin ticks: se opera Vol 10 como respaldo');}
+  }catch(e){}
+}
+setInterval(lqV5Watch,10000);
+/* F · mercados: divisas, materias primas y el índice de respaldo */
+OBJ_MARKETS=[
+ {g:'Divisas',s:'frxEURUSD',n:'EUR/USD'},{g:'Divisas',s:'frxGBPUSD',n:'GBP/USD'},{g:'Divisas',s:'frxAUDUSD',n:'AUD/USD'},{g:'Divisas',s:'frxUSDJPY',n:'USD/JPY'},
+ {g:'Materias primas',s:'frxXAUUSD',n:'Oro (XAU/USD)'},{g:'Materias primas',s:'frxXAGUSD',n:'Plata (XAG/USD)'},
+ {g:'Respaldo (cuando el mercado está cerrado)',s:'R_10',n:'Vol 10 (24/7)'}];
+var OBJ_ALLOWED=OBJ_MARKETS.map(function(m){return m.s;});
+if(OBJ_ALLOWED.indexOf(OBJ.cfg.market)<0)OBJ.cfg.market='frxEURUSD';
+OBJ_SYM=objEffMarket();
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var s=document.querySelector('#obj-body select.in[onchange*="objSetMarket"]');if(!s)return;
+      var cur=OBJ.cfg.market,groups=['Divisas','Materias primas','Respaldo (cuando el mercado está cerrado)'];
+      s.innerHTML=groups.map(function(g){return '<optgroup label="'+g+'">'+OBJ_MARKETS.filter(function(x){return x.g===g;}).map(function(x){return '<option value="'+x.s+'"'+(x.s===cur?' selected':'')+'>'+x.n+'</option>';}).join('')+'</optgroup>';}).join('');
+      var note=s.parentNode.querySelector('.obj-note');
+      if(note)note.textContent='Elige el mercado. Si está cerrado, el Objetivo opera Vol 10 hasta que abra. Divisas y materias primas usan el mismo horario que muestra Deriv.';
+    }catch(e){}
+  };
+  setTimeout(objRender,0);
+})();
+/* al iniciar, el gráfico ya está en el mercado que se va a operar (el elegido o Vol 10) */
+(function(){
+  var _st=objStart;
+  objStart=function(){
+    var r=_st.apply(this,arguments);
+    try{
+      if(OBJ.running){var eff=objEffMarket();OBJ_SYM=eff;if(typeof switchSym==='function'&&currentSym!==eff)switchSym(eff);}
+    }catch(e){}
+    return r;
+  };
+})();
+
+/* v5.0.1 · si Deriv rechaza un símbolo por API (divisas y materias primas se operan en MT5), se marca como no disponible y se opera Vol 10 */
+OBJ.unavail=OBJ.unavail||{};
+(function(){
+  try{var s=JSON.parse(localStorage.getItem('lq_obj')||'null');if(s&&s.unavail)OBJ.unavail=s.unavail;}catch(e){}
+})();
+var _objSaveV5=objSave;
+objSave=function(){_objSaveV5();try{var s=JSON.parse(localStorage.getItem('lq_obj')||'{}');s.unavail=OBJ.unavail;localStorage.setItem('lq_obj',JSON.stringify(s));}catch(e){}};
+function lqIsSymbolRejection(err){
+  var t=((err&&err.message)||'')+' '+((err&&err.code)||'');
+  return /symbol|underlying_symbol|InputValidationFailed|Input validation failed/i.test(t);
+}
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      if(d&&d.error&&lqIsSymbolRejection(d.error)){
+        var sym=(d.echo_req&&(d.echo_req.ticks||d.echo_req.symbol))||OBJ.cfg.market;
+        if(sym&&!OBJ_SYNTH_RE.test(sym)&&!OBJ.unavail[sym]){
+          OBJ.unavail[sym]=true;objSave();
+          objLog('⛔ Deriv no acepta '+objMarketName(sym)+' por API ('+(d.error.message||'símbolo no válido')+'). Estos mercados se operan por MT5. Se opera Vol 10.');
+          if(OBJ.pending)OBJ.pending=null;
+          if(OBJ.running&&OBJ.cfg.market===sym){OBJ.forceSynth=true;OBJ_SYM='R_10';if(typeof switchSym==='function'&&currentSym!=='R_10')switchSym('R_10');}
+          objRender();
+        }
+      }
+    }catch(e){lqSilent(e,'v501');}
+    return _hm.apply(this,arguments);
+  };
+})();
+/* mercado efectivo: nunca un símbolo marcado como no disponible */
+var _objEffMarket501=objEffMarket;
+objEffMarket=function(){
+  if(OBJ.unavail[OBJ.cfg.market])return OBJ_SYNTH_DEFAULT;
+  return _objEffMarket501();
+};
+/* el selector lo indica */
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      document.querySelectorAll('#obj-body select.in[onchange*="objSetMarket"] option').forEach(function(o){
+        var base=o.textContent.replace(/ \(no disponible por API\)$/,'');
+        o.textContent=OBJ.unavail[o.value]?base+' (no disponible por API)':base;
+      });
+    }catch(e){}
+  };
+  setTimeout(objRender,0);
+})();
+
+/* v5.0.2 · divisas y materias primas fuera de la API: ninguna petición sale con esos símbolos; todo lo que los use pasa a Vol 10 */
+var LQ_FALLBACK_SYM='R_10';
+function lqIsFx(s){return typeof s==='string'&&/^frx/.test(s);}
+/* filtro único de todo lo que sale hacia Deriv */
+function lqSendFilter(data){
+  try{
+    if(typeof data!=='string'||data.indexOf('frx')<0)return data;
+    var m=JSON.parse(data),changed=false;
+    if(lqIsFx(m.ticks)){m.ticks=LQ_FALLBACK_SYM;changed=true;}
+    if(lqIsFx(m.ticks_history)){m.ticks_history=LQ_FALLBACK_SYM;changed=true;}
+    if(lqIsFx(m.symbol)){m.symbol=LQ_FALLBACK_SYM;changed=true;}
+    if(m.echo_req&&lqIsFx(m.echo_req.symbol)){m.echo_req.symbol=LQ_FALLBACK_SYM;changed=true;}
+    if(changed){
+      try{if(typeof lqSyncMain==='function')setTimeout(lqSyncMain,0);}catch(e){}
+      return JSON.stringify(m);
+    }
+  }catch(e){}
+  return data;
+}
+(function(){
+  var _s=WebSocket.prototype.send;
+  WebSocket.prototype.send=function(data){return _s.call(this,lqSendFilter(data));};
+})();
+/* el gráfico, el bot por horario y los bots se quedan en índices */
+function lqSyncMain(){
+  try{
+    if(lqIsFx(currentSym)&&typeof switchSym==='function')switchSym(LQ_FALLBACK_SYM);
+    if(typeof SB!=='undefined'&&SB&&lqIsFx(SB.sym))SB.sym=LQ_FALLBACK_SYM;
+    if(typeof sv!=='undefined'&&sv&&lqIsFx(sv.cs))sv.cs=LQ_FALLBACK_SYM;
+    var bots=Object.assign({},typeof BUILTIN!=='undefined'?BUILTIN:{},typeof userBots!=='undefined'?userBots:{});
+    Object.keys(bots).forEach(function(k){var b=bots[k];if(b&&lqIsFx(b.asset))b.asset=LQ_FALLBACK_SYM;});
+    var sel=document.getElementById('symSel');
+    if(sel){Array.prototype.slice.call(sel.options).forEach(function(o){if(lqIsFx(o.value))o.remove();});if(sel.value!==currentSym){try{sel.value=currentSym;}catch(e){}}}
+    if(typeof OBJ!=='undefined'&&OBJ){if(!OBJ_SYNTH_RE.test(OBJ.cfg.market||''))OBJ.cfg.market=LQ_FALLBACK_SYM;OBJ.unavail={};}
+  }catch(e){}
+}
+/* Objetivo: solo índices sintéticos */
+OBJ_MARKETS=[
+ {g:'Índices sintéticos',s:'R_10',n:'Vol 10'},{g:'Índices sintéticos',s:'R_25',n:'Vol 25'},{g:'Índices sintéticos',s:'R_50',n:'Vol 50'},{g:'Índices sintéticos',s:'R_75',n:'Vol 75'},{g:'Índices sintéticos',s:'R_100',n:'Vol 100'},
+ {g:'Índices sintéticos',s:'1HZ10V',n:'Vol 10 (1s)'},{g:'Índices sintéticos',s:'1HZ25V',n:'Vol 25 (1s)'},{g:'Índices sintéticos',s:'1HZ50V',n:'Vol 50 (1s)'},{g:'Índices sintéticos',s:'1HZ75V',n:'Vol 75 (1s)'},{g:'Índices sintéticos',s:'1HZ100V',n:'Vol 100 (1s)'}];
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var s=document.querySelector('#obj-body select.in[onchange*="objSetMarket"]');if(!s)return;
+      var cur=OBJ.cfg.market;
+      s.innerHTML='<optgroup label="Índices sintéticos">'+OBJ_MARKETS.map(function(x){return '<option value="'+x.s+'"'+(x.s===cur?' selected':'')+'>'+x.n+'</option>';}).join('')+'</optgroup>';
+      var note=s.parentNode.querySelector('.obj-note');
+      if(note)note.textContent='Índices de volatilidad de Deriv. Divisas y materias primas se operan en MT5 y no están disponibles en esta app.';
+    }catch(e){}
+  };
+  setTimeout(objRender,0);
+})();
+/* al cargar: todo se limpia una vez y se vigila el gráfico */
+(function(){
+  setTimeout(lqSyncMain,300);setTimeout(lqSyncMain,3000);
+  setInterval(lqSyncMain,15000);
+})();
+
+/* v5.0.3 · se quita el bloqueo global de divisas (los bots sí las operaban) · el Objetivo compra directo, igual que los bots que funcionan */
+function lqSendFilter(data){return data;}
+function lqSyncMain(){}
+OBJ_MARKETS=[
+ {g:'Divisas',s:'frxEURUSD',n:'EUR/USD'},{g:'Divisas',s:'frxGBPUSD',n:'GBP/USD'},{g:'Divisas',s:'frxAUDUSD',n:'AUD/USD'},{g:'Divisas',s:'frxUSDJPY',n:'USD/JPY'},
+ {g:'Materias primas',s:'frxXAUUSD',n:'Oro (XAU/USD)'},{g:'Materias primas',s:'frxXAGUSD',n:'Plata (XAG/USD)'},
+ {g:'Índices sintéticos (respaldo 24/7)',s:'R_10',n:'Vol 10'},{g:'Índices sintéticos (respaldo 24/7)',s:'R_25',n:'Vol 25'},{g:'Índices sintéticos (respaldo 24/7)',s:'R_100',n:'Vol 100'}];
+OBJ_SYNTH_RE=/^(R_\d+|1HZ\d+V)$/;
+/* compra directa: misma forma que usan los bots que funcionan (buy + parámetros + req_id) */
+function lqDirectBuyFromProposal(m){
+  var stake=+m.amount||0.35;
+  var cur=(typeof sessionCurrency!=='undefined'&&sessionCurrency)?sessionCurrency:'USD';
+  var params={amount:stake,basis:'stake',contract_type:m.contract_type,currency:cur,symbol:m.symbol};
+  if(m.duration!==undefined){params.duration=m.duration;params.duration_unit=m.duration_unit;}
+  if(m.multiplier!==undefined){params.multiplier=m.multiplier;}
+  if(m.limit_order){params.limit_order=m.limit_order;}
+  if(m.growth_rate!==undefined){params.growth_rate=m.growth_rate;}
+  var reqId=900000+Math.floor(Math.random()*90000);
+  return {buy:1,price:stake,req_id:reqId,parameters:params,passthrough:{obj:1,step:'buy'}};
+}
+/* el filtro de salida convierte la propuesta del Objetivo en compra directa */
+(function(){
+  var _s=WebSocket.prototype.send;
+  WebSocket.prototype.send=function(data){
+    try{
+      if(typeof data==='string'&&data.indexOf('"step":"prop"')>=0&&data.indexOf('"obj":1')>=0){
+        var m=JSON.parse(data);
+        if(OBJ.pending){
+          var conv=lqDirectBuyFromProposal(m);
+          data=JSON.stringify(conv);
+          OBJ.pending.direct=true;
+          objLog('→ Compra directa '+(m.contract_type||'')+' $'+conv.price.toFixed(2)+' en '+objMarketName(m.symbol)+' (igual que los bots)');
+        }
+      }
+    }catch(e){}
+    return _s.call(this,data);
+  };
+})();
+/* la respuesta de compra del Objetivo se registra igual que antes */
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    try{
+      if(d&&d.msg_type==='buy'&&d.buy&&OBJ.pending&&OBJ.pending.direct&&!OBJ.open){
+        OBJ.open={cid:d.buy.contract_id,dir:OBJ.pending.dir,stake:OBJ.pending.stake,t:Date.now(),ctype:OBJ.cfg.ctype};
+        OBJ.pending=null;OBJ.dayOps++;OBJ.lastOpAt=Date.now();
+        try{ws.send(JSON.stringify({proposal_open_contract:1,contract_id:d.buy.contract_id,subscribe:1,passthrough:{obj:1,step:'poc'}}));}catch(e){}
+        objLog('▶ Entrada '+OBJ.open.dir+' $'+OBJ.open.stake.toFixed(2)+' · '+OBJ.cfg.dur+' min · contrato #'+d.buy.contract_id);
+        objRender();
+      }
+    }catch(e){lqSilent(e,'directbuy');}
+    return _hm.apply(this,arguments);
+  };
+})();
+
+/* v5.1.0 · Objetivo integrado con el bot de Deriv (canasta WLDXAU): CALL y PUT, meta y freno, sin máximo diario, y registro de entradas ganadas y perdidas */
+OBJ_SYNTH_RE=/^(R_\d+|1HZ\d+V|WLDXAU|WLDAUD|WLDEUR|WLDGBP|WLDUSD)$/;
+OBJ_MARKETS=[
+ {g:'Canastas sintéticas (bot de Deriv)',s:'WLDXAU',n:'Canasta Oro (WLDXAU)'},{g:'Canastas sintéticas (bot de Deriv)',s:'WLDEUR',n:'Canasta Euro (WLDEUR)'},{g:'Canastas sintéticas (bot de Deriv)',s:'WLDUSD',n:'Canasta Dólar (WLDUSD)'},{g:'Canastas sintéticas (bot de Deriv)',s:'WLDAUD',n:'Canasta AUD (WLDAUD)'},{g:'Canastas sintéticas (bot de Deriv)',s:'WLDGBP',n:'Canasta GBP (WLDGBP)'},
+ {g:'Índices de volatilidad',s:'R_10',n:'Vol 10'},{g:'Índices de volatilidad',s:'R_25',n:'Vol 25'},{g:'Índices de volatilidad',s:'R_50',n:'Vol 50'},{g:'Índices de volatilidad',s:'R_75',n:'Vol 75'},{g:'Índices de volatilidad',s:'R_100',n:'Vol 100'},
+ {g:'Divisas',s:'frxEURUSD',n:'EUR/USD'},{g:'Divisas',s:'frxGBPUSD',n:'GBP/USD'},{g:'Divisas',s:'frxAUDUSD',n:'AUD/USD'},{g:'Divisas',s:'frxUSDJPY',n:'USD/JPY'},
+ {g:'Materias primas',s:'frxXAUUSD',n:'Oro (XAU/USD)'},{g:'Materias primas',s:'frxXAGUSD',n:'Plata (XAG/USD)'}];
+if(!OBJ_MARKETS.some(function(m){return m.s===OBJ.cfg.market;}))OBJ.cfg.market='WLDXAU';
+OBJ_SYM=OBJ.cfg.market;
+OBJ.cfg.maxOps=1000000;
+OBJ.trades=OBJ.trades||[];
+try{var _s51=JSON.parse(localStorage.getItem('lq_obj')||'{}');if(_s51.trades)OBJ.trades=_s51.trades.slice(-200);}catch(e){}
+var _objSave51=objSave;
+objSave=function(){_objSave51();try{var s=JSON.parse(localStorage.getItem('lq_obj')||'{}');s.trades=OBJ.trades.slice(-200);localStorage.setItem('lq_obj',JSON.stringify(s));}catch(e){}};
+(function(){
+  var _hm=handleMsg;
+  handleMsg=function(d){
+    var before=OBJ.open?OBJ.open.cid:null;
+    var r=_hm.apply(this,arguments);
+    try{
+      if(before!==null&&!OBJ.open&&d&&d.passthrough&&d.passthrough.obj&&d.passthrough.step==='poc'){
+        var c=d.proposal_open_contract;
+        if(c&&(c.is_sold===1||c.is_sold===true)){
+          var p=+c.profit||0;
+          OBJ.trades.push({t:new Date(Date.now()-5*3600e3).toISOString().slice(11,19),cid:String(c.contract_id),dir:(c.contract_type==='PUT'||/PUT/.test(c.shortcode||''))?'PUT':'CALL',stake:+c.buy_price||0,profit:p,res:p>0?'WIN':'LOSS'});
+          if(OBJ.trades.length>200)OBJ.trades.splice(0,OBJ.trades.length-200);
+          OBJ.lastOpAt=0;
+          objSave();objRender();
+        }
+      }
+    }catch(e){lqSilent(e,'trades51');}
+    return r;
+  };
+})();
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    _r.apply(this,arguments);
+    try{
+      var b=document.getElementById('obj-body');if(!b)return;
+      b.querySelectorAll('input.in').forEach(function(inp){
+        var lab=inp.parentNode&&inp.parentNode.querySelector('.lb');
+        if(lab&&/Máx\. operaciones/i.test(lab.textContent))inp.parentNode.remove();
+      });
+      b.querySelectorAll('.obj-dt').forEach(function(row){
+        if(/Operaciones hoy/i.test(row.textContent))row.remove();
+      });
+      var old=document.getElementById('obj-trades');if(old)old.remove();
+      var wins=OBJ.trades.filter(function(t){return t.res==='WIN';}),loss=OBJ.trades.filter(function(t){return t.res==='LOSS';});
+      var net=OBJ.trades.reduce(function(a,t){return a+t.profit;},0);
+      var rows=OBJ.trades.slice().reverse().slice(0,30).map(function(t){
+        var ok=t.res==='WIN';
+        return '<div class="obj-tr" style="border-left:3px solid '+(ok?'var(--grn2)':'var(--red2)')+';"><span>'+t.t+' · '+(t.dir==='CALL'?'▲ Subida':'▼ Bajada')+' · $'+t.stake.toFixed(2)+'</span><b style="color:'+(ok?'var(--grn2)':'var(--red2)')+'">'+(ok?'✅ +':'❌ ')+'$'+t.profit.toFixed(2)+'</b></div>';
+      }).join('')||'<div class="lg" style="color:var(--t3)">Todavía no hay entradas cerradas.</div>';
+      var c=document.createElement('div');c.id='obj-trades';c.className='obj-card';
+      c.innerHTML='<div class="obj-h">📋 Entradas del Objetivo</div>'
+        +'<div class="obj-row" style="margin-bottom:8px;"><span>Ganadas <b style="color:var(--grn2)">'+wins.length+'</b></span><span>Perdidas <b style="color:var(--red2)">'+loss.length+'</b></span><span>Neto <b style="color:'+(net>=0?'var(--grn2)':'var(--red2)')+'">'+(net>=0?'+':'')+'$'+net.toFixed(2)+'</b></span></div>'
+        +rows;
+      b.appendChild(c);
+    }catch(e){}
+  };
+  var st=document.createElement('style');
+  st.textContent='.obj-tr{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--t2);}.obj-tr b{font-family:"JetBrains Mono",monospace;white-space:nowrap;}';
+  document.head.appendChild(st);
+  setTimeout(objRender,0);
+})();
+
+/* v5.2.0 · el Objetivo corre con el MISMO motor que los bots tradicional y horario (startBot/stopBot). El Objetivo es la configuración de ese bot: mercado, dirección por tendencia, apuesta fija, meta y freno. */
+OBJ.engineMode=true;
+var OBJ_ENGINE_ID='obj_wldxau';
+function objEngineBot(){
+  var m=OBJ.cfg.market||'WLDXAU',id=OBJ_ENGINE_ID;
+  var b=(userBots[id]||{});
+  Object.assign(b,{id:id,name:'Objetivo · '+objMarketName(m),asset:m,ctType:'rise_fall',logic:'ema_trend',dur:OBJ.cfg.dur,durU:'m',stake:OBJ.cfg.stake,sl:OBJ.cfg.freno,tp:Math.max(1,OBJ.cfg.goal-OBJ.cfg.capital),martin:1,mrtMax:1,cooldown:3,desc:'Objetivo: cruce EMA 20/50 (CALL o PUT), apuesta fija, meta y freno'});
+  userBots[id]=b;
+  return b;
+}
+/* el estado del Objetivo es el del motor */
+Object.defineProperty(OBJ,'running',{configurable:true,enumerable:true,get:function(){return !!(typeof botOn!=='undefined'&&botOn&&currentStrat===OBJ_ENGINE_ID);},set:function(){}});
+/* no se envían órdenes desde la capa anterior: las órdenes salen solo del motor */
+objTick=function(){return;};
+/* arranque: se configura el bot y se usa startBot */
+objStart=function(){
+  if(typeof botOn!=='undefined'&&botOn&&currentStrat===OBJ_ENGINE_ID)return;
+  if(!connected||!ws||ws.readyState!==1){toast('Conecta primero (botón Conectar)','warn',3000);return;}
+  var bal=objAvailable();
+  if(OBJ.cfg.goal<=bal){objSetState('error','La meta ($'+OBJ.cfg.goal+') debe ser mayor que tu saldo ($'+bal.toFixed(2)+')');objRender();return;}
+  if(OBJ.cfg.freno>=bal){objSetState('error','El freno ($'+OBJ.cfg.freno+') debe ser menor que tu saldo ($'+bal.toFixed(2)+')');objRender();return;}
+  if(env!=='demo'&&!confirm('Vas a iniciar el Objetivo en cuenta REAL con dinero real. ¿Confirmas?'))return;
+  var b=objEngineBot();
+  var g=function(i){return document.getElementById(i);};
+  if(g('pStk'))g('pStk').value=OBJ.cfg.stake;
+  if(g('pSL'))g('pSL').value=OBJ.cfg.freno;
+  if(g('pTP'))g('pTP').value=Math.max(1,OBJ.cfg.goal-OBJ.cfg.capital);
+  if(g('pMrt'))g('pMrt').value=1;
+  OBJ.engineStartAt=Date.now();OBJ.engineStartBal=bal;
+  if(typeof switchSym==='function'&&currentSym!==b.asset)switchSym(b.asset);
+  currentStrat=OBJ_ENGINE_ID;
+  objLog('▶ Iniciado con el motor de bots · '+b.name+' · apuesta $'+OBJ.cfg.stake.toFixed(2)+' · '+OBJ.cfg.dur+' min');
+  startBot();
+  objSetState('analyzing','Analizando '+objMarketName(b.asset)+' con el motor de bots');
+  objRender();
+};
+objStop=function(msg){
+  try{if(typeof botOn!=='undefined'&&botOn)stopBot();}catch(e){}
+  OBJ.status=msg||'Detenido';objSetState('stopped');objLog('⏹ '+(msg||'Detenido'));objRender();
+};
+objToggle=function(){if(OBJ.running)objStop('Detenido por ti');else objStart();};
+/* operaciones del Objetivo: las que registra el motor con su identificador */
+function objEngineTrades(){
+  return (opHistory||[]).filter(function(o){return o.strat===OBJ_ENGINE_ID&&(o.res==='WIN'||o.res==='LOSS');})
+    .map(function(o){return {t:o.t,dir:o.type,stake:+o.stk||0,profit:+o.profit||0,res:o.res};});
+}
+/* meta y freno: se vigilan con el resultado del Objetivo, además de los del motor */
+setInterval(function(){
+  try{
+    if(!(typeof botOn!=='undefined'&&botOn&&currentStrat===OBJ_ENGINE_ID))return;
+    var since=OBJ.engineStartAt||0;
+    var pnl=(opHistory||[]).filter(function(o){return o.strat===OBJ_ENGINE_ID&&(o.at||0)>=since;}).reduce(function(a,o){return a+(+o.profit||0);},0);
+    if(pnl<=-OBJ.cfg.freno){objStop('Freno de pérdida alcanzado (−$'+OBJ.cfg.freno+')');}
+    else if((OBJ.engineStartBal||0)+pnl>=OBJ.cfg.goal){objStop('Meta alcanzada ($'+OBJ.cfg.goal+')');}
+  }catch(e){}
+},1000);
+/* registro y tarjeta de entradas desde el historial del motor */
+(function(){
+  var _r=objRender;
+  objRender=function(){
+    OBJ.trades=objEngineTrades();
+    _r.apply(this,arguments);
+  };
+  setTimeout(objRender,0);
+})();
+
+/* v5.3.0 · se quita la pestaña Objetivo · Panel T incluye el Plan de meta (escribe freno y meta en el motor que ya funciona) */
+(function(){
+  /* Trading solo con Panel T y Horario */
+  lqTrdTabs=function(){
+    var h=[['bots','📊 Panel T'],['horario','⏰ Horario']];
+    ['pg-bots','pg-horario'].forEach(function(id){
+      var p=document.getElementById(id);if(!p)return;
+      p.querySelectorAll(':scope > .trd-wrap').forEach(function(x){x.remove();});
+      var w=document.createElement('div');w.className='trd-wrap';
+      w.innerHTML='<div class="trd-ht">📊 Trading</div><div class="trd-tabs">'+h.map(function(t){return '<button type="button" class="trd-t'+(t[0]===id.replace('pg-','')?' on':'')+'" data-trd="'+t[0]+'" onclick="trdGo(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div>';
+      p.insertBefore(w,p.firstChild);
+    });
+  };
+  trdGo=function(id){
+    if(id==='obj')id='bots';
+    goPage(id);
+    try{document.querySelectorAll('.trd-t').forEach(function(b){b.classList.toggle('on',b.dataset.trd===id);});}catch(e){}
+  };
+  /* se retira la página y la tarjeta del Objetivo */
+  ['pg-obj'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});
+  OBJ.engineMode=false;
+  setInterval(function(){document.querySelectorAll('.trd-t[data-trd="obj"]').forEach(function(b){b.remove();});},1000);
+  setInterval(function(){
+    try{
+      if(typeof botOn!=='undefined'&&botOn&&currentStrat==='obj_wldxau'){stopBot();}
+    }catch(e){}
+  },2000);
+})();
+/* Plan de meta: solo guarda el freno y la meta en los campos del motor */
+var LQ_PLAN=(function(){try{return JSON.parse(localStorage.getItem('lq_plan')||'null')||{capital:20,meta:100,freno:10};}catch(e){return {capital:20,meta:100,freno:10};}})();
+function planSave(){try{localStorage.setItem('lq_plan',JSON.stringify(LQ_PLAN));}catch(e){}}
+function planRead(){
+  var g=function(i){return document.getElementById(i);};
+  LQ_PLAN.capital=+(g('plan-cap')||{}).value||LQ_PLAN.capital;
+  LQ_PLAN.meta=+(g('plan-meta')||{}).value||LQ_PLAN.meta;
+  LQ_PLAN.freno=+(g('plan-freno')||{}).value||LQ_PLAN.freno;
+}
+function planApply(){
+  planRead();
+  if(!(LQ_PLAN.meta>LQ_PLAN.capital)){toast('La meta debe ser mayor que el capital','warn',3000);return;}
+  if(!(LQ_PLAN.freno>0&&LQ_PLAN.freno<LQ_PLAN.capital)){toast('El freno debe ser mayor que 0 y menor que el capital','warn',3000);return;}
+  planSave();
+  var g=function(i){return document.getElementById(i);};
+  if(g('pSL'))g('pSL').value=LQ_PLAN.freno;
+  if(g('pTP'))g('pTP').value=LQ_PLAN.meta-LQ_PLAN.capital;
+  planRender();
+  toast('Plan aplicado: freno −$'+LQ_PLAN.freno+' · meta +$'+(LQ_PLAN.meta-LQ_PLAN.capital),'win',2800);
+}
+function planRender(){
+  var out=document.getElementById('plan-out');if(!out)return;
+  var pnl=(typeof sessionPnL==='number')?sessionPnL:0;
+  var toGoal=(LQ_PLAN.meta-LQ_PLAN.capital)-pnl;
+  var left=LQ_PLAN.freno+pnl;
+  out.innerHTML='Sesión: <b style="color:'+(pnl>=0?'var(--grn2)':'var(--red2)')+'">'+(pnl>=0?'+':'')+'$'+pnl.toFixed(2)+'</b>'
+    +' · Faltan <b>$'+Math.max(0,toGoal).toFixed(2)+'</b> para la meta'
+    +' · Margen antes del freno: <b>$'+Math.max(0,left).toFixed(2)+'</b>';
+}
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.plan-card{background:var(--s1);border:1px solid var(--bd2);border-radius:14px;padding:12px;margin:0 0 12px;}.plan-card .plan-h{font-size:13px;font-weight:800;color:var(--t1);margin-bottom:8px;}.plan-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}.plan-grid label{font-size:9.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:3px;}.plan-grid input{width:100%;padding:9px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:"JetBrains Mono",monospace;font-size:13px;box-sizing:border-box;}.plan-btn{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid var(--gold);background:rgba(245,158,11,.12);color:var(--gold2);font-weight:800;cursor:pointer;font-family:inherit;}.plan-out{margin-top:8px;font-size:11.5px;color:var(--t2);line-height:1.6;}';
+  document.head.appendChild(st);
+  var mount=function(){
+    var pg=document.getElementById('pg-bots');if(!pg||document.getElementById('plan-meta-card'))return;
+    var card=document.createElement('div');card.id='plan-meta-card';card.className='plan-card';
+    card.innerHTML='<div class="plan-h">🎯 Plan de meta</div>'
+      +'<div class="plan-grid"><div><label>Capital $</label><input id="plan-cap" type="number" step="1" value="'+LQ_PLAN.capital+'"></div>'
+      +'<div><label>Meta $</label><input id="plan-meta" type="number" step="1" value="'+LQ_PLAN.meta+'"></div>'
+      +'<div><label>Freno $</label><input id="plan-freno" type="number" step="1" value="'+LQ_PLAN.freno+'"></div></div>'
+      +'<button type="button" class="plan-btn" onclick="planApply()">Aplicar al bot</button>'
+      +'<div id="plan-out" class="plan-out"></div>'
+      +'<div class="plan-out">Escribe el freno y la meta en el stop loss y el take profit del bot. Para operar, inicia el bot como siempre.</div>';
+    var wrap=pg.querySelector('.trd-wrap');
+    if(wrap)wrap.insertAdjacentElement('afterend',card);else pg.insertBefore(card,pg.firstChild);
+    planRender();
+  };
+  var t=0,iv=setInterval(function(){t++;try{mount();planRender();if(document.getElementById('plan-meta-card')&&t>3)clearInterval(iv);}catch(e){}},700);
+})();
+
+/* la página Objetivo no se vuelve a crear */
+lqObjPage=function(){return false;};
+(function(){var e=document.getElementById('pg-obj');if(e)e.remove();setInterval(function(){var x=document.getElementById('pg-obj');if(x)x.remove();},1000);})();
+
+/* v5.4.0 · reorganización: Panel T = Tradicional · sin plan de meta, sin acciones rápidas ni generador en Panel T · Informe arriba junto a Conectar · Análisis IA en LYCAN AI · Importar XML, Visibilidad y Copia en Más */
+(function(){
+  var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
+  var findBtn=function(root,re){return Array.prototype.filter.call(root.querySelectorAll('button'),function(b){return re.test(txt(b));});};
+  var pgBots=function(){return document.getElementById('pg-bots');};
+  var labGen=function(){return document.getElementById('lab-sec-gen');};
+  var moreList=function(){
+    var x=Array.prototype.filter.call(document.querySelectorAll('#more-menu *'),function(e){return e.children.length===0&&/^Modo PC$/.test(txt(e));})[0];
+    return x?(x.closest('[onclick],button,a,.mm-row,.mm-item,div')||x.parentElement):null;
+  };
+  function reorganize(){
+    var pg=pgBots();if(!pg)return;
+    /* 1 · plan de meta fuera */
+    var plan=document.getElementById('plan-meta-card');if(plan)plan.remove();
+    /* 2 · botones que salen de Panel T */
+    findBtn(pg,/Análisis IA|\+ ?NUEVO|Importar XML|Copia de seguridad|Visibilidad|Generar Bot IA|Limpiar|Informe|Actualizar informe/i).forEach(function(b){
+      if(b.closest('#lqx-bt-go'))return;
+      b.style.display='none';b.setAttribute('data-moved','1');
+    });
+    /* 3 · bloques de Panel T: Últimas Operaciones y Rendimiento por Estrategia al final */
+    var root=pg.querySelector('.pgi')||pg;
+    Array.prototype.slice.call(root.children).forEach(function(blk){
+      var t=txt(blk);
+      if(/Últimas Operaciones|Rendimiento por Estrategia/i.test(t)&&blk.getAttribute('data-bottom')!=='1'&&!/Laboratorio/.test(t)){blk.setAttribute('data-bottom','1');root.appendChild(blk);}
+      if(/Generar Bot IA|Acciones rápidas/i.test(t)&&t.length<220&&!/Mis Bots/.test(t)){blk.style.display='none';}
+    });
+    /* 4 · Informe arriba, al lado de Conectar */
+    if(!document.getElementById('lqx-informe-top')){
+      var con=findBtn(pg,/CONECTAR|Conectar|DESCONECTAR|Desconectar/i)[0]||findBtn(document.body,/CONECTAR|Conectar/i)[0];
+      if(con){
+        var inf=document.createElement('button');inf.id='lqx-informe-top';inf.type='button';inf.className=con.className;inf.textContent='📋 Informe';inf.onclick=function(){goPage('report');};
+        inf.setAttribute('style',(con.getAttribute('style')||'')+';width:auto;padding:8px 14px;');
+        con.insertAdjacentElement('afterend',inf);
+      }
+    }
+    /* 5 · Análisis IA en LYCAN AI */
+    var ai=document.getElementById('pg-ai');
+    if(ai&&!document.getElementById('lqx-ai-analyze')){
+      var bA=document.createElement('button');bA.id='lqx-ai-analyze';bA.type='button';bA.className='btn-build';bA.textContent='🧠 Análisis IA';bA.onclick=function(){aiAnalyze();};
+      bA.setAttribute('style','margin:8px 0;');
+      var host=ai.querySelector('.pgi')||ai;host.insertAdjacentElement('afterbegin',bA);
+    }
+    /* 6 · Laboratorio · Generador: + Nuevo y Generar Bot IA */
+    var lg=labGen();
+    if(lg&&!document.getElementById('lqx-gen-nuevo')){
+      var nb=document.createElement('button');nb.id='lqx-gen-nuevo';nb.type='button';nb.className='btn-build';nb.textContent='+ Nuevo bot';nb.onclick=function(){if(typeof openBuilderNew==='function')openBuilderNew();else goPage('bots');};
+      lg.insertAdjacentElement('afterbegin',nb);
+    }
+    /* 7 · Más: Importar XML, Visibilidad y Copia de seguridad */
+    var mm=document.getElementById('more-menu');
+    if(mm&&!document.getElementById('lqx-more-xml')){
+      var proto=moreList();
+      var mkRow=function(label,id,fn){
+        var row=proto?proto.cloneNode(true):document.createElement('div');
+        row.id=id;
+        var lab=Array.prototype.filter.call(row.querySelectorAll('*'),function(e){return e.children.length===0&&txt(e).length>0;});
+        if(lab.length){lab.forEach(function(e,i){e.textContent=i===0?label:(e.textContent.replace(/Modo PC|Cambiar Tema/,label));});}
+        else row.textContent=label;
+        row.onclick=fn;row.removeAttribute('onclick');row.addEventListener('click',fn);
+        return row;
+      };
+      var anchor=proto&&proto.parentElement?proto:null;
+      var rows=[mkRow('📥 Importar XML','lqx-more-xml',function(){lqxXmlModal();}),mkRow('👁 Visibilidad','lqx-more-vis',function(){lqxVisModal();}),mkRow('💾 Copia de seguridad','lqx-more-bak',function(){lqxBackupModal();})];
+      rows.forEach(function(r){if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(r,anchor);else mm.appendChild(r);});
+    }
+    /* 8 · "Panel T" pasa a llamarse "Tradicional" */
+    document.querySelectorAll('.trd-t,.trd-ht,.bld-title,#pg-bots h1,#pg-bots h2,#pg-bots h3').forEach(function(e){if(/Panel T/.test(e.textContent))e.textContent=e.textContent.replace(/Panel T/g,'Tradicional');});
+    document.querySelectorAll('.trd-t').forEach(function(b){if(/Panel T/.test(b.textContent))b.textContent=b.textContent.replace('Panel T','Tradicional');});
+  }
+  var t=0,iv=setInterval(function(){t++;try{reorganize();}catch(e){}if(t>40)clearInterval(iv);},700);
+  setInterval(function(){try{reorganize();}catch(e){}},4000);
+})();
+
+/* v5.5.0 · Más sin filas añadidas · Importar XML y Visibilidad dentro de Copia de seguridad · Panel de Control arriba con Informe junto a Conectar · Últimas operaciones, Rendimiento y Acciones rápidas abajo */
+(function(){
+  var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
+  /* 1 · se quitan las filas que se añadieron en Más */
+  var cleanMore=function(){['lqx-more-xml','lqx-more-vis','lqx-more-bak'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});};
+  /* 2 · Copia de seguridad contiene Importar XML y Visibilidad */
+  var _bk=lqxBackupModal;
+  lqxBackupModal=function(){
+    var r=_bk.apply(this,arguments);
+    setTimeout(function(){
+      var m=document.getElementById('lqxBackupModal');if(!m||m.querySelector('#lqx-bk-tools'))return;
+      var box=document.createElement('div');box.id='lqx-bk-tools';box.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px;';
+      box.innerHTML='<button type="button" class="btn-build" style="padding:10px;" onclick="lqxXmlModal()">📥 Importar XML</button><button type="button" class="btn-build" style="padding:10px;" onclick="lqxVisModal()">👁 Visibilidad</button>';
+      var h=m.querySelector('h2');if(h)h.insertAdjacentElement('afterend',box);else m.insertBefore(box,m.firstChild);
+    },60);
+    return r;
+  };
+  /* 3 · Tradicional: sin lo que diga Visibilidad en la pantalla de bots */
+  var clean=function(){
+    var pg=document.getElementById('pg-bots');if(!pg)return;
+    Array.prototype.forEach.call(pg.querySelectorAll('button,a,span,div'),function(e){
+      if(e.children.length===0&&/^\s*(👁\s*)?Visibilidad\s*$/.test(e.textContent||'')){var b=e.closest('button')||e;b.style.display='none';}
+    });
+  };
+  /* 4 · orden: Panel de Control arriba, bloques de estadísticas abajo */
+  var topBlock=function(pg,pred){
+    var root=pg.querySelector('.pgi')||pg;
+    var kids=Array.prototype.slice.call(root.children);
+    return kids.filter(function(k){return pred(k);})[0]||null;
+  };
+  var reorder=function(){
+    var pg=document.getElementById('pg-bots');if(!pg)return;
+    var root=pg.querySelector('.pgi')||pg;
+    var panel=root.querySelector(':scope > .pt-panel');
+    if(panel&&root.firstElementChild!==panel)root.insertBefore(panel,root.firstElementChild);
+    Array.prototype.forEach.call(root.querySelectorAll(':scope > .lqx-tools'),function(e){e.style.display='none';});
+    Array.prototype.forEach.call(root.children,function(k){if(k!==panel&&/Limpiar/.test(txt(k))&&!k.querySelector('.pt-panel')&&Array.prototype.every.call(k.querySelectorAll('button'),function(b){return b.style.display==='none'||b.id==='lqx-informe-top';}))k.style.display='none';});
+    ['Últimas Operaciones','Rendimiento por Estrategia','Acciones R'].forEach(function(name){
+      var cards=Array.prototype.filter.call(pg.querySelectorAll('.rc'),function(c){var h=c.querySelector('h2,h3,.rc-h,.rc-t');return h&&txt(h).indexOf(name)>=0;});
+      cards.forEach(function(c){if(c.parentNode!==root)root.appendChild(c);});
+    });
+  };
+  /* 5 · Informe junto a CONECTAR del Panel de Control */
+  var informe=function(){
+    if(document.getElementById('lqx-informe-top'))return;
+    var pg=document.getElementById('pg-bots');if(!pg)return;
+    var con=Array.prototype.filter.call(pg.querySelectorAll('button'),function(b){return /CONECTAR|Conectar/.test(txt(b))&&!/Desconectar/i.test(txt(b));})[0];
+    if(!con)return;
+    var inf=document.createElement('button');inf.id='lqx-informe-top';inf.type='button';inf.className=con.className;inf.textContent='📋 INFORME';
+    inf.setAttribute('style',(con.getAttribute('style')||'')+';width:auto;');
+    inf.onclick=function(){goPage('report');};
+    con.insertAdjacentElement('afterend',inf);
+  };
+  var run=function(){try{cleanMore();clean();reorder();informe();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>30)clearInterval(iv);},600);
+  setInterval(run,3000);
 })();
 </script>
 </body>
