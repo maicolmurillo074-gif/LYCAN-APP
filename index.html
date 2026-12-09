@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v5.5.1 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v5.6.0 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v5.5.1';
+var LQ_VERSION='v5.6.0';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v5.5.1';
+LQ_VERSION='v5.6.0';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -13743,6 +13743,32 @@ lqObjPage=function(){return false;};
   };
   var t=0,iv=setInterval(function(){t++;try{clean();}catch(e){}if(t>60)clearInterval(iv);},500);
   setInterval(function(){try{clean();}catch(e){}},2000);
+})();
+
+/* v5.6.0 · botón circular junto a CONECTAR que lleva a la lista de bots (con sus controles de edición) */
+(function(){
+  var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
+  var goBots=function(){
+    goPage('bots');
+    setTimeout(function(){
+      var target=document.querySelector('#pg-bots .bots-grid')||document.querySelector('#pg-bots .pt-sep');
+      if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    },180);
+  };
+  var mount=function(){
+    if(document.getElementById('lqx-go-bots'))return;
+    var pg=document.getElementById('pg-bots');if(!pg)return;
+    var con=Array.prototype.filter.call(pg.querySelectorAll('button'),function(b){return /CONECTAR/i.test(txt(b))&&!/Desconectar/i.test(txt(b));})[0];
+    if(!con)return;
+    var btn=document.createElement('button');
+    btn.id='lqx-go-bots';btn.type='button';btn.title='Ir a mis bots';btn.setAttribute('aria-label','Ir a mis bots');
+    btn.textContent='🤖';
+    btn.setAttribute('style','width:46px;height:46px;min-width:46px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(245,158,11,.10);font-size:21px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto;');
+    btn.onclick=goBots;
+    var last=con;var inf=document.getElementById('lqx-informe-top');if(inf&&inf.parentNode===con.parentNode)last=inf;
+    last.insertAdjacentElement('afterend',btn);
+  };
+  var t=0,iv=setInterval(function(){t++;try{mount();}catch(e){}if(document.getElementById('lqx-go-bots')||t>60)clearInterval(iv);},600);
 })();
 </script>
 </body>
