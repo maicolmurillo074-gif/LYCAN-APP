@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v5.5.0 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v5.5.1 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v5.5.0';
+var LQ_VERSION='v5.5.1';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v5.5.0';
+LQ_VERSION='v5.5.1';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -13720,6 +13720,29 @@ lqObjPage=function(){return false;};
   var run=function(){try{cleanMore();clean();reorder();informe();}catch(e){}};
   var t=0,iv=setInterval(function(){t++;run();if(t>30)clearInterval(iv);},600);
   setInterval(run,3000);
+})();
+
+/* v5.5.1 · Más sin filas duplicadas (Importar XML, Visibilidad y Copia viven dentro de Copia de seguridad) */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='#more-menu [id^="lqx-more"]{display:none !important;}';
+  document.head.appendChild(st);
+  var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
+  var clean=function(){
+    var m=document.getElementById('more-menu');if(!m)return;
+    m.querySelectorAll('[id^="lqx-more"]').forEach(function(e){e.remove();});
+    var seenCopia=false;
+    Array.prototype.forEach.call(m.querySelectorAll('button,div,a'),function(e){
+      if(e.children.length>3)return;
+      var t=txt(e);
+      if(/^(📥|👁|👁️)?\s*(Importar XML|Visibilidad)$/.test(t)||/^(📥|👁)\s*(Importar XML|Visibilidad)/.test(t)){e.remove();return;}
+      if(/Copia de seguridad/.test(t)&&t.length<60){
+        if(seenCopia)e.remove();else seenCopia=true;
+      }
+    });
+  };
+  var t=0,iv=setInterval(function(){t++;try{clean();}catch(e){}if(t>60)clearInterval(iv);},500);
+  setInterval(function(){try{clean();}catch(e){}},2000);
 })();
 </script>
 </body>
