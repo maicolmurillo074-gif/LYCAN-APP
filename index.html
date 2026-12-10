@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v5.8.1 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v5.9.0 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v5.8.1';
+var LQ_VERSION='v5.9.0';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v5.8.1';
+LQ_VERSION='v5.9.0';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -13908,6 +13908,126 @@ lqObjPage=function(){return false;};
   };
   var t=0,iv=setInterval(function(){t++;polish();if(t>40)clearInterval(iv);},500);
   setInterval(polish,3000);
+})();
+
+/* v5.9.0 · editor completo de bot (nombre, mercado, tipo, duración, apuesta, SL, ganancia, martingala, estrategia, dirección, filtro) · Riesgo lista todos los bots */
+function lqAllBotsRaw(){
+  var out={};
+  Object.keys(BUILTIN||{}).forEach(function(k){if(BUILTIN[k])out[k]=BUILTIN[k];});
+  Object.keys(userBots||{}).forEach(function(k){if(userBots[k])out[k]=userBots[k];});
+  return out;
+}
+function lqOpts(selId){
+  var s=document.getElementById(selId);
+  return s?Array.prototype.map.call(s.options,function(o){return [o.value,o.textContent];}):[];
+}
+function lqFieldSel(id,label,opts,cur){
+  return '<div class="lqbe-f"><label>'+label+'</label><select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';
+}
+function lqFieldIn(id,label,val,attrs){
+  return '<div class="lqbe-f"><label>'+label+'</label><input id="'+id+'" value="'+(val===undefined||val===null?'':String(val).replace(/"/g,'&quot;'))+'" '+(attrs||'')+'></div>';
+}
+function lqLogicOpts(ct,cur){
+  var lg=(CONTRACT_TYPES[ct]&&CONTRACT_TYPES[ct].logic)||{};
+  return Object.keys(lg).map(function(k){return [k,(typeof LOGIC_LABELS!=='undefined'&&LOGIC_LABELS[k])||k];});
+}
+function lqDurOpts(){var o=lqOpts('bDurU').filter(function(x){return x[0]!=='h';});o.push(['h','Horas']);return o;}
+function lqBotEditOpen(id){
+  var b=lqAllBotsRaw()[id];if(!b){toast('Ese bot ya no existe','warn',2500);return;}
+  var old=document.getElementById('lqbe');if(old)old.remove();
+  var ctOpts=Object.keys(CONTRACT_TYPES).map(function(k){return [k,CONTRACT_TYPES[k].label||k];});
+  var ov=document.createElement('div');ov.id='lqbe';
+  ov.setAttribute('style','position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;');
+  ov.innerHTML='<div class="lqbe-box"><div class="lqbe-top"><div class="lqbe-t">✏️ Editar bot</div><button type="button" class="lqbe-x" id="lqbe-close">✕</button></div>'
+   +'<div class="lqbe-sec">Identidad</div>'
+   +lqFieldIn('lqbe-name','Nombre',b.name,'maxlength="40"')
+   +lqFieldSel('lqbe-asset','Mercado / volatilidad',lqOpts('bAsset'),b.asset)
+   +lqFieldSel('lqbe-ct','Tipo de contrato',ctOpts,b.ctType)
+   +'<div class="lqbe-sec">Tiempo del contrato</div><div class="lqbe-row">'
+   +lqFieldIn('lqbe-dur','Duración',b.dur,'type="number" min="1" step="1"')
+   +lqFieldSel('lqbe-durU','Unidad (tick / minuto / hora)',lqDurOpts(),b.durU)
+   +'</div>'
+   +'<div class="lqbe-sec">Dinero</div><div class="lqbe-row">'
+   +lqFieldIn('lqbe-stake','Apuesta ($)',b.stake,'type="number" min="0.35" step="0.05"')
+   +lqFieldIn('lqbe-martin','Martingala (×)',b.martin||1,'type="number" min="1" max="5" step="0.1"')
+   +'</div><div class="lqbe-row">'
+   +lqFieldIn('lqbe-sl','Stop loss ($)',b.sl,'type="number" min="0.01" step="0.5"')
+   +lqFieldIn('lqbe-tp','Ganancia / meta ($)',b.tp,'type="number" min="0.01" step="0.5"')
+   +'</div>'
+   +lqFieldIn('lqbe-mrtmax','Máximo nivel de martingala',b.mrtMax||5,'type="number" min="1" max="10"')
+   +'<div class="lqbe-sec">Estrategia</div>'
+   +'<div id="lqbe-logicwrap">'+lqFieldSel('lqbe-logic','Estrategia',lqLogicOpts(b.ctType),b.logic)+'</div>'
+   +lqFieldSel('lqbe-side','Dirección',[['BOTH','🔀 El bot elige (tendencia)'],['CALL','▲ Arriba (Call)'],['PUT','▼ Abajo (Put)']],b.side||'BOTH')
+   +lqFieldSel('lqbe-reinf','Filtro (fortalecimiento)',lqOpts('bReinf'),b.reinforce||'off')
+   +'<div id="lqbe-err" class="lqbe-err"></div>'
+   +'<div class="lqbe-btns"><button type="button" class="lqbe-cancel" id="lqbe-cancel">Cancelar</button><button type="button" class="lqbe-save" id="lqbe-save">Guardar cambios</button></div></div>';
+  document.body.appendChild(ov);
+  document.getElementById('lqbe-ct').onchange=function(){document.getElementById('lqbe-logicwrap').innerHTML=lqFieldSel('lqbe-logic','Estrategia',lqLogicOpts(this.value),'');};
+  document.getElementById('lqbe-close').onclick=function(){ov.remove();};
+  document.getElementById('lqbe-cancel').onclick=function(){ov.remove();};
+  document.getElementById('lqbe-save').onclick=function(){lqBotEditSave(id);};
+}
+function lqBotEditSave(id){
+  var g=function(x){return document.getElementById(x);};
+  var err=function(m){g('lqbe-err').textContent=m;};
+  var name=(g('lqbe-name').value||'').trim().slice(0,40);
+  var dur=+g('lqbe-dur').value,stake=+g('lqbe-stake').value,sl=+g('lqbe-sl').value,tp=+g('lqbe-tp').value,martin=+g('lqbe-martin').value,mrt=+g('lqbe-mrtmax').value;
+  var ct=g('lqbe-ct').value,logic=g('lqbe-logic')?g('lqbe-logic').value:'';
+  if(name.length<2){return err('Pon un nombre de al menos 2 letras.');}
+  var du=g('lqbe-durU').value;
+  if(!(dur>=1)){return err('La duración debe ser de al menos 1.');}
+  if(du==='t'&&(dur<1||dur>10)){return err('Ticks: la duración debe ser de 1 a 10.');}
+  if(du==='s'&&(dur<15||dur>3600)){return err('Segundos: la duración debe ser de 15 a 3600.');}
+  if(du==='m'&&(dur<1||dur>60)){return err('Minutos: la duración debe ser de 1 a 60.');}
+  if(du==='h'&&(dur<1||dur>24)){return err('Horas: la duración debe ser de 1 a 24.');}
+  if(!(stake>=0.35&&stake<=1000)){return err('La apuesta debe estar entre $0.35 y $1000.');}
+  if(!(sl>0)){return err('El stop loss debe ser mayor que 0.');}
+  if(!(tp>0)){return err('La ganancia debe ser mayor que 0.');}
+  if(!(martin>=1&&martin<=5)){return err('La martingala debe estar entre 1 y 5.');}
+  if(!(mrt>=1&&mrt<=10)){return err('El máximo de martingala debe estar entre 1 y 10.');}
+  if(!CONTRACT_TYPES[ct]||!CONTRACT_TYPES[ct].logic||!CONTRACT_TYPES[ct].logic[logic]){return err('Elige una estrategia válida para ese tipo de contrato.');}
+  var patch={name:name,asset:g('lqbe-asset').value,ctType:ct,dur:dur,durU:g('lqbe-durU').value,stake:stake,sl:sl,tp:tp,martin:martin,mrtMax:mrt,logic:logic,side:g('lqbe-side').value,reinforce:g('lqbe-reinf').value};
+  if(BUILTIN[id]&&!userBots[id]){
+    BOT_PREFS.overrides=BOT_PREFS.overrides||{};
+    BOT_PREFS.overrides[id]=Object.assign({},BOT_PREFS.overrides[id]||{},patch);
+    BUILTIN[id]=Object.assign({},BUILTIN[id],patch);
+    try{saveBotPrefs();}catch(e){}
+  } else {
+    userBots[id]=Object.assign({},userBots[id],patch);
+    try{saveSession();}catch(e){}
+  }
+  try{renderBots();}catch(e){}
+  var ov=document.getElementById('lqbe');if(ov)ov.remove();
+  toast('Bot actualizado: '+name,'win',2600);
+}
+/* «Editar» abre el editor completo (no el constructor viejo) */
+editBot=function(id){lqBotEditOpen(id);};
+/* Riesgo: todos los bots en el selector, sin importar si están ocultos */
+(function(){
+  var fill=function(){
+    var sel=document.getElementById('lqcap-bot');if(!sel)return;
+    var all=lqAllBotsRaw(),cur=sel.value;
+    sel.innerHTML=Object.keys(all).map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+(all[k].name||k)+'</option>';}).join('');
+    if(!sel.value&&sel.options.length)sel.selectedIndex=0;
+    try{lqCapCalc();}catch(e){}
+  };
+  var _q=q27AiRender;
+  q27AiRender=function(){var r=_q.apply(this,arguments);setTimeout(fill,30);return r;};
+  setInterval(function(){if(Q27&&Q27.aiTab==='rsk')fill();},2500);
+  var st=document.createElement('style');
+  st.textContent='#lqbe .lqbe-box{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--s1,#0d1219);border:1px solid var(--bd2);border-radius:20px 20px 0 0;padding:16px 16px 22px;color:var(--t1);}'
+   +'.lqbe-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}.lqbe-t{font-size:17px;font-weight:800;}'
+   +'.lqbe-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);cursor:pointer;}'
+   +'.lqbe-sec{font-size:10.5px;font-weight:800;color:var(--gold2);letter-spacing:1.2px;text-transform:uppercase;margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--bd);}'
+   +'.lqbe-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}'
+   +'.lqbe-f{margin-bottom:10px;min-width:0;}.lqbe-f label{display:block;font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;font-weight:700;}'
+   +'.lqbe-f input,.lqbe-f select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-size:14px;font-family:inherit;box-sizing:border-box;}'
+   +'.lqbe-f input:focus,.lqbe-f select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,158,11,.15);}'
+   +'.lqbe-err{color:var(--red2);font-size:12.5px;min-height:18px;margin:4px 0 8px;}'
+   +'.lqbe-btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:6px;}'
+   +'.lqbe-cancel{padding:13px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-weight:700;cursor:pointer;font-family:inherit;}'
+   +'.lqbe-save{padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:800;cursor:pointer;font-family:inherit;}';
+  document.head.appendChild(st);
 })();
 </script>
 </body>
