@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v5.9.0 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.0.2 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v5.9.0';
+var LQ_VERSION='v6.0.2';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v5.9.0';
+LQ_VERSION='v6.0.2';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -14028,6 +14028,145 @@ editBot=function(id){lqBotEditOpen(id);};
    +'.lqbe-cancel{padding:13px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-weight:700;cursor:pointer;font-family:inherit;}'
    +'.lqbe-save{padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:800;cursor:pointer;font-family:inherit;}';
   document.head.appendChild(st);
+})();
+
+/* v6.0.0 · ojo/candado en las claves · se quitan los bots de base · notas por bot (📋) · sin nombres de bots que ya no existen · guía actualizada */
+(function(){
+  /* 1 · bots de base fuera */
+  var BASE=['bastion','supremo','alfa','cazador','elite','pack_reset','pack_vestia','pack_viento','pack_binance'];
+  BASE.forEach(function(id){try{delete BUILTIN[id];}catch(e){} try{delete BUILTIN_ORIG[id];}catch(e){}});
+  try{if(BOT_PREFS.overrides)BASE.forEach(function(id){delete BOT_PREFS.overrides[id];});}catch(e){}
+  try{BOT_PREFS.hidden=(BOT_PREFS.hidden||[]).filter(function(x){return BASE.indexOf(x)<0;});saveBotPrefs();}catch(e){}
+  try{if(!allBots()[currentStrat]){var ks=Object.keys(userBots||{});currentStrat=ks.length?ks[0]:null;}}catch(e){}
+  /* 2 · ojo y candado en cada clave */
+  var keyIds=['appid','tok','appid2','tok2','auth-pass'];
+  var wrapKey=function(inp){
+    if(!inp||inp.getAttribute('data-eye'))return;
+    inp.setAttribute('data-eye','1');
+    inp.type='password';
+    var holder=inp.parentElement;
+    var existing=holder?Array.prototype.filter.call(holder.querySelectorAll('button'),function(b){return /👁|🔒/.test(b.textContent);})[0]:null;
+    if(existing){
+      existing.textContent='👁️';existing.title='Ver clave';existing.type='button';
+      existing.onclick=function(e){e.preventDefault();var show=inp.type==='password';inp.type=show?'text':'password';existing.textContent=show?'🔒':'👁️';existing.title=show?'Ocultar clave':'Ver clave';};
+      return;
+    }
+    var btn=document.createElement('button');btn.type='button';btn.textContent='👁️';btn.title='Ver clave';
+    btn.setAttribute('style','margin-left:6px;padding:0 10px;min-width:42px;height:'+(inp.offsetHeight||44)+'px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:16px;cursor:pointer;');
+    btn.onclick=function(e){e.preventDefault();var show=inp.type==='password';inp.type=show?'text':'password';btn.textContent=show?'🔒':'👁️';btn.title=show?'Ocultar clave':'Ver clave';};
+    inp.insertAdjacentElement('afterend',btn);
+    var row=inp.parentElement;
+    if(row&&getComputedStyle(row).display==='flex')row.style.alignItems='stretch';
+  };
+  var keys=function(){
+    keyIds.forEach(function(id){wrapKey(document.getElementById(id));});
+    document.querySelectorAll('input[id*="pass"],input[id*="clave"],input[id*="cifr"],input[id*="key"]').forEach(function(i){if(i.type==='password'||/pass|clave|cifr|key/i.test(i.id))wrapKey(i);});
+  };
+  setInterval(keys,1500);keys();
+  /* 3 · notas por bot */
+  var NOTES_KEY='lq_bot_notes';
+  var getNotes=function(){try{return JSON.parse(localStorage.getItem(NOTES_KEY)||'{}');}catch(e){return {};}};
+  var setNotes=function(n){try{localStorage.setItem(NOTES_KEY,JSON.stringify(n));}catch(e){}};
+  var openNote=function(id){
+    var b=allBots()[id];if(!b)return;
+    var old=document.getElementById('lqnote');if(old)old.remove();
+    var notes=getNotes();
+    var ov=document.createElement('div');ov.id='lqnote';
+    ov.setAttribute('style','position:fixed;inset:0;z-index:10060;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;');
+    ov.innerHTML='<div style="width:100%;max-width:520px;background:var(--s1,#0d1219);border:1px solid var(--bd2);border-radius:20px 20px 0 0;padding:16px;color:var(--t1);">'
+     +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-size:16px;font-weight:800;">📋 Notas · '+(b.name||id)+'</div><button type="button" id="lqnote-x" style="width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);cursor:pointer;">✕</button></div>'
+     +'<textarea id="lqnote-t" maxlength="2000" placeholder="Escribe tus apuntes sobre este bot…" style="width:100%;min-height:160px;padding:12px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:inherit;font-size:14px;box-sizing:border-box;resize:vertical;">'+(notes[id]||'').replace(/</g,'&lt;')+'</textarea>'
+     +'<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:12px;"><button type="button" id="lqnote-cancel" style="padding:13px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-weight:700;cursor:pointer;">Cancelar</button><button type="button" id="lqnote-save" style="padding:13px;border-radius:14px;border:none;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:800;cursor:pointer;">Guardar nota</button></div></div>';
+    document.body.appendChild(ov);
+    var close=function(){ov.remove();};
+    document.getElementById('lqnote-x').onclick=close;document.getElementById('lqnote-cancel').onclick=close;
+    document.getElementById('lqnote-save').onclick=function(){var n=getNotes();var v=document.getElementById('lqnote-t').value.trim();if(v)n[id]=v;else delete n[id];setNotes(n);close();addNoteIcons();try{toast('Nota guardada','win',1800);}catch(e){}};
+  };
+  var addNoteIcons=function(){
+    var notes=getNotes();
+    document.querySelectorAll('.bot-card').forEach(function(card){
+      var edit=card.querySelector('button[onclick*="editBot("]');if(!edit)return;
+      var m=(edit.getAttribute('onclick')||'').match(/editBot\('([^']+)'\)/);if(!m)return;
+      var id=m[1];
+      var nameEl=Array.prototype.filter.call(card.querySelectorAll('*'),function(e){return e.children.length===0&&(e.textContent||'').trim()===((allBots()[id]||{}).name||'').trim();})[0];
+      if(!nameEl)return;
+      var ic=nameEl.parentElement.querySelector('.lq-note-ic');
+      if(!ic){ic=document.createElement('span');ic.className='lq-note-ic';ic.textContent='  📋';ic.style.cursor='pointer';ic.style.fontSize='inherit';ic.style.marginLeft='0';ic.title='Notas';ic.onclick=function(e){e.stopPropagation();openNote(id);};nameEl.insertAdjacentElement('afterend',ic);}
+      ic.style.opacity=notes[id]?'1':'.55';
+      ic.textContent=notes[id]?'  📋':'  📋';
+      ic.onclick=function(e){e.stopPropagation();openNote(id);};
+    });
+  };
+  setInterval(addNoteIcons,1500);
+  /* 4 · Rendimiento por estrategia: solo bots que existen */
+  var pruneStats=function(){
+    var names=Object.keys(allBots()).map(function(k){return ((allBots()[k]||{}).name||'').trim();});
+    document.querySelectorAll('[class*="rc"]').forEach(function(sec){
+      if(!/Rendimiento por Estrategia/.test(sec.textContent||''))return;
+      Array.prototype.forEach.call(sec.querySelectorAll('div,button'),function(row){
+        if(row.children.length>3)return;
+        var t=(row.textContent||'').replace(/\s+/g,' ').trim();
+        if(!/ops/.test(t))return;
+        var ok=names.some(function(n){return n&&t.indexOf(n)>=0;});
+        if(!ok)row.style.display='none';
+      });
+    });
+  };
+  setInterval(pruneStats,2000);
+  /* 5 · guía: secciones nuevas */
+  try{
+    if(typeof GUIDE!=='undefined'){
+      if(!GUIDE.some(function(x){return x.id==='notas';}))GUIDE.push({id:'notas',ico:'📋',t:'24. Notas de cada bot',h:'<p>Toca el 📋 junto al nombre de un bot para escribir apuntes sobre él (condiciones, horario, observaciones). Las notas se guardan en este dispositivo.</p>'});
+      if(!GUIDE.some(function(x){return x.id==='claves';}))GUIDE.push({id:'claves',ico:'👁️',t:'25. Ver y ocultar claves',h:'<p>En cada campo de clave (token, App ID y contraseña de la copia de seguridad) aparece un ojo 👁️ para verla. Al mostrarla, el ojo cambia a un candado 🔒 que la oculta otra vez.</p>'});
+      if(!GUIDE.some(function(x){return x.id==='bots-base';}))GUIDE.push({id:'bots-base',ico:'🤖',t:'26. Bots de base',h:'<p>La app ya no incluye bots de base. Tus bots son los que creas o importas. Puedes crear uno desde el Generador IA del Laboratorio.</p>'});
+    }
+  }catch(e){}
+})();
+
+/* v6.0.1 · Modo PC en teléfono: el ancho de 1200 px solo en pantallas de 900 px o más; en teléfono se ajusta al ancho real */
+(function(){
+  var fitViewport=function(){
+    var vp=document.getElementById('vp');if(!vp)return;
+    var wantWide=document.body.classList.contains('pc')&&Math.min(window.screen.width||0,window.screen.height||0)>=900;
+    var val=wantWide?'width=1200':'width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no';
+    if(vp.content!==val)vp.content=val;
+  };
+  var _tp=togglePC;
+  togglePC=function(){var r=_tp.apply(this,arguments);try{fitViewport();setTimeout(fitViewport,150);}catch(e){}return r;};
+  window.addEventListener('resize',function(){try{fitViewport();}catch(e){}});
+  window.addEventListener('orientationchange',function(){setTimeout(function(){try{fitViewport();}catch(e){}},200);});
+  setInterval(fitViewport,2000);
+  fitViewport();
+})();
+
+/* v6.0.2 · barra del Modo PC igual que la del teléfono · Análisis IA fuera de Tradicional (está en LYCAN AI) */
+(function(){
+  var build=function(){
+    var nav=document.getElementById('dnav');if(!nav)return;
+    var items=[
+      ['🏠 Inicio',function(){goPage('trade');},'trade'],
+      ['📊 Trading',function(){goPage('bots');},'trading'],
+      ['🔗 Conectar',function(){openApiModal&&openApiModal();},'conn'],
+      ['👤 Admin',function(){if(typeof isAdmin!=='undefined'&&isAdmin){showAdminPanel();}else{openMoreMenu();}},'admin'],
+      ['⋯ Más',function(){openMoreMenu();},'more']];
+    var sig=items.map(function(i){return i[0];}).join('|');
+    if(nav.getAttribute('data-v602')===sig)return;
+    nav.innerHTML='';
+    items.forEach(function(it){var b=document.createElement('button');b.className='nt';b.textContent=it[0];b.dataset.k=it[2];b.onclick=it[1];nav.appendChild(b);});
+    nav.setAttribute('data-v602',sig);
+  };
+  var mark=function(){
+    var cur=document.querySelector('.page.on');var id=cur?cur.id:'';
+    var k=/bots|horario|botslist/.test(id)?'trading':(id==='trade'?'trade':'');
+    document.querySelectorAll('#dnav button').forEach(function(b){b.classList.toggle('on',b.dataset.k===k);});
+  };
+  var hideAnalisis=function(){
+    var pg=document.getElementById('pg-bots');if(!pg)return;
+    Array.prototype.forEach.call(pg.querySelectorAll('.rc'),function(c){if(/Análisis IA/.test(c.textContent)&&!/Mis Bots/.test(c.textContent))c.style.display='none';});
+  };
+  var run=function(){try{build();mark();hideAnalisis();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>30)clearInterval(iv);},500);
+  setInterval(run,1500);
 })();
 </script>
 </body>
