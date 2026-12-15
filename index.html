@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v6.0.2 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.0.4 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v6.0.2';
+var LQ_VERSION='v6.0.4';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v6.0.2';
+LQ_VERSION='v6.0.4';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -14167,6 +14167,103 @@ editBot=function(id){lqBotEditOpen(id);};
   var run=function(){try{build();mark();hideAnalisis();}catch(e){}};
   var t=0,iv=setInterval(function(){t++;run();if(t>30)clearInterval(iv);},500);
   setInterval(run,1500);
+})();
+
+/* v6.0.3 · pg-calc marcador oculto (diagnóstico) · ojo/candado dentro del campo · ACTUALIZAR automático · sin ANÁLISIS IA ni + NUEVO en Mis Bots · 📋 en la misma línea del nombre */
+(function(){
+  /* 1 · marcador oculto de la calculadora (ahora vive en Riesgo) */
+  var ensureCalc=function(){
+    if(document.getElementById('pg-calc'))return;
+    var c=document.createElement('div');c.id='pg-calc';c.className='page';c.style.display='none';c.setAttribute('aria-hidden','true');
+    var host=document.querySelector('.shell,#shell,main');(host||document.body).appendChild(c);
+  };
+  ensureCalc();setInterval(ensureCalc,400);
+  /* 2 · ojo y candado dentro del campo, a la derecha */
+  var fixEyes=function(){
+    document.querySelectorAll('button.lq-eye-old').forEach(function(b){b.remove();});
+    ['appid','tok','appid2','tok2','auth-pass'].forEach(function(id){
+      var inp=document.getElementById(id);if(!inp||inp.getAttribute('data-eye3'))return;
+      inp.setAttribute('data-eye3','1');
+      var holder=inp.parentElement;
+      var eye=Array.prototype.filter.call(holder.querySelectorAll('button'),function(b){return /👁|🔒/.test(b.textContent);})[0];
+      if(eye&&holder.querySelectorAll('button').length<=2&&holder.contains(eye)){
+        eye.textContent='👁️';eye.title='Ver clave';
+        eye.onclick=function(e){e.preventDefault();var show=inp.type==='password';inp.type=show?'text':'password';eye.textContent=show?'🔒':'👁️';eye.title=show?'Ocultar clave':'Ver clave';};
+        return;
+      }
+      var wrap=document.createElement('div');wrap.style.cssText='position:relative;width:100%;';
+      inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+      inp.style.paddingRight='48px';
+      var b=document.createElement('button');b.type='button';b.textContent='👁️';b.title='Ver clave';b.className='lq-eye';
+      b.setAttribute('style','position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:16px;cursor:pointer;padding:0;line-height:1;');
+      b.onclick=function(e){e.preventDefault();var show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'🔒':'👁️';b.title=show?'Ocultar clave':'Ver clave';};
+      wrap.appendChild(b);
+    });
+  };
+  /* 3 · Panel de Control: ACTUALIZAR automático */
+  var autoRefresh=function(){
+    var btn=Array.prototype.filter.call(document.querySelectorAll('#pg-bots button'),function(b){return /ACTUALIZAR|Actualizar/.test(b.textContent)&&!/informe/i.test(b.textContent);})[0];
+    if(!btn)return;
+    if(!btn.getAttribute('data-auto')){btn.setAttribute('data-auto','1');btn.style.display='none';
+      setInterval(function(){try{btn.click();}catch(e){}},15000);}
+  };
+  /* 4 · Mis bots: sin ANÁLISIS IA ni + NUEVO */
+  var hideBotsHeader=function(){
+    document.querySelectorAll('#pg-botslist button,#pg-bots button').forEach(function(b){
+      if(/ANÁLISIS IA|Análisis IA|\+\s*NUEVO/i.test(b.textContent)&&!/LYCAN/i.test(b.textContent)){b.style.display='none';}
+    });
+  };
+  /* 5 · 📋 en la misma línea del nombre */
+  var inlineNotes=function(){
+    document.querySelectorAll('.bot-card .lq-note-ic').forEach(function(ic){
+      var row=ic.parentElement;if(!row)return;
+      if(row.getAttribute('data-nrow'))return;
+      var name=ic.previousElementSibling;if(!name)return;
+      var wrap=document.createElement('span');wrap.setAttribute('data-nrow','1');
+      wrap.style.cssText='display:inline-flex;align-items:center;gap:8px;max-width:100%;';
+      row.insertBefore(wrap,name);wrap.appendChild(name);wrap.appendChild(ic);
+      ic.textContent='📋';ic.style.marginLeft='0';ic.style.lineHeight='1';
+    });
+  };
+  var run=function(){try{fixEyes();autoRefresh();hideBotsHeader();inlineNotes();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>40)clearInterval(iv);},500);
+  setInterval(run,2000);
+})();
+
+/* v6.0.4 · un solo ojo 👁️/🔒 dentro de cada campo de clave, a la derecha (App ID, token, clave de cifrado, contraseña) */
+(function(){
+  var eyeRe=/👁|🔒/;
+  var isKey=function(inp){
+    if(!inp||inp.tagName!=='INPUT')return false;
+    if(['checkbox','radio','number','range','file','button','submit','hidden','color','date'].indexOf(inp.type)>=0)return false;
+    if(inp.type==='password')return true;
+    return /appid|tok|pass|clave|cifr|key|secret/i.test(inp.id||'')||/clave|token|app id|cifrado/i.test(inp.placeholder||'');
+  };
+  var place=function(inp){
+    if(inp.getAttribute('data-eye4')||!isKey(inp))return;
+    if(inp.closest('.lq-eye-wrap'))return;
+    var parent=inp.parentElement;
+    if(!parent)return;
+    /* quita cualquier ojo o candado suelto que quedara en el mismo bloque */
+    Array.prototype.forEach.call(parent.querySelectorAll('button'),function(b){if(eyeRe.test(b.textContent))b.remove();});
+    inp.setAttribute('data-eye4','1');
+    var wrap=document.createElement('div');wrap.className='lq-eye-wrap';
+    wrap.style.cssText='position:relative;width:100%;display:block;';
+    parent.insertBefore(wrap,inp);wrap.appendChild(inp);
+    inp.style.paddingRight='50px';
+    if(inp.type==='text'&&!inp.getAttribute('data-eye-init')){inp.type='password';}
+    var b=document.createElement('button');b.type='button';b.className='lq-eye';b.textContent='👁️';b.title='Ver clave';b.setAttribute('aria-label','Ver clave');
+    b.setAttribute('style','position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:16px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;');
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();var show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'🔒':'👁️';b.title=show?'Ocultar clave':'Ver clave';};
+    wrap.appendChild(b);
+  };
+  var all=function(){
+    var ids=['appid','tok','appid2','tok2','auth-pass'];
+    ids.forEach(function(id){var e=document.getElementById(id);if(e)place(e);});
+    document.querySelectorAll('input').forEach(place);
+  };
+  var t=0,iv=setInterval(function(){t++;try{all();}catch(e){}if(t>60)clearInterval(iv);},400);
+  setInterval(function(){try{all();}catch(e){}},2000);
 })();
 </script>
 </body>
