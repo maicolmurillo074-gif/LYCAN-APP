@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v6.0.4 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.4.0 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -9203,7 +9203,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v6.0.4';
+var LQ_VERSION='v6.4.0';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9408,7 +9408,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v6.0.4';
+LQ_VERSION='v6.4.0';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -14264,6 +14264,355 @@ editBot=function(id){lqBotEditOpen(id);};
   };
   var t=0,iv=setInterval(function(){t++;try{all();}catch(e){}if(t>60)clearInterval(iv);},400);
   setInterval(function(){try{all();}catch(e){}},2000);
+})();
+
+/* v6.2.0 · ojo y candado centrados y simétricos dentro de cada campo de clave (iconos de línea) */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.lq-eye-wrap{position:relative;display:block;width:100%;}'
+   +'.lq-eye-wrap>input{margin:0 !important;display:block;width:100%;box-sizing:border-box;}'
+   +'.lq-eye{position:absolute !important;right:8px !important;top:50% !important;transform:translateY(-50%) !important;width:34px !important;height:34px !important;min-width:34px !important;margin:0 !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border-radius:10px !important;border:1px solid var(--bd2) !important;background:var(--s2) !important;color:var(--t2) !important;cursor:pointer;line-height:0 !important;font-size:0 !important;}'
+   +'.lq-eye svg{width:18px;height:18px;display:block;margin:0;}';
+  document.head.appendChild(st);
+  var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var paint=function(){
+    document.querySelectorAll('.lq-eye,.lqg-eye').forEach(function(b){
+      var inp=b.closest('.lq-eye-wrap')?b.closest('.lq-eye-wrap').querySelector('input'):b.previousElementSibling;
+      var show=!!inp&&inp.type==='text';
+      var html=show?LOCK:EYE;
+      if(b.getAttribute('data-ico')!==(show?'lock':'eye')){
+        b.innerHTML=html;b.setAttribute('data-ico',show?'lock':'eye');
+        b.title=show?'Ocultar clave':'Ver clave';b.setAttribute('aria-label',b.title);
+      }
+    });
+  };
+  /* quita ojos sueltos (fuera del campo) que quedaron de versiones anteriores */
+  var strays=function(){
+    document.querySelectorAll('button').forEach(function(b){
+      if(b.closest('.lq-eye-wrap')||b.closest('#lqgem')||b.closest('#lqg-bubble'))return;
+      var t=(b.textContent||'').trim();
+      if(/^(👁️?|🔒)$/.test(t)||b.classList.contains('lq-eye'))b.remove();
+    });
+  };
+  paint();strays();setInterval(function(){paint();strays();},250);
+})();
+
+/* v6.2.0 · Gemini: conversación guardada · respuesta en segundo plano · burbuja flotante con mensajes sin leer · dictado por voz · sin «pensando» pegado */
+(function(){
+  var K='lq_gemini_key', M='lq_gemini_model', C='lq_gemini_chat', DEF='gemini-4-hydrogen';
+  var RANKED=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-4-neon','gemini-4-carbon'];
+  var S={chat:[],pending:0,unread:0,open:false};
+  var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}};
+  var getKey=function(){return ls(K)||'';};
+  var getModel=function(){return ls(M)||DEF;};
+  try{S.chat=JSON.parse(ls(C)||'[]')||[];}catch(e){S.chat=[];}
+  S.hide=ls('lq_gemini_bubble_off')==='1';
+  var TTS_KEY='lq_gemini_tts';
+  var ttsOn=function(){return ls(TTS_KEY)==='1';};
+  var saveChat=function(){if(S.chat.length>80)S.chat=S.chat.slice(-80);ls(C,JSON.stringify(S.chat));};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var sleep=function(ms){return new Promise(function(res){setTimeout(res,ms);});};
+  var MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+
+  /* 1 · Más: Gemini arriba, Panel Administrador fuera */
+  var menu=function(){
+    var m=document.getElementById('more-menu');if(!m)return;
+    Array.prototype.filter.call(m.querySelectorAll('button.mm-item'),function(b){return /Panel Administrador/.test(b.textContent);}).forEach(function(b){b.style.display='none';});
+    if(document.getElementById('mm-gemini'))return;
+    var vis=Array.prototype.filter.call(m.querySelectorAll('button.mm-item'),function(b){return b.style.display!=='none';})[0];
+    if(!vis)return;
+    var row=vis.cloneNode(true);row.id='mm-gemini';row.removeAttribute('onclick');row.style.display='';
+    var ic=row.querySelector('.mm-ic');if(ic)ic.textContent='✨';
+    var t=row.querySelector('.mm-t');
+    if(t){Array.prototype.forEach.call(t.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent='Gemini · Asistente IA';});var sub=t.querySelector('small');if(sub)sub.textContent='Pregunta sobre tus bots (tú pones la clave)';}
+    row.addEventListener('click',function(){try{closeMoreMenu&&closeMoreMenu();}catch(x){}openGemini();});
+    vis.parentElement.insertBefore(row,vis);
+  };
+
+  /* 2 · burbuja flotante */
+  var bubble=function(){
+    var b=document.getElementById('lqg-bubble');
+    if(!b){
+      b=document.createElement('button');b.id='lqg-bubble';b.type='button';b.setAttribute('aria-label','Abrir Gemini');
+      b.innerHTML='✨<span id="lqg-badge" class="lqg-badge"></span><span id="lqg-bx" class="lqg-bx" role="button" aria-label="Quitar burbuja">✕</span>';
+      b.onclick=function(e){if(e.target&&e.target.id==='lqg-bx'){e.stopPropagation();S.hide=true;ls('lq_gemini_bubble_off','1');bubble();return;}openGemini();};
+      document.body.appendChild(b);
+    }
+    var badge=document.getElementById('lqg-badge');
+    var txt=S.pending?'…':(S.unread?String(S.unread):'');
+    badge.textContent=txt;badge.className='lqg-badge'+(S.pending?' busy':'')+(txt?' on':'');
+    var hasConv=S.chat.length>0||S.pending>0;
+    if(hasConv&&!S.hide&&!S.open){b.style.display='flex';}
+    else{b.style.display='none';}
+  };
+
+  /* 2b · leer en voz alta */
+  var speak=function(text){
+    try{
+      if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined'){setStatus('Tu navegador no puede leer en voz alta.');return;}
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(String(text||'').replace(/\(Modelo en uso:[^)]*\)\n?/,''));
+      u.lang='es-MX';u.rate=1;
+      var v=(window.speechSynthesis.getVoices&&window.speechSynthesis.getVoices()||[]).filter(function(x){return /^es/i.test(x.lang);})[0];
+      if(v)u.voice=v;
+      window.speechSynthesis.speak(u);
+    }catch(e){setStatus('No se pudo leer en voz alta.');}
+  };
+  var stopSpeak=function(){try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){}};
+
+  /* 3 · conversación */
+  var renderLog=function(){
+    var log=document.getElementById('lqg-log');if(!log)return;
+    var html=S.chat.map(function(m,i){var isAi=m.r==='a';return '<div class="lqg-msg '+(m.r==='u'?'lqg-user':m.r==='e'?'lqg-err':'lqg-ai')+'">'+esc(m.t)+(isAi?'<div class="lqg-say"><button type="button" class="lqg-spk" data-i="'+i+'" aria-label="Leer en voz alta">🔊 Escuchar</button></div>':'')+'</div>';}).join('');
+    if(!S.chat.length)html='<div class="lqg-msg lqg-ai">Hola. Pregúntame sobre tus bots, tus resultados o una estrategia. Tu conversación se guarda en este dispositivo.</div>';
+    if(S.pending)html+='<div class="lqg-msg lqg-ai lqg-typing">…pensando</div>';
+    log.innerHTML=html;log.scrollTop=log.scrollHeight;
+  };
+  var setStatus=function(t){var s=document.getElementById('lqg-status');if(s)s.textContent=t||'';};
+
+  /* 4 · modelos */
+  var modelOptions=function(cur){
+    var list=RANKED.slice();if(cur&&list.indexOf(cur)<0)list.unshift(cur);
+    return list.map(function(m){return '<option value="'+esc(m)+'"'+(m===cur?' selected':'')+'>'+esc(m)+(m===RANKED[0]?' (recomendado)':'')+'</option>';}).join('');
+  };
+  var fetchModelNames=function(key){
+    if(!key)return Promise.resolve([]);
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(key))
+    .then(function(r){return r.json();})
+    .then(function(j){return (j.models||[]).filter(function(x){return (x.supportedGenerationMethods||[]).indexOf('generateContent')>=0;}).map(function(x){return String(x.name||'').replace(/^models\//,'');}).filter(function(n){return /gemini/.test(n)&&!/embedding|tts|image|live|transcribe|omni|nano|banana|veo|imagen|aqa|learnlm/.test(n);});})
+    .catch(function(){return [];});
+  };
+
+  /* 5 · envío (corre aunque cierres el panel) */
+  var BUSY=/high demand|currently experiencing|overloaded|try again later|temporarily|unavailable/i;
+  var GONE=/no longer available|no longer supported|not available|not found|is not supported|retired|deprecated/i;
+  var ask=function(q,key,model,withBots){
+    var sys='Eres un asistente de análisis para trading en Deriv. Explica con claridad. No des garantías de ganancia. No digas que vas a operar. El usuario decide y confirma cada operación.';
+    var bots=withBots?('\n\nBots del usuario (sin claves):\n'+botsCtx()):'';
+    var body={contents:[{role:'user',parts:[{text:sys+'\n\nPregunta: '+q+bots}]}]};
+    var callModel=function(mdl){
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(mdl)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+      .then(function(res){
+        var msg=(res.j&&res.j.error&&res.j.error.message)||('Error '+res.status);
+        if(res.ok)return {ok:true,j:res.j,model:mdl};
+        var gone=res.status===404||GONE.test(msg);
+        var busy=!gone&&(res.status===503||res.status===429||BUSY.test(msg));
+        return {ok:false,gone:gone,busy:busy,msg:msg,model:mdl};
+      });
+    };
+    var tried=[];
+    var chain=function(list){
+      var i=0;
+      var next=function(){
+        if(i>=list.length){
+          var last=tried.length?tried[tried.length-1]:null;
+          if(last&&last.busy)throw new Error('Google tiene mucha demanda en este momento para todos los modelos. Intenta de nuevo en unos minutos, o elige otro modelo en la lista.');
+          throw new Error('Ningún modelo está disponible para tu clave. Último error: '+(last?last.msg:'desconocido'));
+        }
+        var mdl=list[i++];
+        var attemptBusy=function(n){
+          return callModel(mdl).then(function(r){
+            if(r.ok)return r;
+            tried.push(r);
+            if(r.busy&&n<3){var wait=(window.__lqgRetryMs||4000)*n;setStatus('El modelo '+mdl+' está ocupado. Reintento '+n+' de 3…');return sleep(wait).then(function(){return attemptBusy(n+1);});}
+            if(r.busy){setStatus('El modelo '+mdl+' sigue con mucha demanda. Probando otro…');return next();}
+            if(!r.gone)throw new Error(r.msg);
+            setStatus('El modelo '+mdl+' no está disponible para tu clave. Probando otro…');
+            return next();
+          });
+        };
+        return attemptBusy(1);
+      };
+      return next();
+    };
+    var ordered=[model].concat(RANKED.filter(function(x){return x!==model;}));
+    return fetchModelNames(key).then(function(extra){
+      ordered=ordered.concat(extra.filter(function(x){return ordered.indexOf(x)<0;})).slice(0,8);
+      return chain(ordered);
+    });
+  };
+  var botsCtx=function(){
+    var all=(typeof allBots==='function')?allBots():{};
+    return Object.keys(all).map(function(k){var b=all[k];return '- '+(b.name||k)+' | mercado '+(b.asset||'-')+' | contrato '+(b.ctType||'-')+' | apuesta $'+(b.stake||'-')+' | SL $'+(b.sl||'-')+' | TP $'+(b.tp||'-')+' | duración '+(b.dur||'-')+(b.durU||'');}).join('\n');
+  };
+  var sendText=function(q){
+    var key=getKey();
+    if(!key){setStatus('Primero pega tu clave de Gemini y toca Guardar clave.');return;}
+    if(!q)return;
+    var withBots=!!((document.getElementById('lqg-bots')||{}).checked);
+    var model=((document.getElementById('lqg-model')||{}).value)||getModel();
+    S.chat.push({r:'u',t:q});saveChat();S.pending++;S.hide=false;ls('lq_gemini_bubble_off',null);setStatus('');renderLog();bubble();
+    ask(q,key,model,withBots).then(function(r){
+      try{ls(M,r.model);}catch(e){}
+      var sel=document.getElementById('lqg-model');if(sel)sel.value=r.model;
+      var t=(((r.j.candidates||[])[0]||{}).content||{}).parts;t=t&&t[0]&&t[0].text;
+      var txt=(r.model!==model?'(Modelo en uso: '+r.model+')\n':'')+(t||'Sin respuesta.');
+      S.chat.push({r:'a',t:txt});
+      if(ttsOn())speak(txt);
+    }).catch(function(err){
+      var m=String((err&&err.message)||err||'');
+      if(/Failed to fetch|NetworkError/i.test(m))m='Sin conexión con Gemini. Revisa tu internet y la clave.';
+      S.chat.push({r:'e',t:'No se pudo responder: '+m});
+    }).then(function(){
+      S.pending=Math.max(0,S.pending-1);
+      if(!S.open)S.unread++;
+      saveChat();setStatus('');renderLog();bubble();
+    });
+  };
+
+  /* 6 · dictado por voz */
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=null,listening=false,base='';
+  var setMic=function(on){var b=document.getElementById('lqg-mic');if(b)b.classList.toggle('on',!!on);listening=!!on;};
+  var startMic=function(){
+    var ta=document.getElementById('lqg-q');
+    if(!SR){setStatus('Tu navegador no tiene dictado por voz. Usa Chrome, o el micrófono del teclado del teléfono.');return;}
+    try{rec=new SR();}catch(e){setStatus('No se pudo iniciar el dictado.');return;}
+    rec.lang=(navigator.language||'es-MX');rec.interimResults=true;rec.continuous=false;
+    base=(ta.value?ta.value.trim()+' ':'');
+    rec.onresult=function(e){var t='';for(var i=e.resultIndex||0;i<e.results.length;i++){t+=e.results[i][0].transcript;}ta.value=(base+t).trim();};
+    rec.onerror=function(e){setStatus(e.error==='not-allowed'||e.error==='service-not-allowed'?'Permite el micrófono en el navegador para dictar.':'No se pudo dictar ('+(e.error||'error')+').');setMic(false);};
+    rec.onend=function(){setMic(false);};
+    try{rec.start();setMic(true);setStatus('Escuchando… habla ahora.');}catch(e){setStatus('No se pudo iniciar el micrófono.');setMic(false);}
+  };
+  var stopMic=function(){try{rec&&rec.stop();}catch(e){}setMic(false);setStatus('');};
+
+  /* 7 · panel */
+  var openGemini=function(){
+    if(document.getElementById('lqgem'))return;
+    S.open=true;S.unread=0;
+    var ov=document.createElement('div');ov.id='lqgem';
+    ov.innerHTML='<div class="lqg-box">'
+     +'<div class="lqg-top"><div class="lqg-t">✨ Gemini · Asistente</div><button type="button" id="lqg-x" class="lqg-x" aria-label="Cerrar">✕</button></div>'
+     +'<div class="lqg-warn">La IA da análisis y explicaciones. <b>No opera por ti</b> y no garantiza ganancias. <b>Nunca recibe tu token de Deriv.</b></div>'
+     +'<div class="lqg-sec">Clave de Gemini</div>'
+     +'<div class="lqg-keyrow"><input id="lqg-key" type="password" placeholder="Pega tu clave de Google AI Studio" value="'+esc(getKey())+'" autocomplete="off"><button type="button" id="lqg-eye" class="lqg-eye" aria-label="Ver clave"></button></div>'
+     +'<div class="lqg-row"><select id="lqg-model" class="lqg-model">'+modelOptions(getModel())+'</select><button type="button" id="lqg-savekey" class="lqg-btn">Guardar clave</button></div>'
+     +'<label class="lqg-chk"><input type="checkbox" id="lqg-bots" checked> Incluir un resumen de mis bots (sin claves)</label>'
+     +'<div class="lqg-opts"><label class="lqg-chk"><input type="checkbox" id="lqg-tts"> Leer las respuestas en voz alta</label><button type="button" id="lqg-clear" class="lqg-clr">Borrar conversación</button></div>'
+     +'<div id="lqg-log" class="lqg-log"></div>'
+     +'<div id="lqg-status" class="lqg-status"></div>'
+     +'<div class="lqg-inrow"><textarea id="lqg-q" placeholder="Escribe o dicta tu pregunta…"></textarea>'
+     +'<div class="lqg-acts"><button type="button" id="lqg-mic" class="lqg-mic" aria-label="Dictar por voz">'+MIC+'</button><button type="button" id="lqg-send" class="lqg-send">Enviar</button></div></div>'
+     +'<div class="lqg-foot">Tu clave y tu conversación se guardan solo en este dispositivo. La respuesta sigue llegando aunque cierres este panel; mira la burbuja ✨.</div>'
+     +'</div>';
+    document.body.appendChild(ov);
+    var g=function(i){return document.getElementById(i);};
+    g('lqg-x').onclick=function(){closeGemini();};
+    g('lqg-eye').onclick=function(){var k=g('lqg-key');k.type=k.type==='password'?'text':'password';};
+    g('lqg-savekey').onclick=function(){
+      var v=(g('lqg-key').value||'').trim();ls(K,v||null);ls(M,g('lqg-model').value||DEF);
+      setStatus(v?'Clave guardada en este dispositivo.':'Clave borrada.');bubble();
+    };
+    g('lqg-model').onchange=function(){ls(M,g('lqg-model').value);};
+    g('lqg-tts').checked=ttsOn();
+    g('lqg-tts').onchange=function(){ls(TTS_KEY,g('lqg-tts').checked?'1':'0');if(!g('lqg-tts').checked)stopSpeak();};
+    g('lqg-clear').onclick=function(){if(S.pending)return setStatus('Espera a que termine la respuesta antes de borrar.');S.chat=[];S.unread=0;saveChat();stopSpeak();setStatus('Conversación borrada.');renderLog();bubble();};
+    g('lqg-log').onclick=function(e){var b=e.target&&e.target.closest&&e.target.closest('.lqg-spk');if(!b)return;var m=S.chat[parseInt(b.getAttribute('data-i'),10)];if(m)speak(m.t);};
+    g('lqg-send').onclick=function(){var q=(g('lqg-q').value||'').trim();if(!q)return;g('lqg-q').value='';sendText(q);};
+    g('lqg-q').onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();g('lqg-send').click();}};
+    g('lqg-mic').onclick=function(){if(listening)stopMic();else startMic();};
+    if(!SR){var mb=g('lqg-mic');mb.style.opacity='.45';mb.title='Dictado no disponible en este navegador';}
+    fetchModelNames(getKey()).then(function(extra){var sel=g('lqg-model');if(!sel||!extra.length)return;var cur=sel.value;var have=Array.prototype.map.call(sel.options,function(o){return o.value;});extra.forEach(function(m){if(have.indexOf(m)<0){var o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o);}});sel.value=cur;});
+    renderLog();bubble();
+  };
+  var closeGemini=function(){
+    stopMic();
+    var ov=document.getElementById('lqgem');if(ov)ov.remove();
+    S.open=false;bubble();
+  };
+  window.openGemini=openGemini;
+  window.closeGemini=closeGemini;
+
+  var st=document.createElement('style');
+  st.textContent='#lqgem{position:fixed;inset:0;z-index:10070;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;}'
+   +'#lqgem .lqg-box{width:100%;max-width:520px;max-height:94vh;overflow:auto;background:var(--s1,#0d1219);border:1px solid var(--bd2);border-radius:20px 20px 0 0;padding:16px;color:var(--t1);display:flex;flex-direction:column;gap:8px;box-sizing:border-box;}'
+   +'.lqg-top{display:flex;align-items:center;justify-content:space-between;}.lqg-t{font-size:17px;font-weight:800;}'
+   +'.lqg-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);cursor:pointer;}'
+   +'.lqg-warn{font-size:12px;color:var(--t2);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:9px 11px;line-height:1.45;}'
+   +'.lqg-sec{font-size:10.5px;font-weight:800;color:var(--gold2);letter-spacing:1.1px;text-transform:uppercase;margin-top:4px;}'
+   +'.lqg-keyrow{position:relative;}.lqg-keyrow input{width:100%;padding:11px 50px 11px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-size:14px;box-sizing:border-box;}'
+   +'.lqg-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:10px;border:1px solid var(--bd2);background:var(--s1);color:var(--t2);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}'
+   +'.lqg-eye svg{width:18px;height:18px;display:block;}'
+   +'.lqg-row{display:grid;grid-template-columns:1fr auto;gap:8px;}.lqg-model{padding:10px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-size:13px;box-sizing:border-box;width:100%;}'
+   +'.lqg-btn{padding:10px 12px;border-radius:12px;border:1px solid var(--gold);background:rgba(245,158,11,.12);color:var(--gold2);font-weight:700;cursor:pointer;font-family:inherit;}'
+   +'.lqg-chk{font-size:12.5px;color:var(--t2);display:flex;gap:8px;align-items:center;}'
+   +'.lqg-log{min-height:180px;max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:14px;background:var(--s2);}'
+   +'.lqg-msg{max-width:88%;padding:9px 11px;border-radius:12px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;}'
+   +'.lqg-ai{background:var(--s1);border:1px solid var(--bd);align-self:flex-start;}.lqg-user{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.35);align-self:flex-end;}'
+   +'.lqg-err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:var(--red2);align-self:flex-start;}'
+   +'.lqg-typing{color:var(--t3);font-style:italic;}'
+   +'.lqg-status{font-size:12px;color:var(--gold2);min-height:16px;}'
+   +'.lqg-inrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch;}.lqg-inrow textarea{min-height:50px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:inherit;font-size:14px;resize:vertical;box-sizing:border-box;}'
+   +'.lqg-acts{display:flex;flex-direction:column;gap:6px;}'
+   +'.lqg-mic{width:44px;height:50px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}'
+   +'.lqg-mic.on{border-color:#ef4444;color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.15);}'
+   +'.lqg-send{padding:0 14px;height:50px;border-radius:12px;border:none;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:800;cursor:pointer;}'
+   +'.lqg-foot{font-size:11px;color:var(--t3);line-height:1.4;}'
+   +'.lqg-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}'
+   +'.lqg-clr{padding:8px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}'
+   +'.lqg-say{margin-top:6px;}.lqg-spk{padding:5px 10px;border-radius:10px;border:1px solid var(--bd2);background:var(--s1);color:var(--gold2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}'
+   +'#lqg-bubble .lqg-bx{position:absolute;bottom:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:var(--s1,#0d1219);border:1px solid var(--bd2);color:var(--t2);font-size:11px;line-height:18px;text-align:center;}'
+   +'#lqg-bubble{position:fixed;right:14px;bottom:92px;width:54px;height:54px;border-radius:50%;border:1px solid rgba(245,158,11,.6);background:radial-gradient(circle at 30% 25%,rgba(245,158,11,.28),rgba(245,158,11,.06) 70%);color:var(--gold2);font-size:22px;cursor:pointer;z-index:9990;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45);padding:0;}'
+   +'#lqg-bubble .lqg-badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;box-sizing:border-box;}'
+   +'#lqg-bubble .lqg-badge.on{display:flex;}#lqg-bubble .lqg-badge.busy{background:#F59E0B;color:#0A0E14;}';
+  document.head.appendChild(st);
+
+  var run=function(){try{menu();bubble();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>40)clearInterval(iv);},500);
+  setInterval(run,1500);
+})();
+
+/* v6.4.0 · un solo ojo por campo · Modo PC con Gemini · guía actualizada (Tradicional, Gemini, voz, burbuja, Modo PC) */
+(function(){
+  /* 1 · dentro de cada campo de clave queda un solo ojo */
+  var oneEye=function(){
+    document.querySelectorAll('.lq-eye-wrap').forEach(function(w){
+      var keep=Array.prototype.filter.call(w.querySelectorAll('button.lq-eye'),function(b){return true;})[0];
+      Array.prototype.forEach.call(w.querySelectorAll('button'),function(b){
+        if(b!==keep)b.remove();
+      });
+    });
+  };
+  /* 2 · Modo PC: Gemini en la barra superior */
+  var pcBar=function(){
+    var nav=document.getElementById('dnav');if(!nav||document.getElementById('dnav-gemini'))return;
+    var b=document.createElement('button');b.id='dnav-gemini';b.className='nt';b.textContent='✨ Gemini';
+    b.onclick=function(){if(typeof openGemini==='function')openGemini();};
+    nav.appendChild(b);
+  };
+  /* 3 · guía: nombres actuales y secciones nuevas */
+  var guide=function(){
+    if(typeof GUIDE==='undefined')return;
+    GUIDE.forEach(function(x){
+      if(x.id==='panelt'){x.t='7. Tradicional: tu centro de control';}
+      if(x.t)x.t=String(x.t).replace(/Panel T/g,'Tradicional');
+      if(x.h)x.h=String(x.h).replace(/Panel T/g,'Tradicional');
+    });
+    var add=function(id,ico,t,h){if(!GUIDE.some(function(x){return x.id===id;}))GUIDE.push({id:id,ico:ico,t:t,h:h});};
+    add('gemini','✨','27. Gemini: tu asistente IA',
+      '<p>Abre Gemini desde <b>Más › ✨ Gemini</b> (o desde la barra superior en Modo PC). Pega tu clave gratuita de Google AI Studio y toca <b>Guardar clave</b>. La clave se guarda solo en este dispositivo.</p>'
+      +'<p><b>Modelo:</b> elígelo en la lista desplegable. El recomendado es gemini-4-hydrogen. Si un modelo está retirado o saturado, la app prueba el siguiente y te avisa.</p>'
+      +'<p><b>Resumen de bots:</b> marca la casilla para que Gemini vea nombre, mercado, contrato, apuesta, stop loss, ganancia y duración de tus bots. Nunca recibe tus claves ni tu token de Deriv.</p>'
+      +'<p><b>No opera por ti.</b> Gemini explica y analiza; tú decides y confirmas cada operación.</p>');
+    add('voz','🎤','28. Dictar y escuchar',
+      '<p>Toca el 🎤 junto al campo de texto para dictar tu pregunta. El texto aparece mientras hablas.</p>'
+      +'<p>Cada respuesta de Gemini tiene un botón <b>🔊 Escuchar</b>. Si activas <b>Leer las respuestas en voz alta</b>, las respuestas se leen solas al llegar. Usa las voces que tenga tu teléfono.</p>');
+    add('burbuja','💬','29. Burbuja de Gemini y conversación',
+      '<p>Mientras Gemini responde puedes cerrar el panel: la respuesta llega igual. Una burbuja ✨ aparece abajo a la derecha con el número de mensajes sin leer. Tócala para abrir la conversación y seguir escribiendo.</p>'
+      +'<p>La burbuja aparece solo cuando hay una conversación. Quítala con la <b>✕</b>; vuelve al enviar un mensaje nuevo. <b>Borrar conversación</b> vacía el chat.</p>'
+      +'<p>La conversación se guarda en el dispositivo, aunque recargues la app.</p>');
+    add('modopc','🖥️','30. Modo PC',
+      '<p>En <b>Más › Modo PC</b> la app usa un diseño de escritorio: barra superior con Inicio, Trading, Conectar, Admin, ✨ Gemini y Más.</p>'
+      +'<p>En una tableta o computadora (pantalla de 900 px o más) se muestra con el ancho completo. En un teléfono se ajusta a la pantalla, sin cortar columnas.</p>'
+      +'<p>Tradicional, Horario, Bots e Informe funcionan igual que en el modo normal.</p>');
+  };
+
+  var run=function(){try{oneEye();pcBar();guide();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>40)clearInterval(iv);},500);
+  setInterval(function(){try{oneEye();pcBar();}catch(e){}},600);
 })();
 </script>
 </body>
