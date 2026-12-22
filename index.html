@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v6.13.0 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.17.0 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1104,7 +1104,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
   <div style="background:var(--s1);border:1px solid var(--bd2);border-radius:20px;padding:28px 24px;width:100%;max-width:380px;">
     <div id="auth-wolf" style="text-align:center;font-size:48px;margin-bottom:8px;">&#x1F43A;</div>
     <div id="app-logo" style="text-align:center;font-size:18px;font-weight:800;color:var(--gold2);margin-bottom:2px;transition:text-shadow .3s;text-shadow:0 0 0 transparent;">LYCAN QUANTUM</div>
-    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.13.0 | LYQ</div>
+    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.17.0 | LYQ</div>
     <div style="display:flex;background:var(--s2);border:1px solid var(--bd2);border-radius:8px;overflow:hidden;margin-bottom:16px;">
       <button id="tab-login" onclick="showAuthTab('login')" style="flex:1;padding:10px;background:var(--gold);border:none;color:#000;font-size:12px;font-weight:700;cursor:pointer;">Iniciar Sesion</button>
       <button id="tab-register" onclick="showAuthTab('register')" style="flex:1;padding:10px;background:transparent;border:none;color:var(--t3);font-size:12px;font-weight:600;cursor:pointer;">Registrarse</button>
@@ -1173,7 +1173,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
 
 <!-- TOPBAR (desktop) -->
 <div id="tb">
-  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.13.0</div></div></div>
+  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.17.0</div></div></div>
   <div class="tb-r"><div id="user-bar" style="display:flex;align-items:center;gap:8px;margin-right:4px;"></div>
     <div class="bg-b" id="bgBadge">⚡ FONDO</div>
     <div class="sp"><div class="dot" id="dot"></div><span class="sv" id="slabel">DESCONECTADO</span><span id="plabel" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);"></span></div>
@@ -4241,7 +4241,7 @@ migrateObjectiveMartingale();
   },3000);
 
   /* 6. Logs */
-  log('🐺 LYCAN QUANTUM v6.13.0 listo','s');
+  log('🐺 LYCAN QUANTUM v6.17.0 listo','s');
   log('🔗 API Deriv: REST+OTP · Necesitas tu propio App ID (developers.deriv.com)','s');
   log('Ingresa tu token pat_ de Deriv para conectar','i');
 
@@ -9012,7 +9012,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v6.13.0';
+var LQ_VERSION='v6.17.0';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9217,7 +9217,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v6.13.0';
+LQ_VERSION='v6.17.0';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -13914,7 +13914,7 @@ editBot=function(id){lqBotEditOpen(id);};
   var renderLog=function(){
     var log=document.getElementById('lqg-log');if(!log)return;
     var html=S.chat.map(function(m,i){var isAi=m.r==='a';return '<div class="lqg-msg '+(m.r==='u'?'lqg-user':m.r==='e'?'lqg-err':'lqg-ai')+'">'+esc(m.t)+(isAi?'<div class="lqg-say"><button type="button" class="lqg-spk" data-i="'+i+'" aria-label="Leer en voz alta">🔊 Escuchar</button></div>':'')+'</div>';}).join('');
-    if(!S.chat.length)html='<div class="lqg-msg lqg-ai">Hola. Pregúntame sobre tus bots, tus resultados o una estrategia. Tu conversación se guarda en este dispositivo.</div>';
+    if(!S.chat.length)html='<div class="lqg-msg lqg-ai">¡Hola! Puedo explicarte tus bots, tus resultados o una estrategia. Tu conversación se guarda solo en este dispositivo.</div>';
     if(S.pending)html+='<div class="lqg-msg lqg-ai lqg-typing">…pensando</div>';
     log.innerHTML=html;log.scrollTop=log.scrollHeight;
   };
@@ -14002,7 +14002,7 @@ editBot=function(id){lqBotEditOpen(id);};
       if(ttsOn())speak(txt);
     }).catch(function(err){
       var m=String((err&&err.message)||err||'');
-      if(/Failed to fetch|NetworkError/i.test(m))m='Sin conexión con Gemini. Revisa tu internet y la clave.';
+      if(/Failed to fetch|NetworkError/i.test(m))m='No pude conectar con Gemini. Revisa tu internet y que la clave esté bien.';
       S.chat.push({r:'e',t:'No se pudo responder: '+m});
     }).then(function(){
       S.pending=Math.max(0,S.pending-1);
@@ -14243,7 +14243,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,2000);
 })();
 
-/* v6.13.0 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
+/* v6.17.0 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14288,7 +14288,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1200);
 })();
 
-/* v6.13.0 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
+/* v6.17.0 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lqx-row3{display:flex !important;gap:10px;align-items:stretch;}'
@@ -14314,7 +14314,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row3();}catch(e){lqSilent(e,'auto')}},1500);
 })();
 
-/* v6.13.0 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
+/* v6.17.0 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14356,7 +14356,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1000);
 })();
 
-/* v6.13.0 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
+/* v6.17.0 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14409,7 +14409,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row();}catch(e){lqSilent(e,'auto')}},600);
 })();
 
-/* v6.13.0 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
+/* v6.17.0 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
 (function(){
   /* 1 · al iniciar el bot con contratos por minuto, se pide el historial de velas de 1 minuto */
   var _sb=startBot;
@@ -14476,8 +14476,351 @@ editBot=function(id){lqBotEditOpen(id);};
   },2000);
 })();
 
-/* v6.13.0 · cierres del historial de Deriv para contratos por minuto */
+/* v6.17.0 · cierres del historial de Deriv para contratos por minuto */
 window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(function(c){return +c.c;}).filter(function(v){return isFinite(v);});}catch(e){return null;}};
+
+/* v6.17.0 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.lq-eye-wrap button.lq-eye{position:absolute !important;right:8px !important;margin:0 !important;transform:none !important;width:34px !important;height:34px !important;min-width:34px !important;}';
+  document.head.appendChild(st);
+  var center=function(){
+    document.querySelectorAll('.lq-eye-wrap').forEach(function(w){
+      var inp=w.querySelector('input');var eye=w.querySelector('button.lq-eye');
+      if(!inp||!eye)return;
+      var box=inp.parentElement;
+      if(eye.parentElement!==box){box.appendChild(eye);}
+      if(getComputedStyle(box).position==='static')box.style.position='relative';
+      if(!inp.offsetHeight)return;
+      var top=inp.offsetTop+(inp.offsetHeight-eye.offsetHeight)/2;
+      eye.style.setProperty('top',Math.round(top)+'px','important');
+    });
+  };
+  var run=function(){try{center();}catch(e){}};
+  run();setInterval(run,600);
+})();
+
+/* v6.17.0 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
+(function(){
+  var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
+  var AJUSTES_KEYS=['Marca de agua','Avisos y segundo plano','Sonidos'];
+  var ORDER=['Resumen del sistema','Respaldo en la nube','Controles rápidos','Usuarios','Online','Bots','Actividad del administrador','Videos tutoriales'];
+  var pageAjustes=function(){
+    if(document.getElementById('pg-ajustes'))return document.getElementById('pg-ajustes');
+    var sec=document.createElement('div');sec.id='pg-ajustes';sec.className='page';
+    sec.innerHTML='<div class="pgi" style="padding:12px 12px 120px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px;"><button type="button" onclick="goPage(\'trade\')" style="padding:9px 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-weight:700;cursor:pointer;font-family:inherit;">← Inicio</button><div style="font-size:17px;font-weight:800;color:var(--t1);">⚙️ Ajustes</div></div><div id="aj-rows" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;"></div><div id="aj-body"></div></div>';
+    var host=document.querySelector('.page#pg-botslist')||document.getElementById('pg-bots');
+    (host.parentElement||document.body).insertBefore(sec,host.nextSibling);
+    return sec;
+  };
+  var moreRows=function(){
+    var m=document.getElementById('more-menu');if(!m)return;
+    var rows=Array.prototype.filter.call(m.querySelectorAll('button.mm-item'),function(b){return /Modo PC|Copia de seguridad/.test(txt(b))&&!/Bots/.test(txt(b));});
+    rows.forEach(function(b){b.style.display='none';});
+    if(document.getElementById('mm-ajustes'))return;
+    var ref=rows[0];if(!ref)return;
+    var r=ref.cloneNode(true);r.id='mm-ajustes';r.removeAttribute('onclick');r.style.display='';
+    var ic=r.querySelector('.mm-ic');if(ic)ic.textContent='⚙️';
+    var t=r.querySelector('.mm-t');
+    if(t){Array.prototype.forEach.call(t.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent='Ajustes';});var sub=t.querySelector('small');if(sub)sub.textContent='Copia, Modo PC, marca de agua, avisos y sonidos';}
+    r.addEventListener('click',function(){try{closeMore();}catch(e){}goPage('ajustes');});
+    ref.parentElement.insertBefore(r,ref);
+  };
+  var fillAjustes=function(){
+    pageAjustes();
+    var rows=document.getElementById('aj-rows');if(!rows||rows.getAttribute('data-ok'))return;
+    rows.setAttribute('data-ok','1');
+    var mk=function(ico,label,sub,fn){var b=document.createElement('button');b.type='button';b.className='mm-item';b.style.cssText='width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--bd2);background:var(--s1);color:var(--t1);cursor:pointer;text-align:left;font-family:inherit;';b.innerHTML='<span style="font-size:20px">'+ico+'</span><span style="flex:1"><b style="display:block;font-size:14px">'+label+'</b><small style="color:var(--t3);font-size:11.5px">'+sub+'</small></span><span style="color:var(--t3)">›</span>';b.onclick=fn;rows.appendChild(b);};
+    mk('💾','Copia de seguridad','Exportar e importar bots y datos',function(){try{lqxBackupModal();}catch(e){}});
+    mk('🖥️','Modo PC','Diseño de escritorio (barra superior)',function(){try{togglePC();}catch(e){}});
+  };
+  var adminRoot=function(){
+    var h=Array.prototype.filter.call(document.querySelectorAll('h2,h3,div,span,b'),function(e){return e.children.length<=2&&/^Resumen del sistema$/.test(txt(e).replace(/^\S+\s/,''));})[0];
+    if(!h)return null;
+    var n=h;while(n&&n.parentElement&&n.parentElement.children.length<4)n=n.parentElement;
+    return n?n.parentElement:null;
+  };
+  var moveSections=function(){
+    var body=document.getElementById('aj-body');if(!body)return;
+    var root=adminRoot();if(!root)return;
+    Array.prototype.forEach.call(root.children,function(c){
+      var t=txt(c).slice(0,60);
+      if(AJUSTES_KEYS.some(function(k){return t.indexOf(k)>=0;})&&c.parentElement!==body){body.appendChild(c);}
+    });
+    var hay=Array.prototype.some.call(document.querySelectorAll('h2'),function(x){return /^(👥\s*)?Usuarios$/.test(txt(x))&&!x.closest('#pg-ajustes');});
+    if(hay)Array.prototype.forEach.call(document.querySelectorAll('h3'),function(h){if(/^(👥\s*)?Usuarios$/.test(txt(h))&&!h.closest('#pg-ajustes'))h.remove();});
+    ORDER.forEach(function(k){
+      var sec=Array.prototype.filter.call(root.children,function(c){return txt(c).indexOf(k)===0||txt(c).slice(2).indexOf(k)===0;})[0];
+      if(sec&&sec.parentElement===root)root.appendChild(sec);
+    });
+  };
+  var _gp=goPage;
+  goPage=function(id){
+    if(id==='ajustes'){pageAjustes();fillAjustes();document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});document.getElementById('pg-ajustes').classList.add('on');window.scrollTo(0,0);try{moveSections();}catch(e){}return;}
+    var r=_gp.apply(this,arguments);
+    var pa=document.getElementById('pg-ajustes');if(pa&&id!=='ajustes')pa.classList.remove('on');
+    return r;
+  };
+  var run=function(){try{moreRows();pageAjustes();fillAjustes();moveSections();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>30)clearInterval(iv);},500);
+  setInterval(run,2000);
+})();
+
+/* v6.17.0 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
+(function(){
+  var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
+  var isAd=function(){try{return !!lqxIsAdmin();}catch(e){return false;}};
+  var admRoot=function(){
+    var h=Array.prototype.filter.call(document.querySelectorAll('h2,h3,div,span,b'),function(e){return e.children.length<=2&&/^Resumen del sistema$/.test(txt(e).replace(/^\S+\s/,''));})[0];
+    if(!h)return null;var n=h;while(n&&n.parentElement&&n.parentElement.children.length<4)n=n.parentElement;
+    return n?n.parentElement:null;
+  };
+  var body=function(){return document.getElementById('aj-body');};
+  var moveRespaldo=function(){
+    var b=body(),root=admRoot();if(!root)return;
+    var r=Array.prototype.filter.call(root.children,function(c){return txt(c).indexOf('Respaldo en la nube')>=0;})[0];
+    if(!r&&b)r=Array.prototype.filter.call(b.children,function(c){return txt(c).indexOf('Respaldo en la nube')>=0;})[0];
+    if(!r)return;
+    var res=Array.prototype.filter.call(root.children,function(c){return txt(c).indexOf('Resumen del sistema')>=0;})[0];
+    if(res){if(res.nextElementSibling!==r)root.insertBefore(r,res.nextSibling);}else if(root.firstElementChild!==r)root.insertBefore(r,root.firstChild);
+  };
+  var moveControles=function(){
+    var b=body(),root=admRoot();if(!b)return;
+    var c=null;
+    if(root)c=Array.prototype.filter.call(root.children,function(x){return txt(x).indexOf('Controles rápidos')>=0;})[0];
+    if(!c)c=Array.prototype.filter.call(b.children,function(x){return txt(x).indexOf('Controles rápidos')>=0;})[0];
+    if(!c)return;
+    if(isAd()){c.style.display='';if(c.parentElement!==b)b.insertBefore(c,b.firstChild);}
+    else{c.style.display='none';}
+  };
+  var personal=function(){
+    var b=body();if(!b||b.querySelector('.lqx-pers'))return;
+    var first=Array.prototype.filter.call(b.children,function(x){return /Marca de agua|Avisos y segundo plano|Sonidos/.test(txt(x));})[0];
+    if(!first)return;
+    var h=document.createElement('div');h.className='lqx-pers';
+    h.style.cssText='font-size:12px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:var(--gold2);margin:16px 0 8px;';
+    h.textContent='🎨 Personalización';
+    b.insertBefore(h,first);
+  };
+  var ajustesRow=function(){
+    var a=document.getElementById('mm-ajustes');if(!a)return;
+    var m=document.getElementById('more-menu');if(!m)return;
+    var ay=Array.prototype.filter.call(m.querySelectorAll('button.mm-item'),function(b){return /Ayuda y tutorial/.test(txt(b));})[0];
+    if(ay&&ay.nextElementSibling!==a)ay.parentElement.insertBefore(a,ay.nextSibling);
+  };
+  var gemStyle=document.createElement('style');
+  gemStyle.textContent=
+   '#lqgem .lqg-box{background:linear-gradient(180deg,#131c2a 0%,#0b1018 100%) !important;border-top:1px solid rgba(245,158,11,.35) !important;}'
+   +'.lqg-t{letter-spacing:.2px;}'
+   +'.lqg-warn{border-radius:16px !important;background:linear-gradient(90deg,rgba(245,158,11,.12),rgba(245,158,11,.03)) !important;}'
+   +'.lqg-log{background:rgba(255,255,255,.02) !important;border-radius:18px !important;padding:12px !important;}'
+   +'.lqg-msg{border-radius:16px !important;}'
+   +'.lqg-msg.lqg-ai{background:#0f1822 !important;border:1px solid rgba(148,163,184,.14) !important;border-bottom-left-radius:4px !important;}'
+   +'.lqg-msg.lqg-ai::before{content:"✨ Gemini";display:block;font-size:10.5px;font-weight:800;color:var(--gold2,#F59E0B);letter-spacing:.4px;margin-bottom:5px;}'
+   +'.lqg-msg.lqg-user{border-bottom-right-radius:4px !important;}'
+   +'.lqg-msg.lqg-user::before{content:"Tú";display:block;font-size:10.5px;font-weight:800;color:var(--gold2,#F59E0B);letter-spacing:.4px;margin-bottom:5px;text-align:right;}'
+   +'.lqg-msg.lqg-err::before{content:none;}'
+   +'.lqg-inrow textarea{border-radius:16px !important;}'
+   +'.lqg-send{border-radius:16px !important;}'
+   +'.lqg-sec{letter-spacing:1.2px;}';
+  document.head.appendChild(gemStyle);
+  var run=function(){try{moveRespaldo();moveControles();personal();ajustesRow();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>30)clearInterval(iv);},300);
+  setInterval(run,300);
+})();
+
+/* v6.17.0 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
+(function(){
+  var T=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
+  var KEYS=['Resumen del sistema','Respaldo en la nube','Actividad del administrador','Videos tutoriales'];
+  var rank=function(c){var t=T(c);for(var i=0;i<KEYS.length;i++){if(t.indexOf(KEYS[i])>=0||t.slice(2).indexOf(KEYS[i])===0)return i;}return -1;};
+  var fix=function(){
+    var h=Array.prototype.filter.call(document.querySelectorAll('div,span,b,h2,h3'),function(e){return e.children.length<=2&&/^Resumen del sistema$/.test(T(e).replace(/^\S+\s/,''));})[0];
+    if(!h)return;var n=h;while(n&&n.parentElement&&n.parentElement.children.length<4)n=n.parentElement;
+    var root=n&&n.parentElement;if(!root)return;
+    var kids=Array.prototype.slice.call(root.children);
+    var marked=kids.filter(function(c){return rank(c)>=0;});
+    var want=marked.slice().sort(function(a,b){return rank(a)-rank(b);});
+    var same=want.every(function(c,i){return marked[i]===c;});
+    if(same)return;
+    var slots=kids.map(function(c){return rank(c)>=0?null:c;});
+    var wi=0;
+    var out=kids.map(function(c,i){return rank(c)>=0?want[wi++]:c;});
+    out.forEach(function(c){root.appendChild(c);});
+  };
+  setInterval(function(){try{fix();}catch(e){}},400);
+})();
+
+/* v6.17.0 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
+(function(){
+  var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
+  var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
+  var SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  var sb=null,me=null,session=null,presence=null;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var loadSdk=function(){
+    if(window.supabase&&window.supabase.createClient)return Promise.resolve(true);
+    return new Promise(function(res){var s=document.createElement('script');s.src=SDK;s.onload=function(){res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});
+  };
+  var client=function(){
+    if(sb)return Promise.resolve(sb);
+    return loadSdk().then(function(ok){
+      if(!ok)throw new Error('No pude cargar el módulo de la nube. Revisa tu conexión.');
+      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'lq_sb_auth'}});
+      return sb;
+    });
+  };
+  var callAdmin=function(action,payload){
+    if(!session)return Promise.reject(new Error('Inicia sesión primero.'));
+    return fetch(SB_URL+'/functions/v1/admin',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify(Object.assign({action:action},payload))})
+      .then(function(r){return r.json().then(function(j){if(!r.ok||j.error)throw new Error(j.error||('Error '+r.status));return j;});});
+  };
+  var loadMe=function(){
+    return client().then(function(c){
+      return c.auth.getSession().then(function(r){
+        session=r.data&&r.data.session||null;
+        if(!session){me=null;return null;}
+        return c.from('profiles').select('id,username,email,role,blocked,last_seen').eq('id',session.user.id).single().then(function(q){
+          if(q.error)throw new Error(q.error.message);
+          me=q.data;
+          if(me.blocked){return c.auth.signOut().then(function(){session=null;me=null;throw new Error('Tu cuenta está bloqueada. Habla con el administrador.');});}
+          startPresence();return me;
+        });
+      });
+    });
+  };
+  var startPresence=function(){
+    if(presence)clearInterval(presence);
+    var ping=function(){client().then(function(c){if(me)c.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id);}).catch(function(){});};
+    ping();presence=setInterval(ping,60000);
+  };
+  var fmtSeen=function(iso){if(!iso)return 'nunca';var d=(Date.now()-new Date(iso).getTime())/1000;if(d<120)return '● en línea';var m=Math.round(d/60);if(m<60)return 'hace '+m+' min';var h=Math.round(m/60);if(h<48)return 'hace '+h+' h';return new Date(iso).toLocaleDateString();};
+  /* panel */
+  var box=function(){return document.getElementById('lqcloud-body');};
+  var msg=function(t,bad){var m=document.getElementById('lqcloud-msg');if(!m)return;m.textContent=t||'';m.style.color=bad?'var(--red2,#ef4444)':'var(--gold2,#F59E0B)';};
+  var render=function(){
+    var b=box();if(!b)return;
+    if(!me){
+      b.innerHTML='<div class="lqc-card"><div class="lqc-h">Entrar</div>'
+        +'<label class="lqc-l">Correo</label><input id="lqc-mail" class="lqc-in" type="email" autocomplete="username" placeholder="tu@correo.com">'
+        +'<label class="lqc-l">Clave</label><input id="lqc-pass" class="lqc-in" type="password" autocomplete="current-password" placeholder="Tu clave">'
+        +'<button type="button" id="lqc-login" class="lqc-btn">Entrar</button>'
+        +'<div class="lqc-hint">Tu administrador te entrega el correo y la clave. Si olvidaste tu clave, pídele que la restaure.</div></div>';
+      document.getElementById('lqc-login').onclick=doLogin;
+      return;
+    }
+    var seen=fmtSeen(me.last_seen);
+    var h='<div class="lqc-card lqc-me"><div class="lqc-av">'+esc((me.username||'?').charAt(0).toUpperCase())+'</div><div><div class="lqc-name">'+esc(me.username)+'</div><div class="lqc-sub">'+esc(me.email||'')+' · '+(me.role==='admin'?'Administrador':'Usuario')+'</div><div class="lqc-sub">'+esc(seen)+'</div></div></div>';
+    h+='<div class="lqc-card"><div class="lqc-h">Mi clave</div><input id="lqc-new" class="lqc-in" type="password" placeholder="Nueva clave (mín. 8 caracteres)"><button type="button" id="lqc-chg" class="lqc-btn">Cambiar mi clave</button></div>';
+    if(me.role==='admin')h+=adminHtml();
+    h+='<button type="button" id="lqc-out" class="lqc-ghost">Cerrar sesión</button>';
+    b.innerHTML=h;
+    document.getElementById('lqc-chg').onclick=doChangeOwn;
+    document.getElementById('lqc-out').onclick=doLogout;
+    if(me.role==='admin'){loadUsers();document.getElementById('lqc-create').onclick=doCreate;document.getElementById('lqc-refresh').onclick=loadUsers;}
+  };
+  var adminHtml=function(){
+    return '<div class="lqc-card"><div class="lqc-h">Crear cuenta de usuario</div>'
+      +'<input id="lqc-cu" class="lqc-in" placeholder="Nombre de usuario"><input id="lqc-ce" class="lqc-in" type="email" placeholder="Correo"><input id="lqc-cp" class="lqc-in" type="password" placeholder="Clave temporal (mín. 8)">'
+      +'<button type="button" id="lqc-create" class="lqc-btn">Crear cuenta</button></div>'
+      +'<div class="lqc-card"><div class="lqc-row"><div class="lqc-h">Usuarios</div><button type="button" id="lqc-refresh" class="lqc-mini">Actualizar</button></div><div id="lqc-users" class="lqc-users">Cargando…</div></div>';
+  };
+  var loadUsers=function(){
+    client().then(function(c){return c.from('profiles').select('id,username,email,role,blocked,last_seen').order('username');})
+    .then(function(q){
+      if(q.error)throw new Error(q.error.message);
+      var list=document.getElementById('lqc-users');if(!list)return;
+      list.innerHTML=(q.data||[]).map(function(u){
+        return '<div class="lqc-user" data-id="'+esc(u.id)+'"><div class="lqc-uinfo"><b>'+esc(u.username)+'</b>'+(u.role==='admin'?' <span class="lqc-tag">admin</span>':'')+(u.blocked?' <span class="lqc-tag bad">bloqueado</span>':'')+'<div class="lqc-sub">'+esc(u.email||'')+' · '+esc(fmtSeen(u.last_seen))+'</div></div>'
+          +(u.role==='admin'?'':'<div class="lqc-acts"><button type="button" class="lqc-mini" data-act="reset">Restaurar clave</button><button type="button" class="lqc-mini '+(u.blocked?'':'bad')+'" data-act="block" data-v="'+(u.blocked?'0':'1')+'">'+(u.blocked?'Desbloquear':'Bloquear')+'</button></div>')
+          +'</div>';
+      }).join('')||'<div class="lqc-sub">Aún no hay usuarios.</div>';
+      list.querySelectorAll('button[data-act]').forEach(function(btn){btn.onclick=function(){userAction(btn.closest('.lqc-user').getAttribute('data-id'),btn.getAttribute('data-act'),btn.getAttribute('data-v'));};});
+    }).catch(function(e){msg(e.message,true);});
+  };
+  var userAction=function(id,act,v){
+    if(act==='block'){
+      if(!confirm(v==='1'?'¿Bloquear a este usuario? No podrá entrar.':'¿Desbloquear a este usuario?'))return;
+      callAdmin('set_blocked',{id:id,blocked:v==='1'}).then(function(){msg(v==='1'?'Usuario bloqueado.':'Usuario desbloqueado.');loadUsers();}).catch(function(e){msg(e.message,true);});
+    }else if(act==='reset'){
+      var p=prompt('Nueva clave temporal para este usuario (mínimo 8 caracteres):');
+      if(!p)return;
+      if(p.length<8){msg('La clave debe tener al menos 8 caracteres.',true);return;}
+      callAdmin('reset_password',{id:id,password:p}).then(function(){msg('Clave restaurada. Entrégasela al usuario.');}).catch(function(e){msg(e.message,true);});
+    }
+  };
+  var doLogin=function(){
+    var mail=(document.getElementById('lqc-mail').value||'').trim(),pass=document.getElementById('lqc-pass').value||'';
+    if(!mail||!pass){msg('Escribe tu correo y tu clave.',true);return;}
+    msg('Entrando…');
+    client().then(function(c){return c.auth.signInWithPassword({email:mail,password:pass});})
+      .then(function(r){if(r.error)throw new Error('Correo o clave incorrectos.');return loadMe();})
+      .then(function(){msg('');render();})
+      .catch(function(e){msg(e.message,true);});
+  };
+  var doLogout=function(){client().then(function(c){return c.auth.signOut();}).then(function(){session=null;me=null;if(presence)clearInterval(presence);msg('Sesión cerrada.');render();});};
+  var doChangeOwn=function(){
+    var p=(document.getElementById('lqc-new').value||'');
+    if(p.length<8){msg('La clave debe tener al menos 8 caracteres.',true);return;}
+    client().then(function(c){return c.auth.updateUser({password:p});})
+      .then(function(r){if(r.error)throw new Error(r.error.message);document.getElementById('lqc-new').value='';msg('Tu clave se cambió.');})
+      .catch(function(e){msg(e.message,true);});
+  };
+  var doCreate=function(){
+    var u=(document.getElementById('lqc-cu').value||'').trim(),e=(document.getElementById('lqc-ce').value||'').trim(),p=document.getElementById('lqc-cp').value||'';
+    if(!u||!e||p.length<8){msg('Completa nombre, correo y una clave de 8 caracteres o más.',true);return;}
+    callAdmin('create_user',{username:u,email:e,password:p}).then(function(){msg('Cuenta creada. Entrégale el correo y la clave temporal.');document.getElementById('lqc-cu').value='';document.getElementById('lqc-ce').value='';document.getElementById('lqc-cp').value='';loadUsers();}).catch(function(err){msg(err.message,true);});
+  };
+  var open=function(){
+    var old=document.getElementById('lqcloud');if(old)old.remove();
+    var ov=document.createElement('div');ov.id='lqcloud';
+    ov.innerHTML='<div class="lqc-box"><div class="lqc-top"><div class="lqc-t">☁️ Cuenta y usuarios</div><button type="button" class="lqc-x" id="lqc-close" aria-label="Cerrar">✕</button></div><div id="lqcloud-msg" class="lqc-msg"></div><div id="lqcloud-body"><div class="lqc-sub">Cargando…</div></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('lqc-close').onclick=function(){ov.remove();};
+    loadMe().then(function(){render();}).catch(function(e){msg(e.message,true);render();});
+  };
+  window.openLqCloud=open;
+  var st=document.createElement('style');
+  st.textContent='#lqcloud{position:fixed;inset:0;z-index:10080;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;}'
+   +'#lqcloud .lqc-box{width:100%;max-width:520px;max-height:94vh;overflow:auto;background:linear-gradient(180deg,#131c2a,#0b1018);border:1px solid var(--bd2);border-top:1px solid rgba(245,158,11,.35);border-radius:22px 22px 0 0;padding:16px;color:var(--t1);box-sizing:border-box;}'
+   +'.lqc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}.lqc-t{font-size:17px;font-weight:800;}'
+   +'.lqc-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);cursor:pointer;}'
+   +'.lqc-msg{min-height:18px;font-size:12.5px;margin:4px 0 10px;}'
+   +'.lqc-card{background:rgba(255,255,255,.025);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;}'
+   +'.lqc-h{font-size:13px;font-weight:800;color:var(--gold2,#F59E0B);letter-spacing:.4px;}'
+   +'.lqc-l{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.7px;}'
+   +'.lqc-in{width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-size:14px;font-family:inherit;box-sizing:border-box;}'
+   +'.lqc-in:focus{outline:none;border-color:var(--gold,#F59E0B);}'
+   +'.lqc-btn{padding:12px;border-radius:14px;border:none;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:800;cursor:pointer;font-family:inherit;}'
+   +'.lqc-ghost{padding:12px;border-radius:14px;border:1px solid var(--bd2);background:transparent;color:var(--t2);font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:12px;}'
+   +'.lqc-mini{padding:7px 10px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}'
+   +'.lqc-mini.bad{color:var(--red2,#ef4444);border-color:rgba(239,68,68,.4);}'
+   +'.lqc-row{display:flex;align-items:center;justify-content:space-between;}'
+   +'.lqc-me{flex-direction:row;align-items:center;gap:12px;}'
+   +'.lqc-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto;}'
+   +'.lqc-name{font-size:16px;font-weight:800;}.lqc-sub{font-size:12px;color:var(--t3);}'
+   +'.lqc-hint{font-size:11.5px;color:var(--t3);line-height:1.45;}'
+   +'.lqc-users{display:flex;flex-direction:column;gap:8px;}'
+   +'.lqc-user{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:14px;}'
+   +'.lqc-acts{display:flex;gap:8px;flex-wrap:wrap;}'
+   +'.lqc-tag{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--bd2);color:var(--t2);}'
+   +'.lqc-tag.bad{color:var(--red2,#ef4444);border-color:rgba(239,68,68,.4);}';
+  document.head.appendChild(st);
+  /* fila en Más, debajo de Ajustes */
+  var row=function(){
+    var m=document.getElementById('more-menu');if(!m||document.getElementById('mm-cloud'))return;
+    var ref=Array.prototype.filter.call(m.querySelectorAll('button.mm-item'),function(b){return /Ajustes/.test(b.textContent||'');})[0];
+    if(!ref)return;
+    var r=ref.cloneNode(true);r.id='mm-cloud';r.removeAttribute('onclick');r.style.display='';
+    var ic=r.querySelector('.mm-ic');if(ic)ic.textContent='☁️';
+    var t=r.querySelector('.mm-t');
+    if(t){Array.prototype.forEach.call(t.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent='Cuenta y usuarios';});var sub=t.querySelector('small');if(sub)sub.textContent='Inicia sesión en la nube';}
+    r.addEventListener('click',function(){try{closeMore();}catch(e){}open();});
+    ref.parentElement.insertBefore(r,ref.nextSibling);
+  };
+  var t=0,iv=setInterval(function(){t++;try{row();}catch(e){}if(t>30)clearInterval(iv);},500);
+  setInterval(function(){try{row();}catch(e){}},2000);
+})();
 </script>
 </body>
 </html>
