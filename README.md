@@ -1,16 +1,16 @@
-# LYCAN QUANTUM · paquete instalable (v6.17.2)
+# LYCAN QUANTUM · paquete instalable (v6.17.4)
 
 Archivos que deben estar en la raíz de tu repositorio de GitHub Pages:
 
 - index.html        → la app
 - manifest.json     → nombre, íconos y modo de pantalla completa
-- sw.js               → funcionamiento sin conexión (versión lycan-v6_17_2)
+- sw.js               → funcionamiento sin conexión (versión lycan-v6_17_4)
 - icon-192.png, icon-512.png, icon-maskable-512.png
 
 ## Cómo publicar una versión nueva
 1. Sube index.html, manifest.json y sw.js (los cuatro íconos no cambian).
 2. Espera 1–2 minutos y abre la URL de GitHub Pages en el navegador.
-3. Ve a Más (⋯) y confirma que aparece "Versión v6.17.2".
+3. Ve a Más (⋯) y confirma que aparece "Versión v6.17.4".
 4. Cierra la app instalada por completo y vuelve a abrirla.
    Si sigue mostrando una versión anterior, desinstálala y vuelve a instalarla.
 
