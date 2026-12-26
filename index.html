@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v6.19.0 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.19.1 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1104,7 +1104,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
   <div style="background:var(--s1);border:1px solid var(--bd2);border-radius:20px;padding:28px 24px;width:100%;max-width:380px;">
     <div id="auth-wolf" style="text-align:center;font-size:48px;margin-bottom:8px;">&#x1F43A;</div>
     <div id="app-logo" style="text-align:center;font-size:18px;font-weight:800;color:var(--gold2);margin-bottom:2px;transition:text-shadow .3s;text-shadow:0 0 0 transparent;">LYCAN QUANTUM</div>
-    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.19.0 | LYQ</div>
+    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.19.1 | LYQ</div>
     <div style="display:flex;background:var(--s2);border:1px solid var(--bd2);border-radius:8px;overflow:hidden;margin-bottom:16px;">
       <button id="tab-login" onclick="showAuthTab('login')" style="flex:1;padding:10px;background:var(--gold);border:none;color:#000;font-size:12px;font-weight:700;cursor:pointer;">Iniciar Sesion</button>
       <button id="tab-register" onclick="showAuthTab('register')" style="flex:1;padding:10px;background:transparent;border:none;color:var(--t3);font-size:12px;font-weight:600;cursor:pointer;">Registrarse</button>
@@ -1173,7 +1173,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
 
 <!-- TOPBAR (desktop) -->
 <div id="tb">
-  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.19.0</div></div></div>
+  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.19.1</div></div></div>
   <div class="tb-r"><div id="user-bar" style="display:flex;align-items:center;gap:8px;margin-right:4px;"></div>
     <div class="bg-b" id="bgBadge">⚡ FONDO</div>
     <div class="sp"><div class="dot" id="dot"></div><span class="sv" id="slabel">DESCONECTADO</span><span id="plabel" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);"></span></div>
@@ -4241,7 +4241,7 @@ migrateObjectiveMartingale();
   },3000);
 
   /* 6. Logs */
-  log('🐺 LYCAN QUANTUM v6.19.0 listo','s');
+  log('🐺 LYCAN QUANTUM v6.19.1 listo','s');
   log('🔗 API Deriv: REST+OTP · Necesitas tu propio App ID (developers.deriv.com)','s');
   log('Ingresa tu token pat_ de Deriv para conectar','i');
 
@@ -9012,7 +9012,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v6.19.0';
+var LQ_VERSION='v6.19.1';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9217,7 +9217,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v6.19.0';
+LQ_VERSION='v6.19.1';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -14243,7 +14243,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,2000);
 })();
 
-/* v6.19.0 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
+/* v6.19.1 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14288,7 +14288,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1200);
 })();
 
-/* v6.19.0 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
+/* v6.19.1 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lqx-row3{display:flex !important;gap:10px;align-items:stretch;}'
@@ -14314,7 +14314,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row3();}catch(e){lqSilent(e,'auto')}},1500);
 })();
 
-/* v6.19.0 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
+/* v6.19.1 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14356,7 +14356,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1000);
 })();
 
-/* v6.19.0 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
+/* v6.19.1 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14409,7 +14409,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row();}catch(e){lqSilent(e,'auto')}},600);
 })();
 
-/* v6.19.0 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
+/* v6.19.1 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
 (function(){
   /* 1 · al iniciar el bot con contratos por minuto, se pide el historial de velas de 1 minuto */
   var _sb=startBot;
@@ -14476,10 +14476,10 @@ editBot=function(id){lqBotEditOpen(id);};
   },2000);
 })();
 
-/* v6.19.0 · cierres del historial de Deriv para contratos por minuto */
+/* v6.19.1 · cierres del historial de Deriv para contratos por minuto */
 window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(function(c){return +c.c;}).filter(function(v){return isFinite(v);});}catch(e){return null;}};
 
-/* v6.19.0 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
+/* v6.19.1 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lq-eye-wrap button.lq-eye{position:absolute !important;right:8px !important;margin:0 !important;transform:none !important;width:34px !important;height:34px !important;min-width:34px !important;}';
@@ -14500,7 +14500,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   run();setInterval(run,600);
 })();
 
-/* v6.19.0 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
+/* v6.19.1 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var AJUSTES_KEYS=['Marca de agua','Avisos y segundo plano','Sonidos'];
@@ -14566,7 +14566,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,2000);
 })();
 
-/* v6.19.0 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
+/* v6.19.1 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var isAd=function(){try{return !!lqxIsAdmin();}catch(e){return false;}};
@@ -14629,7 +14629,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,300);
 })();
 
-/* v6.19.0 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
+/* v6.19.1 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
 (function(){
   var T=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var KEYS=['Resumen del sistema','Respaldo en la nube','Actividad del administrador','Videos tutoriales'];
@@ -14651,7 +14651,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{fix();}catch(e){}},400);
 })();
 
-/* v6.19.0 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
+/* v6.19.1 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14675,7 +14675,8 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
     return client().then(function(c){
       if(action==='create_user'){
         var tmp=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-        return tmp.auth.signUp({email:payload.email,password:payload.password,options:{data:{username:payload.username}}}).then(function(r){
+        var cleanMail=String(payload.email||'').replace(/[\s\u200B-\u200D\uFEFF]/g,'').toLowerCase();
+        return tmp.auth.signUp({email:cleanMail,password:payload.password,options:{data:{username:payload.username}}}).then(function(r){
           if(r.error){
             var m=(r.error.message||'').toLowerCase();
             if(m.indexOf('already')>=0||m.indexOf('registered')>=0)throw new Error('Ya existe una cuenta con ese correo.');
@@ -14847,7 +14848,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{row();}catch(e){}},2000);
 })();
 
-/* v6.19.0 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
+/* v6.19.1 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
 (function(){
   var st=document.createElement('style');
   st.textContent='#mm-cloud{display:none !important;}';
@@ -14871,7 +14872,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,1500);
 })();
 
-/* v6.19.0 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
+/* v6.19.1 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14952,8 +14953,23 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   };
 })();
 
-/* v6.19.0 · motivo real del error de inicio de sesión */
+/* v6.19.1 · motivo real del error de inicio de sesión */
 function motivoLogin(m){m=String(m||'');var l=m.toLowerCase();if(l.indexOf('email not confirmed')>=0)return 'Tu correo no está confirmado. En Supabase, marca el usuario como confirmado (Auto Confirm User).';if(l.indexOf('invalid login credentials')>=0)return 'Correo o contraseña incorrectos. Revisa que la clave sea la misma que pusiste al crear el usuario.';if(l.indexOf('too many requests')>=0||l.indexOf('rate limit')>=0)return 'Demasiados intentos. Espera unos minutos.';if(l.indexOf('failed to fetch')>=0)return 'No llegó respuesta de Supabase. Revisa tu conexión.';return 'No se pudo entrar: '+m;}
+
+/* v6.19.1 · se quita la lista local de usuarios del panel de administrador (la lista válida es la de la nube) */
+(function(){
+  var quitar=function(){
+    var inp=document.querySelector('input[placeholder="Buscar nombre o correo..."]');
+    if(!inp)return;
+    var root=document.getElementById('adm-dash');
+    var n=inp;
+    while(n&&n.parentElement&&n.parentElement!==root&&n.parentElement!==document.body)n=n.parentElement;
+    if(!n||n.id==='lqc-admin-entry'||n.querySelector('#lqc-admin-entry'))return;
+    n.remove();
+  };
+  var t=0,iv=setInterval(function(){t++;quitar();if(t>40)clearInterval(iv);},500);
+  setInterval(quitar,1500);
+})();
 </script>
 </body>
 </html>
