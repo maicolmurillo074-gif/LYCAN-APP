@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v6.19.1 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.21.2 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1104,7 +1104,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
   <div style="background:var(--s1);border:1px solid var(--bd2);border-radius:20px;padding:28px 24px;width:100%;max-width:380px;">
     <div id="auth-wolf" style="text-align:center;font-size:48px;margin-bottom:8px;">&#x1F43A;</div>
     <div id="app-logo" style="text-align:center;font-size:18px;font-weight:800;color:var(--gold2);margin-bottom:2px;transition:text-shadow .3s;text-shadow:0 0 0 transparent;">LYCAN QUANTUM</div>
-    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.19.1 | LYQ</div>
+    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.21.2 | LYQ</div>
     <div style="display:flex;background:var(--s2);border:1px solid var(--bd2);border-radius:8px;overflow:hidden;margin-bottom:16px;">
       <button id="tab-login" onclick="showAuthTab('login')" style="flex:1;padding:10px;background:var(--gold);border:none;color:#000;font-size:12px;font-weight:700;cursor:pointer;">Iniciar Sesion</button>
       <button id="tab-register" onclick="showAuthTab('register')" style="flex:1;padding:10px;background:transparent;border:none;color:var(--t3);font-size:12px;font-weight:600;cursor:pointer;">Registrarse</button>
@@ -1173,7 +1173,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
 
 <!-- TOPBAR (desktop) -->
 <div id="tb">
-  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.19.1</div></div></div>
+  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.21.2</div></div></div>
   <div class="tb-r"><div id="user-bar" style="display:flex;align-items:center;gap:8px;margin-right:4px;"></div>
     <div class="bg-b" id="bgBadge">⚡ FONDO</div>
     <div class="sp"><div class="dot" id="dot"></div><span class="sv" id="slabel">DESCONECTADO</span><span id="plabel" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);"></span></div>
@@ -4241,7 +4241,7 @@ migrateObjectiveMartingale();
   },3000);
 
   /* 6. Logs */
-  log('🐺 LYCAN QUANTUM v6.19.1 listo','s');
+  log('🐺 LYCAN QUANTUM v6.21.2 listo','s');
   log('🔗 API Deriv: REST+OTP · Necesitas tu propio App ID (developers.deriv.com)','s');
   log('Ingresa tu token pat_ de Deriv para conectar','i');
 
@@ -9012,7 +9012,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v6.19.1';
+var LQ_VERSION='v6.21.2';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9217,7 +9217,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v6.19.1';
+LQ_VERSION='v6.21.2';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -14243,7 +14243,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,2000);
 })();
 
-/* v6.19.1 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
+/* v6.21.2 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14288,7 +14288,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1200);
 })();
 
-/* v6.19.1 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
+/* v6.21.2 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lqx-row3{display:flex !important;gap:10px;align-items:stretch;}'
@@ -14314,7 +14314,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row3();}catch(e){lqSilent(e,'auto')}},1500);
 })();
 
-/* v6.19.1 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
+/* v6.21.2 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14356,7 +14356,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1000);
 })();
 
-/* v6.19.1 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
+/* v6.21.2 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14409,7 +14409,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row();}catch(e){lqSilent(e,'auto')}},600);
 })();
 
-/* v6.19.1 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
+/* v6.21.2 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
 (function(){
   /* 1 · al iniciar el bot con contratos por minuto, se pide el historial de velas de 1 minuto */
   var _sb=startBot;
@@ -14476,10 +14476,10 @@ editBot=function(id){lqBotEditOpen(id);};
   },2000);
 })();
 
-/* v6.19.1 · cierres del historial de Deriv para contratos por minuto */
+/* v6.21.2 · cierres del historial de Deriv para contratos por minuto */
 window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(function(c){return +c.c;}).filter(function(v){return isFinite(v);});}catch(e){return null;}};
 
-/* v6.19.1 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
+/* v6.21.2 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lq-eye-wrap button.lq-eye{position:absolute !important;right:8px !important;margin:0 !important;transform:none !important;width:34px !important;height:34px !important;min-width:34px !important;}';
@@ -14500,7 +14500,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   run();setInterval(run,600);
 })();
 
-/* v6.19.1 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
+/* v6.21.2 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var AJUSTES_KEYS=['Marca de agua','Avisos y segundo plano','Sonidos'];
@@ -14566,7 +14566,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,2000);
 })();
 
-/* v6.19.1 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
+/* v6.21.2 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var isAd=function(){try{return !!lqxIsAdmin();}catch(e){return false;}};
@@ -14629,7 +14629,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,300);
 })();
 
-/* v6.19.1 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
+/* v6.21.2 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
 (function(){
   var T=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var KEYS=['Resumen del sistema','Respaldo en la nube','Actividad del administrador','Videos tutoriales'];
@@ -14651,7 +14651,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{fix();}catch(e){}},400);
 })();
 
-/* v6.19.1 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
+/* v6.21.2 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14848,7 +14848,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{row();}catch(e){}},2000);
 })();
 
-/* v6.19.1 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
+/* v6.21.2 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
 (function(){
   var st=document.createElement('style');
   st.textContent='#mm-cloud{display:none !important;}';
@@ -14872,7 +14872,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,1500);
 })();
 
-/* v6.19.1 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
+/* v6.21.2 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14953,10 +14953,10 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   };
 })();
 
-/* v6.19.1 · motivo real del error de inicio de sesión */
+/* v6.21.2 · motivo real del error de inicio de sesión */
 function motivoLogin(m){m=String(m||'');var l=m.toLowerCase();if(l.indexOf('email not confirmed')>=0)return 'Tu correo no está confirmado. En Supabase, marca el usuario como confirmado (Auto Confirm User).';if(l.indexOf('invalid login credentials')>=0)return 'Correo o contraseña incorrectos. Revisa que la clave sea la misma que pusiste al crear el usuario.';if(l.indexOf('too many requests')>=0||l.indexOf('rate limit')>=0)return 'Demasiados intentos. Espera unos minutos.';if(l.indexOf('failed to fetch')>=0)return 'No llegó respuesta de Supabase. Revisa tu conexión.';return 'No se pudo entrar: '+m;}
 
-/* v6.19.1 · se quita la lista local de usuarios del panel de administrador (la lista válida es la de la nube) */
+/* v6.21.2 · se quita la lista local de usuarios del panel de administrador (la lista válida es la de la nube) */
 (function(){
   var quitar=function(){
     var inp=document.querySelector('input[placeholder="Buscar nombre o correo..."]');
@@ -14969,6 +14969,472 @@ function motivoLogin(m){m=String(m||'');var l=m.toLowerCase();if(l.indexOf('emai
   };
   var t=0,iv=setInterval(function(){t++;quitar();if(t>40)clearInterval(iv);},500);
   setInterval(quitar,1500);
+})();
+
+/* v6.21.2 · selector compartido de estrategias y parámetros (strategy / strategyParams) en creación y edición de bots */
+const LQ_STRATEGIES = [
+  { id: 'sma_cross', name: 'Cruce SMA / Tendencia', desc: 'Filtro por media móvil simple', defaults: { period: 14, ticks: 3, targetDigit: 5, mult: 2.1, maxSteps: 6 } },
+  { id: 'tick_streak', name: 'Racha de Ticks', desc: 'Conteo de ticks consecutivos', defaults: { period: 10, ticks: 4, targetDigit: 5, mult: 2.0, maxSteps: 5 } },
+  { id: 'digit_diff', name: 'Diferencia / Dígito Objetivo', desc: 'Entrada por frecuencia de último dígito', defaults: { period: 25, ticks: 2, targetDigit: 7, mult: 2.15, maxSteps: 6 } },
+  { id: 'even_odd_flow', name: 'Par / Impar Dinámico', desc: 'Balance de paridad en ventana corta', defaults: { period: 20, ticks: 3, targetDigit: 0, mult: 2.05, maxSteps: 5 } },
+  { id: 'martingale_guard', name: 'Martingala Protegida', desc: 'Escalado con freno por racha', defaults: { period: 14, ticks: 2, targetDigit: 4, mult: 1.85, maxSteps: 4 } }
+];
+
+function renderStrategyFieldsHtml(prefix = 'bld', values = {}) {
+  const stratId = values.strategy || LQ_STRATEGIES[0].id;
+  const def = (LQ_STRATEGIES.find(s => s.id === stratId) || LQ_STRATEGIES[0]).defaults;
+  const p = { ...def, ...(values.strategyParams || {}) };
+  const options = LQ_STRATEGIES.map(s => `<option value="${s.id}" ${s.id === stratId ? 'selected' : ''}>${s.name}</option>`).join('');
+  return `
+    <div class="lq-strat-box" data-prefix="${prefix}">
+      <div class="f"><label for="${prefix}-strat">Estrategia</label><select id="${prefix}-strat" class="lq-strat-select">${options}</select></div>
+      <div class="param-grid">
+        <div class="f"><label for="${prefix}-period">Período SMA/Ventana</label><input id="${prefix}-period" type="number" min="2" max="200" value="${p.period}"></div>
+        <div class="f"><label for="${prefix}-ticks">Ticks confirmación</label><input id="${prefix}-ticks" type="number" min="1" max="20" value="${p.ticks}"></div>
+        <div class="f"><label for="${prefix}-digit">Dígito objetivo</label><input id="${prefix}-digit" type="number" min="0" max="9" value="${p.targetDigit}"></div>
+        <div class="f"><label for="${prefix}-mult">Multiplicador</label><input id="${prefix}-mult" type="number" step="0.05" min="1" max="10" value="${p.mult}"></div>
+        <div class="f"><label for="${prefix}-steps">Máx. pasos</label><input id="${prefix}-steps" type="number" min="1" max="15" value="${p.maxSteps}"></div>
+      </div>
+    </div>`;
+}
+
+function readStrategyFields(prefix = 'bld') {
+  const strategy = document.getElementById(`${prefix}-strat`)?.value || LQ_STRATEGIES[0].id;
+  const num = (id, fb) => { const v = parseFloat(document.getElementById(id)?.value); return Number.isFinite(v) ? v : fb; };
+  const def = (LQ_STRATEGIES.find(s => s.id === strategy) || LQ_STRATEGIES[0]).defaults;
+  return {
+    strategy,
+    strategyParams: {
+      period: Math.max(2, Math.round(num(`${prefix}-period`, def.period))),
+      ticks: Math.max(1, Math.round(num(`${prefix}-ticks`, def.ticks))),
+      targetDigit: Math.min(9, Math.max(0, Math.round(num(`${prefix}-digit`, def.targetDigit)))),
+      mult: Math.max(1, num(`${prefix}-mult`, def.mult)),
+      maxSteps: Math.max(1, Math.round(num(`${prefix}-steps`, def.maxSteps)))
+    }
+  };
+}
+
+function initStrategyMount(mountId, prefix, botData = {}) {
+  const el = document.getElementById(mountId);
+  if (!el) return;
+  el.innerHTML = renderStrategyFieldsHtml(prefix, botData);
+  const sel = document.getElementById(`${prefix}-strat`);
+  sel?.addEventListener('change', () => {
+    const found = LQ_STRATEGIES.find(s => s.id === sel.value);
+    if (!found) return;
+    const setVal = (id, v) => { const i = document.getElementById(id); if (i) i.value = v; };
+    setVal(`${prefix}-period`, found.defaults.period);
+    setVal(`${prefix}-ticks`, found.defaults.ticks);
+    setVal(`${prefix}-digit`, found.defaults.targetDigit);
+    setVal(`${prefix}-mult`, found.defaults.mult);
+    setVal(`${prefix}-steps`, found.defaults.maxSteps);
+  });
+}
+
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.lq-strat-box{border:1px solid var(--bd2);background:var(--s2);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;}'
+   +'.lq-strat-box .param-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;}'
+   +'.lq-strat-select{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd2);background:var(--s1);color:var(--t1);font-family:inherit;box-sizing:border-box;}';
+  document.head.appendChild(st);
+
+  /* 1 · puntos de montaje: constructor (creación) y editor (edición) */
+  var mountBuilder=function(){
+    if(document.getElementById('bld-strategy-mount'))return;
+    var save=document.getElementById('bSaveBtn');if(!save||!save.parentElement)return;
+    var m=document.createElement('div');m.id='bld-strategy-mount';m.style.margin='10px 0';
+    save.parentElement.insertBefore(m,save);
+    initStrategyMount('bld-strategy-mount','bld',{});
+  };
+  setTimeout(mountBuilder,600);setInterval(mountBuilder,1500);
+
+  /* 2 · guardar la estrategia al crear un bot desde el constructor */
+  var _bb=buildBot;
+  buildBot=function(){
+    var cfg=null;try{cfg=readStrategyFields('bld');}catch(e){}
+    var before=Object.keys(userBots||{});
+    var r=_bb.apply(this,arguments);
+    try{
+      if(cfg){
+        Object.keys(userBots||{}).forEach(function(k){
+          if(before.indexOf(k)<0){userBots[k].strategy=cfg.strategy;userBots[k].strategyParams=cfg.strategyParams;}
+        });
+        saveSession();
+      }
+    }catch(e){}
+    return r;
+  };
+
+  /* 3 · editor de bots: selector de estrategia antes de «Guardar» */
+  var _open=lqBotEditOpen;
+  lqBotEditOpen=function(id){
+    _open(id);
+    try{
+      var bot=lqAllBotsRaw()[id]||{};
+      var err=document.getElementById('lqbe-err');
+      if(err&&!document.getElementById('edit-strategy-mount')){
+        var m=document.createElement('div');m.id='edit-strategy-mount';m.style.margin='10px 0';
+        err.parentElement.insertBefore(m,err);
+      }
+      initStrategyMount('edit-strategy-mount','edit',bot);
+    }catch(e){}
+  };
+  var _save=lqBotEditSave;
+  lqBotEditSave=function(id){
+    var cfg=null;try{cfg=readStrategyFields('edit');}catch(e){}
+    _save(id);
+    if(!cfg||document.getElementById('lqbe'))return;
+    try{
+      if(userBots[id]){Object.assign(userBots[id],cfg);saveSession();}
+      else if(BUILTIN[id]){
+        BOT_PREFS.overrides=BOT_PREFS.overrides||{};
+        BOT_PREFS.overrides[id]=Object.assign({},BOT_PREFS.overrides[id]||{},cfg);
+        Object.assign(BUILTIN[id],cfg);saveBotPrefs();
+      }
+      renderBots();
+    }catch(e){}
+  };
+})();
+
+/* v6.21.2 · gestión de capital: 6 estrategias (martingala, fibonacci, paroli, d'alembert, labouchere, porcentaje fijo), formulario único para crear y editar, migración de bots antiguos, RiskManager y normalización del respaldo */
+var RISK_FIB=[1,1,2,3,5,8,13,21,34,55,89];
+var RISK_STRATS=[
+  {id:'martingale',name:'Martingala',desc:'Multiplica el stake al perder; vuelve al base al ganar',defaults:{multiplier:2,maxSteps:5}},
+  {id:'fibonacci',name:'Fibonacci',desc:'Avanza 1 paso al perder y retrocede 2 al ganar',defaults:{maxSteps:8}},
+  {id:'paroli',name:'Paroli / Interés compuesto',desc:'Sube tras ganar hasta un tope de ciclos; vuelve al base al perder',defaults:{maxSteps:3}},
+  {id:'dalembert',name:"D'Alembert",desc:'Suma 1 unidad al perder y resta 1 al ganar',defaults:{maxUnits:10}},
+  {id:'labouchere',name:'Labouchere',desc:'Opera primero + último de la lista; tacha extremos al ganar',defaults:{sequence:[1,2,3],maxStakeLimit:20}},
+  {id:'fixed_percent',name:'Porcentaje fijo',desc:'Stake = saldo × % de riesgo, con mínimo',defaults:{riskPercent:2,minStake:0.35}}
+];
+var RISK_MIN_STAKE=0.35;
+function riskDefaultsFor(id){var s=RISK_STRATS.filter(function(x){return x.id===id;})[0]||RISK_STRATS[0];return JSON.parse(JSON.stringify(s.defaults));}
+
+/* normaliza un riskConfig; si el bot es antiguo, mapea martin→multiplier y mrtMax→maxSteps */
+function normalizeBotRiskConfig(bot){
+  var b=bot||{};
+  var rc=b.riskConfig;
+  if(!rc||typeof rc!=='object'){
+    rc={strategy:'martingale',baseStake:+b.stake||1,multiplier:+b.martin||2,maxSteps:+b.mrtMax||5,tp:+b.tp||0,sl:+b.sl||0,onMaxReached:'reset'};
+  }
+  var id=RISK_STRATS.some(function(s){return s.id===rc.strategy;})?rc.strategy:'martingale';
+  var d=riskDefaultsFor(id);
+  var out={strategy:id,baseStake:Math.max(RISK_MIN_STAKE,+rc.baseStake||+b.stake||RISK_MIN_STAKE),tp:Math.max(0,+rc.tp||0),sl:Math.max(0,+rc.sl||0),onMaxReached:rc.onMaxReached==='stop'?'stop':'reset'};
+  if(id==='martingale'){out.multiplier=+rc.multiplier||+b.martin||d.multiplier;out.maxSteps=Math.round(+rc.maxSteps||+b.mrtMax||d.maxSteps);}
+  if(id==='fibonacci')out.maxSteps=Math.round(+rc.maxSteps||d.maxSteps);
+  if(id==='paroli')out.maxSteps=Math.round(+rc.maxSteps||d.maxSteps);
+  if(id==='dalembert')out.maxUnits=Math.round(+rc.maxUnits||d.maxUnits);
+  if(id==='labouchere'){out.sequence=Array.isArray(rc.sequence)&&rc.sequence.length?rc.sequence.map(Number):d.sequence;out.maxStakeLimit=+rc.maxStakeLimit||d.maxStakeLimit;}
+  if(id==='fixed_percent'){out.riskPercent=+rc.riskPercent||d.riskPercent;out.minStake=Math.max(RISK_MIN_STAKE,+rc.minStake||d.minStake);}
+  return out;
+}
+
+/* validación: devuelve lista de errores (vacía = válido) */
+function validateRiskConfig(c){
+  var e=[];
+  if(!(c.baseStake>=RISK_MIN_STAKE))e.push('La apuesta base debe ser al menos $'+RISK_MIN_STAKE);
+  if(c.tp<0||c.sl<0)e.push('Ganancia y pérdida máxima no pueden ser negativas');
+  if(c.strategy==='martingale'){if(!(c.multiplier>1))e.push('El multiplicador debe ser mayor que 1');if(!(c.maxSteps>=1))e.push('Máx. pasos debe ser al menos 1');}
+  if(c.strategy==='fibonacci'||c.strategy==='paroli'){if(!(c.maxSteps>=1))e.push('Máx. pasos debe ser al menos 1');}
+  if(c.strategy==='dalembert'){if(!(c.maxUnits>=1))e.push('Máx. unidades debe ser al menos 1');}
+  if(c.strategy==='labouchere'){
+    if(!c.sequence||!c.sequence.length)e.push('La secuencia de Labouchere no puede estar vacía');
+    else if(c.sequence.some(function(x){return !isFinite(x)||x<=0;}))e.push('La secuencia debe tener solo números mayores que 0');
+    if(!(c.maxStakeLimit>0))e.push('El tope de Labouchere debe ser mayor que 0');
+  }
+  if(c.strategy==='fixed_percent'){if(!(c.riskPercent>0))e.push('El porcentaje de riesgo debe ser mayor que 0');if(!(c.minStake>=RISK_MIN_STAKE))e.push('El mínimo debe ser al menos $'+RISK_MIN_STAKE);}
+  return e;
+}
+
+/* motor de gestión de capital */
+function RiskManager(cfg,balance){this.cfg=normalizeBotRiskConfig({riskConfig:cfg});this.balance=+balance||0;this.reset();}
+RiskManager.prototype.reset=function(){this.step=0;this.units=1;this.seq=(this.cfg.sequence||[]).slice();this.pnl=0;this.stopped=false;this.stopReason='';this.maxHit=false;};
+RiskManager.prototype.stake=function(){
+  var c=this.cfg,b=c.baseStake,s=b;
+  if(c.strategy==='martingale')s=b*Math.pow(c.multiplier,this.step);
+  else if(c.strategy==='fibonacci')s=b*RISK_FIB[Math.min(this.step,RISK_FIB.length-1)];
+  else if(c.strategy==='paroli')s=b*Math.pow(2,this.step);
+  else if(c.strategy==='dalembert')s=b*this.units;
+  else if(c.strategy==='labouchere')s=this.seq.length>1?(this.seq[0]+this.seq[this.seq.length-1]):(this.seq[0]||b);
+  else if(c.strategy==='fixed_percent')s=Math.max(c.minStake,this.balance*c.riskPercent/100);
+  s=Math.max(RISK_MIN_STAKE,s);
+  if(this.balance>0&&s>this.balance)s=this.balance;
+  return Math.round(s*100)/100;
+};
+RiskManager.prototype._max=function(){
+  if(this.cfg.onMaxReached==='stop'){this.stopped=true;this.stopReason='max';}
+  else{var keep=this.pnl;this.reset();this.pnl=keep;}
+  this.maxHit=true;
+};
+RiskManager.prototype.onResult=function(win,profit){
+  var c=this.cfg;this.maxHit=false;
+  this.pnl+=(+profit||0);
+  if(c.strategy==='martingale'){if(win)this.step=0;else{this.step++;if(this.step>=c.maxSteps)this._max();}}
+  else if(c.strategy==='fibonacci'){if(win)this.step=Math.max(0,this.step-2);else{if(this.step>=c.maxSteps-1)this._max();else this.step++;}}
+  else if(c.strategy==='paroli'){if(win){this.step++;if(this.step>=c.maxSteps)this.step=0;}else this.step=0;}
+  else if(c.strategy==='dalembert'){if(win)this.units=Math.max(1,this.units-1);else{this.units++;if(this.units>c.maxUnits)this._max();}}
+  else if(c.strategy==='labouchere'){
+    var s=this.stake();
+    if(win){if(this.seq.length>1){this.seq.shift();this.seq.pop();}else this.seq=[];if(!this.seq.length)this.seq=(c.sequence||[]).slice();}
+    else{this.seq.push(s);if(s>c.maxStakeLimit)this._max();}
+  }
+  else if(c.strategy==='fixed_percent'){}
+  if(c.tp>0&&this.pnl>=c.tp){this.stopped=true;this.stopReason='tp';}
+  if(c.sl>0&&this.pnl<=-c.sl){this.stopped=true;this.stopReason='sl';}
+  return {stopped:this.stopped,reason:this.stopReason,maxHit:this.maxHit,next:this.stake(),pnl:this.pnl};
+};
+
+/* vista previa: stakes si las operaciones siguen perdiendo */
+function previewRiskStakes(cfg,n){var r=new RiskManager(cfg,0);var out=[];for(var i=0;i<(n||6);i++){out.push(r.stake());r.onResult(false,0);if(r.stopped)break;}return out;}
+
+/* normaliza un respaldo bot-pack al importarlo */
+function normalizeBotPack(pack){
+  if(!pack||!pack.data||!pack.data.userBots)return pack;
+  Object.keys(pack.data.userBots).forEach(function(k){pack.data.userBots[k].riskConfig=normalizeBotRiskConfig(pack.data.userBots[k]);});
+  return pack;
+}
+window.normalizeBotPack=normalizeBotPack;
+
+/* formulario único: creación y edición */
+function renderRiskFormHtml(prefix,cfg){
+  var c=cfg||normalizeBotRiskConfig({});
+  var opts=RISK_STRATS.map(function(s){return '<option value="'+s.id+'"'+(s.id===c.strategy?' selected':'')+'>'+s.name+'</option>';}).join('');
+  var seq=(c.sequence||[1,2,3]).join(', ');
+  return '<div class="lq-risk" data-prefix="'+prefix+'">'
+   +'<div class="f"><label for="'+prefix+'-rk-strat">Gestión de capital</label><select id="'+prefix+'-rk-strat" class="lq-risk-sel">'+opts+'</select></div>'
+   +'<div class="lq-risk-desc" id="'+prefix+'-rk-desc"></div>'
+   +'<div class="lq-risk-grid">'
+   +'<div class="f"><label>Apuesta base ($)</label><input id="'+prefix+'-rk-base" type="number" step="0.05" min="0.35" value="'+c.baseStake+'"></div>'
+   +'<div class="f"><label>Ganancia objetivo ($)</label><input id="'+prefix+'-rk-tp" type="number" step="0.5" min="0" value="'+(c.tp||0)+'"></div>'
+   +'<div class="f"><label>Pérdida máxima ($)</label><input id="'+prefix+'-rk-sl" type="number" step="0.5" min="0" value="'+(c.sl||0)+'"></div>'
+   +'<div class="f"><label>Al llegar al máximo</label><select id="'+prefix+'-rk-onmax"><option value="reset"'+(c.onMaxReached!=='stop'?' selected':'')+'>Reiniciar</option><option value="stop"'+(c.onMaxReached==='stop'?' selected':'')+'>Detener</option></select></div>'
+   +'<div class="f lq-rk-only" data-s="martingale"><label>Multiplicador</label><input id="'+prefix+'-rk-mult" type="number" step="0.1" min="1.01" value="'+(c.multiplier||2)+'"></div>'
+   +'<div class="f lq-rk-only" data-s="martingale fibonacci paroli"><label>Máx. pasos</label><input id="'+prefix+'-rk-steps" type="number" min="1" max="20" value="'+(c.maxSteps||c.maxSteps===0?c.maxSteps:5)+'"></div>'
+   +'<div class="f lq-rk-only" data-s="dalembert"><label>Máx. unidades</label><input id="'+prefix+'-rk-units" type="number" min="1" value="'+(c.maxUnits||10)+'"></div>'
+   +'<div class="f lq-rk-only" data-s="labouchere"><label>Secuencia (ej. 1, 2, 3, 2, 1)</label><input id="'+prefix+'-rk-seq" type="text" value="'+seq+'"></div>'
+   +'<div class="f lq-rk-only" data-s="labouchere"><label>Tope de apuesta ($)</label><input id="'+prefix+'-rk-maxlim" type="number" min="0" step="0.5" value="'+(c.maxStakeLimit||20)+'"></div>'
+   +'<div class="f lq-rk-only" data-s="fixed_percent"><label>Riesgo por operación (%)</label><input id="'+prefix+'-rk-pct" type="number" step="0.5" min="0.1" value="'+(c.riskPercent||2)+'"></div>'
+   +'<div class="f lq-rk-only" data-s="fixed_percent"><label>Mínimo ($)</label><input id="'+prefix+'-rk-min" type="number" step="0.05" min="0.35" value="'+(c.minStake||0.35)+'"></div>'
+   +'</div>'
+   +'<div class="lq-risk-prev" id="'+prefix+'-rk-prev"></div>'
+   +'<div class="lq-risk-err" id="'+prefix+'-rk-err"></div>'
+   +'</div>';
+}
+function readRiskForm(prefix){
+  var g=function(id){var e=document.getElementById(prefix+'-rk-'+id);return e?e.value:'';};
+  var n=function(id,fb){var v=parseFloat(g(id));return isFinite(v)?v:fb;};
+  var strat=g('strat')||'martingale';
+  var seqRaw=g('seq');
+  var seq=seqRaw.split(/[,;\s]+/).filter(function(x){return x!=='';}).map(Number);
+  var cfg={strategy:strat,baseStake:n('base',0),tp:n('tp',0),sl:n('sl',0),onMaxReached:g('onmax')==='stop'?'stop':'reset'};
+  if(strat==='martingale'){cfg.multiplier=n('mult',0);cfg.maxSteps=Math.round(n('steps',0));}
+  if(strat==='fibonacci'||strat==='paroli')cfg.maxSteps=Math.round(n('steps',0));
+  if(strat==='dalembert')cfg.maxUnits=Math.round(n('units',0));
+  if(strat==='labouchere'){cfg.sequence=seq;cfg.maxStakeLimit=n('maxlim',0);}
+  if(strat==='fixed_percent'){cfg.riskPercent=n('pct',0);cfg.minStake=n('min',0);}
+  var errs=validateRiskConfig(cfg);
+  if(strat==='labouchere'&&!seqRaw.trim())errs=errs.filter(function(x){return x.indexOf('secuencia')<0;}).concat(['La secuencia de Labouchere no puede estar vacía']);
+  return {cfg:cfg,errors:errs};
+}
+function refreshRiskForm(prefix){
+  var sel=document.getElementById(prefix+'-rk-strat');if(!sel)return;
+  var s=sel.value;
+  var meta=RISK_STRATS.filter(function(x){return x.id===s;})[0];
+  var d=document.getElementById(prefix+'-rk-desc');if(d&&meta)d.textContent=meta.desc;
+  document.querySelectorAll('[id^="'+prefix+'-rk-"]').forEach(function(){});
+  document.querySelectorAll('.lq-rk-only').forEach(function(el){
+    var box=el.closest('.lq-risk');if(!box||box.getAttribute('data-prefix')!==prefix)return;
+    var list=(el.getAttribute('data-s')||'').split(' ');
+    el.style.display=list.indexOf(s)>=0?'':'none';
+  });
+  var r=readRiskForm(prefix);
+  var prev=document.getElementById(prefix+'-rk-prev');
+  if(prev){
+    if(r.errors.length){prev.textContent='';}
+    else{var st=previewRiskStakes(r.cfg,6);prev.textContent='Vista previa (si sigues perdiendo): '+st.map(function(x){return '$'+x.toFixed(2);}).join(' → ');}
+  }
+  var er=document.getElementById(prefix+'-rk-err');if(er)er.textContent=r.errors.join(' · ');
+}
+function mountRiskForm(mountId,prefix,cfg){
+  var el=document.getElementById(mountId);if(!el)return;
+  el.innerHTML=renderRiskFormHtml(prefix,cfg);
+  el.querySelectorAll('input,select').forEach(function(i){i.addEventListener('input',function(){refreshRiskForm(prefix);});i.addEventListener('change',function(){refreshRiskForm(prefix);});});
+  var sel=document.getElementById(prefix+'-rk-strat');
+  if(sel)sel.addEventListener('change',function(){var m=riskDefaultsFor(sel.value);var setv=function(id,v){var x=document.getElementById(prefix+'-rk-'+id);if(x&&v!==undefined)x.value=v;};if(m.multiplier)setv('mult',m.multiplier);if(m.maxSteps)setv('steps',m.maxSteps);if(m.maxUnits)setv('units',m.maxUnits);if(m.sequence)setv('seq',m.sequence.join(', '));if(m.maxStakeLimit)setv('maxlim',m.maxStakeLimit);if(m.riskPercent)setv('pct',m.riskPercent);if(m.minStake)setv('min',m.minStake);refreshRiskForm(prefix);});
+  refreshRiskForm(prefix);
+}
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.lq-risk{border:1px solid var(--bd2);background:var(--s2);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;}'
+   +'.lq-risk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;}'
+   +'.lq-risk-sel{width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd2);background:var(--s1);color:var(--t1);font-family:inherit;box-sizing:border-box;}'
+   +'.lq-risk-desc{font-size:12px;color:var(--t3);}.lq-risk-prev{font-size:12px;color:var(--gold2,#F59E0B);}.lq-risk-err{font-size:12px;color:var(--red2,#ef4444);min-height:16px;}';
+  document.head.appendChild(st);
+  /* sustituye el selector anterior de 5 estrategias por este formulario */
+  window.initStrategyMount=function(){};
+  window.readStrategyFields=function(){return null;};
+  var quitarAnterior=function(){['bld-strategy-mount','edit-strategy-mount'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});};
+  var mountBuilder=function(){
+    quitarAnterior();
+    if(document.getElementById('bld-risk-mount'))return;
+    var save=document.getElementById('bSaveBtn');if(!save||!save.parentElement)return;
+    var m=document.createElement('div');m.id='bld-risk-mount';m.style.margin='10px 0';
+    save.parentElement.insertBefore(m,save);
+    mountRiskForm('bld-risk-mount','bld',null);
+  };
+  setTimeout(mountBuilder,700);setInterval(mountBuilder,1500);
+  /* creación: valida antes de guardar y registra la configuración en el bot nuevo */
+  var _bb=buildBot;
+  buildBot=function(){
+    var r=readRiskForm('bld');
+    if(r.errors.length){var er=document.getElementById('bld-rk-err');if(er)er.textContent=r.errors.join(' · ');toast('Revisa la gestión de capital: '+r.errors[0],'warn',3000);return;}
+    var before=Object.keys(userBots||{});
+    var res=_bb.apply(this,arguments);
+    try{
+      Object.keys(userBots||{}).forEach(function(k){
+        if(before.indexOf(k)<0){
+          var b=userBots[k];b.riskConfig=r.cfg;
+          if(r.cfg.strategy==='martingale'){b.martin=r.cfg.multiplier;b.mrtMax=r.cfg.maxSteps;}
+          b.stake=r.cfg.baseStake;b.tp=r.cfg.tp;b.sl=r.cfg.sl;
+        }
+      });
+      saveSession();
+    }catch(e){}
+    return res;
+  };
+  /* edición: hidrata desde bot.riskConfig (o lo migra) y valida antes de guardar */
+  var _open=lqBotEditOpen;
+  lqBotEditOpen=function(id){
+    _open(id);
+    try{
+      quitarAnterior();
+      var bot=lqAllBotsRaw()[id]||{};
+      var err=document.getElementById('lqbe-err');
+      if(err&&!document.getElementById('edit-risk-mount')){
+        var m=document.createElement('div');m.id='edit-risk-mount';m.style.margin='10px 0';
+        err.parentElement.insertBefore(m,err);
+      }
+      mountRiskForm('edit-risk-mount','edit',normalizeBotRiskConfig(bot));
+      var rst=document.createElement('button');rst.type='button';rst.textContent='↺ Reiniciar secuencia de riesgo';
+      rst.setAttribute('style','margin-top:6px;padding:10px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-weight:700;cursor:pointer;font-family:inherit;');
+      rst.onclick=function(){var rm=new RiskManager(readRiskForm('edit').cfg,0);rm.reset();if(window.lqRiskReset)window.lqRiskReset(id);else{if(userBots[id])userBots[id].riskState=null;saveSession();toast('Secuencia de riesgo reiniciada','win',2200);}};
+      document.getElementById('edit-risk-mount').appendChild(rst);
+    }catch(e){}
+  };
+  var _save=lqBotEditSave;
+  lqBotEditSave=function(id){
+    var r=readRiskForm('edit');
+    if(r.errors.length){var er=document.getElementById('edit-rk-err');if(er)er.textContent=r.errors.join(' · ');var ge=document.getElementById('lqbe-err');if(ge)ge.textContent=r.errors[0];return;}
+    _save(id);
+    if(document.getElementById('lqbe'))return;
+    try{
+      var b=userBots[id]||null;
+      var patch={riskConfig:r.cfg,stake:r.cfg.baseStake,tp:r.cfg.tp,sl:r.cfg.sl};
+      if(r.cfg.strategy==='martingale'){patch.martin=r.cfg.multiplier;patch.mrtMax=r.cfg.maxSteps;}
+      if(b){Object.assign(b,patch);saveSession();}
+      else if(BUILTIN[id]){BOT_PREFS.overrides=BOT_PREFS.overrides||{};BOT_PREFS.overrides[id]=Object.assign({},BOT_PREFS.overrides[id]||{},patch);Object.assign(BUILTIN[id],patch);saveBotPrefs();}
+      renderBots();
+    }catch(e){}
+  };
+})();
+
+/* v6.21.2 · un solo sistema de dinero: se ocultan los campos antiguos de martingala y su vista previa, en creación y edición */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.lqx-legacy-hidden{display:none !important;}';
+  document.head.appendChild(st);
+  var hide=function(el){if(el)el.classList.add('lqx-legacy-hidden');};
+  /* creación */
+  var builder=function(){
+    ['bStk','bMrt','bSL','bTP','bMrtMax'].forEach(function(id){
+      var i=document.getElementById(id);if(!i)return;
+      hide(i.closest('.f')||i.parentElement);
+    });
+    var form=document.getElementById('bldForm');
+    if(form){
+      Array.prototype.forEach.call(form.querySelectorAll('div,span,b,small,label'),function(e){
+        var t=(e.textContent||'').replace(/\s+/g,' ').trim();
+        if(e.children.length<=12&&/^CONTRATO\s*Arriba.*APUESTA.*STOP\s*\/\s*META/i.test(t)){
+          var box=e;
+          while(box.parentElement&&box.parentElement!==form&&box.parentElement.querySelectorAll('input,select').length===0)box=box.parentElement;
+          if(box!==form&&!box.querySelector('#bld-risk-mount'))hide(box);
+        }
+        if(/^MARTINGALA\s*[×x]?\s*\S*$/i.test(t)&&e.children.length===0){var p=e.closest('.f');if(p&&!p.querySelector('input'))hide(p);}
+      });
+    }
+  };
+  /* edición: sección Dinero con sus campos, y el campo de máximo de martingala */
+  var editor=function(){
+    var box=document.querySelector('#lqbe .lqbe-box');if(!box)return;
+    var hidingSec=false;
+    Array.prototype.forEach.call(box.children,function(c){
+      if(c.classList&&c.classList.contains('lqbe-sec')){
+        hidingSec=/Dinero/i.test(c.textContent||'');
+        if(hidingSec)hide(c);
+        return;
+      }
+      if(hidingSec)hide(c);
+      if(c.querySelector&&c.querySelector('#lqbe-mrtmax'))hide(c);
+    });
+    ['lqbe-stake','lqbe-martin','lqbe-sl','lqbe-tp','lqbe-mrtmax'].forEach(function(id){var i=document.getElementById(id);if(i)hide(i.closest('.lqbe-f')||i.parentElement);});
+    var sec=Array.prototype.filter.call(box.children,function(c){return c.classList&&c.classList.contains('lqbe-sec')&&/Dinero/i.test(c.textContent||'');})[0];
+    if(sec)hide(sec);
+  };
+  var run=function(){try{builder();editor();}catch(e){}};
+  var t=0,iv=setInterval(function(){t++;run();if(t>60)clearInterval(iv);},400);
+  setInterval(run,800);
+})();
+
+/* v6.21.2 · el motor de compras usa la gestión de capital del bot: el monto de cada operación lo calcula RiskManager según la estrategia elegida */
+(function(){
+  var lqRM={}, lqSeen={};
+  var syncRisk=function(botId){
+    var rm=lqRM[botId];if(!rm)return;
+    var list=(opHistory||[]);
+    var from=lqSeen[botId]||0;
+    for(var i=from;i<list.length;i++){
+      var o=list[i];
+      if(o&&o.strat===botId&&(o.res==='WIN'||o.res==='LOSS')){
+        rm.onResult(o.res==='WIN',+o.profit||0);
+        if(rm.stopped){
+          try{stopBot('Gestión de capital: '+(rm.stopReason==='tp'?'objetivo alcanzado':rm.stopReason==='sl'?'pérdida máxima alcanzada':'máximo de la estrategia'));}catch(e){}
+        }
+      }
+    }
+    lqSeen[botId]=list.length;
+  };
+  /* al iniciar: crea el motor del bot y desactiva el multiplicador del panel */
+  var _start=startBot;
+  startBot=function(){
+    var r=_start.apply(this,arguments);
+    try{
+      var b=allBots()[currentStrat];
+      if(b&&b.riskConfig){
+        lqRM[currentStrat]=new RiskManager(b.riskConfig,0);
+        lqSeen[currentStrat]=(opHistory||[]).length;
+        var pm=document.getElementById('pMrt');if(pm)pm.value='1';
+        setSStake(lqRM[currentStrat].stake());
+      }else{delete lqRM[currentStrat];}
+    }catch(e){}
+    return r;
+  };
+  /* antes de cada operación: procesa resultados pendientes y usa el monto de la estrategia */
+  var _pt=placeTrade;
+  placeTrade=function(sym,ctype,amt,dur,durU,sc,ct){
+    try{
+      var id=sc&&sc.id;
+      if(id&&lqRM[id]){
+        syncRisk(id);
+        var rm=lqRM[id];
+        if(rm.stopped)return;
+        var s=rm.stake();
+        setSStake(s);
+        amt=sessionStake;
+      }
+    }catch(e){}
+    return _pt(sym,ctype,amt,dur,durU,sc,ct);
+  };
+  /* reinicio manual de la secuencia desde el panel del bot */
+  window.lqRiskReset=function(botId){if(lqRM[botId]){lqRM[botId].reset();}lqSeen[botId]=(opHistory||[]).length;toast('Secuencia de riesgo reiniciada','win',2000);};
 })();
 </script>
 </body>
