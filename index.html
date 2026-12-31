@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v6.21.5 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.22.2 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1104,7 +1104,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
   <div style="background:var(--s1);border:1px solid var(--bd2);border-radius:20px;padding:28px 24px;width:100%;max-width:380px;">
     <div id="auth-wolf" style="text-align:center;font-size:48px;margin-bottom:8px;">&#x1F43A;</div>
     <div id="app-logo" style="text-align:center;font-size:18px;font-weight:800;color:var(--gold2);margin-bottom:2px;transition:text-shadow .3s;text-shadow:0 0 0 transparent;">LYCAN QUANTUM</div>
-    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.21.5 | LYQ</div>
+    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.22.2 | LYQ</div>
     <div style="display:flex;background:var(--s2);border:1px solid var(--bd2);border-radius:8px;overflow:hidden;margin-bottom:16px;">
       <button id="tab-login" onclick="showAuthTab('login')" style="flex:1;padding:10px;background:var(--gold);border:none;color:#000;font-size:12px;font-weight:700;cursor:pointer;">Iniciar Sesion</button>
       <button id="tab-register" onclick="showAuthTab('register')" style="flex:1;padding:10px;background:transparent;border:none;color:var(--t3);font-size:12px;font-weight:600;cursor:pointer;">Registrarse</button>
@@ -1173,7 +1173,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
 
 <!-- TOPBAR (desktop) -->
 <div id="tb">
-  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.21.5</div></div></div>
+  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.22.2</div></div></div>
   <div class="tb-r"><div id="user-bar" style="display:flex;align-items:center;gap:8px;margin-right:4px;"></div>
     <div class="bg-b" id="bgBadge">⚡ FONDO</div>
     <div class="sp"><div class="dot" id="dot"></div><span class="sv" id="slabel">DESCONECTADO</span><span id="plabel" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);"></span></div>
@@ -2358,7 +2358,7 @@ async function derivRest(path,method,tok,appId){
   const ctl=new AbortController();
   const t=setTimeout(function(){ctl.abort();},12000);
   try{
-    const r=await fetch(DERIV_REST+path,{method:method,headers:{'Authorization':'Bearer '+tok,'Deriv-App-ID':appId},signal:ctl.signal});
+    const r=await Promise.race([fetch(DERIV_REST+path,{method:method,headers:{'Authorization':'Bearer '+tok,'Deriv-App-ID':appId}}),new Promise(function(_,rej){setTimeout(function(){rej(new Error('Deriv no respondió a tiempo'));},12000);})]);
     let j=null;try{j=await r.json();}catch(e){lqSilent(e,'derivRest')}
     if(!r.ok){
       const em=(j&&j.errors&&j.errors[0]&&(j.errors[0].message||j.errors[0].code))||('HTTP '+r.status);
@@ -4241,7 +4241,7 @@ migrateObjectiveMartingale();
   },3000);
 
   /* 6. Logs */
-  log('🐺 LYCAN QUANTUM v6.21.5 listo','s');
+  log('🐺 LYCAN QUANTUM v6.22.2 listo','s');
   log('🔗 API Deriv: REST+OTP · Necesitas tu propio App ID (developers.deriv.com)','s');
   log('Ingresa tu token pat_ de Deriv para conectar','i');
 
@@ -9012,7 +9012,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v6.21.5';
+var LQ_VERSION='v6.22.2';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9217,7 +9217,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v6.21.5';
+LQ_VERSION='v6.22.2';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -12360,7 +12360,7 @@ function generateAiBot(){aiPropose();}
     if(box.parentNode!==target)target.appendChild(box);
     ['ctGrid','bldForm','bSaveBtn'].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode!==box&&!box.contains(e))box.appendChild(e);});
     document.querySelectorAll('#pg-bots button').forEach(function(b){
-      if(/aiPropose|GENERADOR|Generador IA|Proponer|Crear bot|Nuevo bot|Crear/i.test((b.getAttribute('onclick')||'')+' '+b.textContent)&&!box.contains(b)){b.style.display='none';b.setAttribute('data-moved','1');}
+      if(/aiPropose|GENERADOR|Generador IA|Proponer|Crear bot|Nuevo bot|Crear/i.test((b.getAttribute('onclick')||'')+' '+b.textContent)&&!box.contains(b)){if(b.style.display!=='none')b.style.display='none';if(b.getAttribute('data-moved')!=='1')b.setAttribute('data-moved','1');}
     });
   };
   setInterval(function(){try{moveBuilder();}catch(e){lqSilent(e,'auto')}},1500);
@@ -13157,7 +13157,7 @@ lqObjPage=function(){return false;};
     /* 2 · botones que salen de Panel T */
     findBtn(pg,/Análisis IA|\+ ?NUEVO|Importar XML|Copia de seguridad|Visibilidad|Generar Bot IA|Limpiar|Informe|Actualizar informe/i).forEach(function(b){
       if(b.closest('#lqx-bt-go'))return;
-      b.style.display='none';b.setAttribute('data-moved','1');
+      if(b.style.display!=='none')b.style.display='none';if(b.getAttribute('data-moved')!=='1')b.setAttribute('data-moved','1');
     });
     /* 3 · bloques de Panel T: Últimas Operaciones y Rendimiento por Estrategia al final */
     var root=pg.querySelector('.pgi')||pg;
@@ -13196,14 +13196,14 @@ lqObjPage=function(){return false;};
         var row=proto?proto.cloneNode(true):document.createElement('div');
         row.id=id;
         var lab=Array.prototype.filter.call(row.querySelectorAll('*'),function(e){return e.children.length===0&&txt(e).length>0;});
-        if(lab.length){lab.forEach(function(e,i){e.textContent=i===0?label:(e.textContent.replace(/Modo PC|Cambiar Tema/,label));});}
+        if(lab.length){lab.forEach(function(e,i){var nt=i===0?label:(e.textContent.replace(/Modo PC|Cambiar Tema/,label));if(e.textContent!==nt)e.textContent=nt;});}
         else row.textContent=label;
         row.onclick=fn;row.removeAttribute('onclick');row.addEventListener('click',fn);
         return row;
       };
       var anchor=proto&&proto.parentElement?proto:null;
       var rows=[mkRow('📥 Importar XML','lqx-more-xml',function(){lqxXmlModal();}),mkRow('👁 Visibilidad','lqx-more-vis',function(){lqxVisModal();}),mkRow('💾 Copia de seguridad','lqx-more-bak',function(){lqxBackupModal();})];
-      rows.forEach(function(r){if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(r,anchor);else mm.appendChild(r);});
+      rows.forEach(function(r){if(anchor&&anchor.parentElement){if(r.parentElement!==anchor.parentElement||!(r.compareDocumentPosition(anchor)&4))anchor.parentElement.insertBefore(r,anchor);}else if(r.parentElement!==mm)mm.appendChild(r);});
     }
     /* 8 · "Panel T" pasa a llamarse "Tradicional" */
     document.querySelectorAll('.trd-t,.trd-ht,.bld-title,#pg-bots h1,#pg-bots h2,#pg-bots h3').forEach(function(e){if(/Panel T/.test(e.textContent))e.textContent=e.textContent.replace(/Panel T/g,'Tradicional');});
@@ -13217,7 +13217,7 @@ lqObjPage=function(){return false;};
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   /* 1 · se quitan las filas que se añadieron en Más */
-  var cleanMore=function(){['lqx-more-xml','lqx-more-vis','lqx-more-bak'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});};
+  var cleanMore=function(){/* v6.22.2: no se borran las opciones actuales de Más (el constructor evita duplicados) */};
   /* 2 · Copia de seguridad contiene Importar XML y Visibilidad */
   var _bk=lqxBackupModal;
   lqxBackupModal=function(){
@@ -13279,12 +13279,12 @@ lqObjPage=function(){return false;};
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var clean=function(){
     var m=document.getElementById('more-menu');if(!m)return;
-    m.querySelectorAll('[id^="lqx-more"]').forEach(function(e){e.remove();});
+    /* v6.22.2: no se quitan las opciones actuales de Más */
     var seenCopia=false;
     Array.prototype.forEach.call(m.querySelectorAll('button,div,a'),function(e){
       if(e.children.length>3)return;
       var t=txt(e);
-      if(/^(📥|👁|👁️)?\s*(Importar XML|Visibilidad)$/.test(t)||/^(📥|👁)\s*(Importar XML|Visibilidad)/.test(t)){e.remove();return;}
+      if(/^(📥|👁|👁️)?\s*(Importar XML|Visibilidad)$/.test(t)||/^(📥|👁)\s*(Importar XML|Visibilidad)/.test(t)){if(!/^lqx-more/.test(e.id||''))e.remove();return;}
       if(/Copia de seguridad/.test(t)&&t.length<60){
         if(seenCopia)e.remove();else seenCopia=true;
       }
@@ -13743,7 +13743,7 @@ editBot=function(id){lqBotEditOpen(id);};
       var wrap=document.createElement('div');wrap.style.cssText='position:relative;width:100%;';
       inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
       inp.style.paddingRight='48px';
-      var b=document.createElement('button');b.type='button';b.textContent='👁️';b.title='Ver clave';b.className='lq-eye';
+      var b=document.createElement('button');b.type='button';b.textContent='👁️';b.title='Ver clave';b.className='lq-eye';b.setAttribute('data-lq-keep','1');
       b.setAttribute('style','position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:16px;cursor:pointer;padding:0;line-height:1;');
       b.onclick=function(e){e.preventDefault();var show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'🔒':'👁️';b.title=show?'Ocultar clave':'Ver clave';};
       wrap.appendChild(b);
@@ -13801,7 +13801,7 @@ editBot=function(id){lqBotEditOpen(id);};
     parent.insertBefore(wrap,inp);wrap.appendChild(inp);
     inp.style.paddingRight='50px';
     if(inp.type==='text'&&!inp.getAttribute('data-eye-init')){inp.type='password';}
-    var b=document.createElement('button');b.type='button';b.className='lq-eye';b.textContent='👁️';b.title='Ver clave';b.setAttribute('aria-label','Ver clave');
+    var b=document.createElement('button');b.type='button';b.className='lq-eye';b.setAttribute('data-lq-keep','1');b.textContent='👁️';b.title='Ver clave';b.setAttribute('aria-label','Ver clave');
     b.setAttribute('style','position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-size:16px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;');
     b.onclick=function(e){e.preventDefault();e.stopPropagation();var show=inp.type==='password';inp.type=show?'text':'password';b.textContent=show?'🔒':'👁️';b.title=show?'Ocultar clave':'Ver clave';};
     wrap.appendChild(b);
@@ -13841,7 +13841,7 @@ editBot=function(id){lqBotEditOpen(id);};
     document.querySelectorAll('button').forEach(function(b){
       if(b.closest('.lq-eye-wrap')||b.closest('#lqgem')||b.closest('#lqg-bubble'))return;
       var t=(b.textContent||'').trim();
-      if(/^(👁️?|🔒)$/.test(t)||b.classList.contains('lq-eye'))b.remove();
+      if(!b.getAttribute('data-lq-keep')&&(/^(👁️?|🔒)$/.test(t)||b.classList.contains('lq-eye')))b.remove();
     });
   };
   paint();strays();setInterval(function(){paint();strays();},250);
@@ -13890,7 +13890,7 @@ editBot=function(id){lqBotEditOpen(id);};
     }
     var badge=document.getElementById('lqg-badge');
     var txt=S.pending?'…':(S.unread?String(S.unread):'');
-    badge.textContent=txt;badge.className='lqg-badge'+(S.pending?' busy':'')+(txt?' on':'');
+    var bcls='lqg-badge'+(S.pending?' busy':'')+(txt?' on':'');if(badge.textContent!==txt)badge.textContent=txt;if(badge.className!==bcls)badge.className=bcls;
     var hasConv=S.chat.length>0||S.pending>0;
     if(hasConv&&!S.hide&&!S.open){b.style.display='flex';}
     else{b.style.display='none';}
@@ -14243,7 +14243,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,2000);
 })();
 
-/* v6.21.5 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
+/* v6.22.2 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14288,7 +14288,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1200);
 })();
 
-/* v6.21.5 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
+/* v6.22.2 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lqx-row3{display:flex !important;gap:10px;align-items:stretch;}'
@@ -14300,7 +14300,7 @@ editBot=function(id){lqBotEditOpen(id);};
     var con=Array.prototype.filter.call(pg.querySelectorAll('button'),function(b){return /CONECTAR/i.test(b.textContent||'')&&!/Desconectar/i.test(b.textContent||'');})[0];
     if(!con)return;
     var row=con.parentElement;if(!row)return;
-    row.classList.add('lqx-row3');
+    if(!row.classList.contains('lqx-row3'))row.classList.add('lqx-row3');
     var old=document.getElementById('lqx-informe-top');if(old&&old.parentElement===row)pg.appendChild(old);
     var inf=document.getElementById('pc-informe-btn');
     if(inf){inf.style.display='';if(inf.parentElement!==row)row.appendChild(inf);}
@@ -14314,7 +14314,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row3();}catch(e){lqSilent(e,'auto')}},1500);
 })();
 
-/* v6.21.5 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
+/* v6.22.2 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14356,7 +14356,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1000);
 })();
 
-/* v6.21.5 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
+/* v6.22.2 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14390,13 +14390,13 @@ editBot=function(id){lqBotEditOpen(id);};
     var con=Array.prototype.filter.call(pg.querySelectorAll('button'),function(b){return /CONECTAR/i.test(b.textContent||'')&&!/Desconectar/i.test(b.textContent||'');})[0];
     if(!con)return;
     var r=con.parentElement;if(!r)return;
-    r.classList.add('lqx-row3');
+    if(!r.classList.contains('lqx-row3'))r.classList.add('lqx-row3');
     var inf=document.getElementById('pc-informe-btn');
     if(inf){inf.style.display='';if(inf.parentElement!==r)r.appendChild(inf);}
     var rb=document.getElementById('lqx-go-bots');
     if(rb){
       if(rb.parentElement!==r)r.appendChild(rb);
-      rb.setAttribute('data-v581','1');
+      if(rb.getAttribute('data-v581')!=='1')rb.setAttribute('data-v581','1');
       if(rb.textContent.trim()!=='Estrategias'){rb.innerHTML='Estrategias';}
       rb.onclick=function(){goPage('botslist');};
       rb.style.display='';
@@ -14409,7 +14409,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row();}catch(e){lqSilent(e,'auto')}},600);
 })();
 
-/* v6.21.5 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
+/* v6.22.2 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
 (function(){
   /* 1 · al iniciar el bot con contratos por minuto, se pide el historial de velas de 1 minuto */
   var _sb=startBot;
@@ -14476,10 +14476,10 @@ editBot=function(id){lqBotEditOpen(id);};
   },2000);
 })();
 
-/* v6.21.5 · cierres del historial de Deriv para contratos por minuto */
+/* v6.22.2 · cierres del historial de Deriv para contratos por minuto */
 window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(function(c){return +c.c;}).filter(function(v){return isFinite(v);});}catch(e){return null;}};
 
-/* v6.21.5 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
+/* v6.22.2 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lq-eye-wrap button.lq-eye{position:absolute !important;right:8px !important;margin:0 !important;transform:none !important;width:34px !important;height:34px !important;min-width:34px !important;}';
@@ -14500,7 +14500,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   run();setInterval(run,600);
 })();
 
-/* v6.21.5 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
+/* v6.22.2 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var AJUSTES_KEYS=['Marca de agua','Avisos y segundo plano','Sonidos'];
@@ -14566,7 +14566,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,2000);
 })();
 
-/* v6.21.5 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
+/* v6.22.2 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var isAd=function(){try{return !!lqxIsAdmin();}catch(e){return false;}};
@@ -14629,7 +14629,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,300);
 })();
 
-/* v6.21.5 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
+/* v6.22.2 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
 (function(){
   var T=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var KEYS=['Resumen del sistema','Respaldo en la nube','Actividad del administrador','Videos tutoriales'];
@@ -14651,7 +14651,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{fix();}catch(e){}},400);
 })();
 
-/* v6.21.5 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
+/* v6.22.2 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14660,13 +14660,13 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var loadSdk=function(){
     if(window.supabase&&window.supabase.createClient)return Promise.resolve(true);
-    return new Promise(function(res){var s=document.createElement('script');s.src=SDK;s.onload=function(){res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});
+    return new Promise(function(res){var s=document.createElement('script');s.src=SDK;var tmo=setTimeout(function(){res(false);},12000);s.onload=function(){clearTimeout(tmo);res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});
   };
   var client=function(){
     if(sb)return Promise.resolve(sb);
     return loadSdk().then(function(ok){
       if(!ok)throw new Error('No pude cargar el módulo de la nube. Revisa tu conexión.');
-      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'lq_sb_auth'}});
+      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'lq_sb_auth'},global:{fetch:window.lqFetchT}});
       return sb;
     });
   };
@@ -14674,7 +14674,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
     if(!session)return Promise.reject(new Error('Inicia sesión primero.'));
     return client().then(function(c){
       if(action==='create_user'){
-        var tmp=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+        var tmp=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:window.lqFetchT}});
         var cleanMail=String(payload.email||'').replace(/[\s\u200B-\u200D\uFEFF]/g,'').toLowerCase();
         return tmp.auth.signUp({email:cleanMail,password:payload.password,options:{data:{username:payload.username}}}).then(function(r){
           if(r.error){
@@ -14848,7 +14848,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{row();}catch(e){}},2000);
 })();
 
-/* v6.21.5 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
+/* v6.22.2 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
 (function(){
   var st=document.createElement('style');
   st.textContent='#mm-cloud{display:none !important;}';
@@ -14872,7 +14872,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,1500);
 })();
 
-/* v6.21.5 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
+/* v6.22.2 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14880,13 +14880,13 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   var sb=null;
   var loadSdk=function(){
     if(window.supabase&&window.supabase.createClient)return Promise.resolve(true);
-    return new Promise(function(res){var s=document.createElement('script');s.src=SDK;s.onload=function(){res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});
+    return new Promise(function(res){var s=document.createElement('script');s.src=SDK;var tmo=setTimeout(function(){res(false);},12000);s.onload=function(){clearTimeout(tmo);res(true);};s.onerror=function(){res(false);};document.head.appendChild(s);});
   };
   var client=function(){
     if(sb)return Promise.resolve(sb);
     return loadSdk().then(function(ok){
       if(!ok)throw new Error('No pude cargar el módulo de la nube. Revisa tu conexión.');
-      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'lq_sb_auth'}});
+      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'lq_sb_auth'},global:{fetch:window.lqFetchT}});
       return sb;
     });
   };
@@ -14953,10 +14953,10 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   };
 })();
 
-/* v6.21.5 · motivo real del error de inicio de sesión */
+/* v6.22.2 · motivo real del error de inicio de sesión */
 function motivoLogin(m){m=String(m||'');var l=m.toLowerCase();if(l.indexOf('email not confirmed')>=0)return 'Tu correo no está confirmado. En Supabase, marca el usuario como confirmado (Auto Confirm User).';if(l.indexOf('invalid login credentials')>=0)return 'Correo o contraseña incorrectos. Revisa que la clave sea la misma que pusiste al crear el usuario.';if(l.indexOf('too many requests')>=0||l.indexOf('rate limit')>=0)return 'Demasiados intentos. Espera unos minutos.';if(l.indexOf('failed to fetch')>=0)return 'No llegó respuesta de Supabase. Revisa tu conexión.';return 'No se pudo entrar: '+m;}
 
-/* v6.21.5 · se quita la lista local de usuarios del panel de administrador (la lista válida es la de la nube) */
+/* v6.22.2 · se quita la lista local de usuarios del panel de administrador (la lista válida es la de la nube) */
 (function(){
   var quitar=function(){
     var inp=document.querySelector('input[placeholder="Buscar nombre o correo..."]');
@@ -14971,7 +14971,7 @@ function motivoLogin(m){m=String(m||'');var l=m.toLowerCase();if(l.indexOf('emai
   setInterval(quitar,1500);
 })();
 
-/* v6.21.5 · selector compartido de estrategias y parámetros (strategy / strategyParams) en creación y edición de bots */
+/* v6.22.2 · selector compartido de estrategias y parámetros (strategy / strategyParams) en creación y edición de bots */
 const LQ_STRATEGIES = [
   { id: 'sma_cross', name: 'Cruce SMA / Tendencia', desc: 'Filtro por media móvil simple', defaults: { period: 14, ticks: 3, targetDigit: 5, mult: 2.1, maxSteps: 6 } },
   { id: 'tick_streak', name: 'Racha de Ticks', desc: 'Conteo de ticks consecutivos', defaults: { period: 10, ticks: 4, targetDigit: 5, mult: 2.0, maxSteps: 5 } },
@@ -15096,7 +15096,7 @@ function initStrategyMount(mountId, prefix, botData = {}) {
   };
 })();
 
-/* v6.21.5 · gestión de capital: 6 estrategias (martingala, fibonacci, paroli, d'alembert, labouchere, porcentaje fijo), formulario único para crear y editar, migración de bots antiguos, RiskManager y normalización del respaldo */
+/* v6.22.2 · gestión de capital: 6 estrategias (martingala, fibonacci, paroli, d'alembert, labouchere, porcentaje fijo), formulario único para crear y editar, migración de bots antiguos, RiskManager y normalización del respaldo */
 var RISK_FIB=[1,1,2,3,5,8,13,21,34,55,89];
 var RISK_STRATS=[
   {id:'martingale',name:'Martingala',desc:'Multiplica el stake al perder; vuelve al base al ganar',defaults:{multiplier:2,maxSteps:5}},
@@ -15337,12 +15337,12 @@ function mountRiskForm(mountId,prefix,cfg){
   };
 })();
 
-/* v6.21.5 · un solo sistema de dinero: se ocultan los campos antiguos de martingala y su vista previa, en creación y edición */
+/* v6.22.2 · un solo sistema de dinero: se ocultan los campos antiguos de martingala y su vista previa, en creación y edición */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lqx-legacy-hidden{display:none !important;}';
   document.head.appendChild(st);
-  var hide=function(el){if(el)el.classList.add('lqx-legacy-hidden');};
+  var hide=function(el){if(el&&!el.classList.contains('lqx-legacy-hidden'))el.classList.add('lqx-legacy-hidden');};
   /* creación */
   var builder=function(){
     ['bStk','bMrt','bSL','bTP','bMrtMax'].forEach(function(id){
@@ -15384,7 +15384,7 @@ function mountRiskForm(mountId,prefix,cfg){
   setInterval(run,800);
 })();
 
-/* v6.21.5 · auditoría: la estrategia del bot avanza en cada operación cerrada (settleContract), el monto se calcula en cada compra (placeTrade) y un cambio de configuración reinicia la secuencia */
+/* v6.22.2 · auditoría: la estrategia del bot avanza en cada operación cerrada (settleContract), el monto se calcula en cada compra (placeTrade) y un cambio de configuración reinicia la secuencia */
 (function(){
   var lqRM={};
   var cfgOf=function(bot){
@@ -15466,6 +15466,85 @@ function mountRiskForm(mountId,prefix,cfg){
   /* reinicio manual desde el editor del bot */
   window.lqRiskReset=function(id){delete lqRM[id];toast('Secuencia de riesgo reiniciada','win',2000);};
   window.lqRiskState=function(id){var e=lqRM[id];return e?{strategy:e.rm.cfg.strategy,step:e.rm.step,units:e.rm.units,seq:e.rm.seq,pnl:e.rm.pnl,stopped:e.rm.stopped,stopReason:e.rm.stopReason,next:e.rm.stake()}:null;};
+})();
+
+/* v6.22.2 · sin parpadeo: las barras de dígitos se actualizan en su sitio en vez de reconstruirse en cada tick */
+updateDgb=function(){
+  var bar=document.getElementById('dgb');if(!bar)return;
+  var total=digits.reduce(function(a,b){return a+b;},0)||1;
+  var mx=Math.max.apply(null,digits)||1;
+  if(bar.children.length!==digits.length){
+    bar.innerHTML='';
+    digits.forEach(function(){
+      var div=document.createElement('div');div.className='dg';
+      div.innerHTML='<div class="dgbw"><div class="dgbar"></div></div><div class="dgnm"></div><div class="dgpt"></div>';
+      bar.appendChild(div);
+    });
+  }
+  digits.forEach(function(cnt,d){
+    var div=bar.children[d];if(!div)return;
+    var pct=(cnt/total*100).toFixed(1),h=Math.round((cnt/mx)*24)+2;
+    var col=d<=4?'var(--red)':'var(--grn)';
+    var bb=div.querySelector('.dgbar'),nm=div.querySelector('.dgnm'),pt=div.querySelector('.dgpt');
+    if(bb){var key=h+'|'+col;if(bb.__k!==key){bb.__k=key;bb.style.height=h+'px';bb.style.background=col;bb.style.opacity='.7';}}
+    if(nm&&nm.textContent!==String(d))nm.textContent=String(d);
+    if(pt&&pt.textContent!==pct+'%')pt.textContent=pct+'%';
+  });
+};
+
+/* v6.22.2 · conexión con Supabase: cada petición tiene límite de tiempo, la carga de la librería también, y hay un diagnóstico de conexión */
+window.lqRace=function(promise,ms,msg){
+  return Promise.race([promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error(msg));},ms);})]);
+};
+window.lqFetchT=function(url,opts){
+  return window.lqRace(fetch(url,opts||{}),20000,'Supabase no respondió en 20 s. Revisa tu conexión y vuelve a intentar.').catch(function(e){
+    if(/no respondió/.test(e.message))throw e;
+    throw new Error('No se pudo conectar con Supabase ('+((e&&e.message)||'red')+'). Revisa tu conexión.');
+  });
+};
+window.lqEnsureLib=function(){
+  if(window.supabase&&window.supabase.createClient)return Promise.resolve(true);
+  return new Promise(function(res){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+    var tm=setTimeout(function(){res(false);},12000);
+    s.onload=function(){clearTimeout(tm);res(!!(window.supabase&&window.supabase.createClient));};
+    s.onerror=function(){clearTimeout(tm);res(false);};
+    document.head.appendChild(s);
+  });
+};
+window.lqSbCheck=function(){
+  var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
+  var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
+  var pasos=[];
+  pasos.push('Internet del teléfono: '+(navigator.onLine?'sí':'NO'));
+  return window.lqEnsureLib().then(function(okLib){
+  pasos.push('Librería de Supabase: '+(okLib?'cargada':'NO cargada (revisa tu conexión a jsdelivr)'));
+  return window.lqRace(fetch(SB_URL+'/auth/v1/health',{headers:{apikey:SB_KEY}}),10000,'no respondió en 10 s').then(function(r){
+    pasos.push('Servidor de Supabase: responde (código '+r.status+')');
+    return pasos.join(' · ');
+  },function(e){
+    pasos.push('Servidor de Supabase: sin respuesta ('+((e&&e.message)||'red')+')');
+    return pasos.join(' · ');
+  });
+  });
+};
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.lq-sbcheck{margin-top:8px;width:100%;padding:10px;border-radius:12px;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);font-weight:700;cursor:pointer;font-family:inherit;}';
+  document.head.appendChild(st);
+  var mount=function(){
+    var sub=document.getElementById('auth-submit');if(!sub||document.getElementById('lq-sbcheck'))return;
+    var b=document.createElement('button');b.id='lq-sbcheck';b.type='button';b.className='lq-sbcheck';b.textContent='Probar conexión con Supabase';
+    b.onclick=function(){
+      b.disabled=true;b.textContent='Probando…';
+      window.lqSbCheck().then(function(txt){
+        var e=document.getElementById('auth-err');if(e){e.style.color='var(--gold2,#F59E0B)';e.textContent=txt;}
+      }).finally(function(){b.disabled=false;b.textContent='Probar conexión con Supabase';});
+    };
+    sub.parentElement.insertBefore(b,sub.nextSibling);
+  };
+  setInterval(mount,1000);
 })();
 </script>
 </body>
