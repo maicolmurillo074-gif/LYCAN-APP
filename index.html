@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>LYCAN QUANTUM (LYQ) v6.22.4 | Deriv API Compatible</title>
+<title>LYCAN QUANTUM (LYQ) v6.22.7 | Deriv API Compatible</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ VARIABLES ═══ */
@@ -1104,7 +1104,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
   <div style="background:var(--s1);border:1px solid var(--bd2);border-radius:20px;padding:28px 24px;width:100%;max-width:380px;">
     <div id="auth-wolf" style="text-align:center;font-size:48px;margin-bottom:8px;">&#x1F43A;</div>
     <div id="app-logo" style="text-align:center;font-size:18px;font-weight:800;color:var(--gold2);margin-bottom:2px;transition:text-shadow .3s;text-shadow:0 0 0 transparent;">LYCAN QUANTUM</div>
-    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.22.4 | LYQ</div>
+    <div style="text-align:center;font-size:11px;color:var(--t3);margin-bottom:20px;">TERMINAL v6.22.7 | LYQ</div>
     <div style="display:flex;background:var(--s2);border:1px solid var(--bd2);border-radius:8px;overflow:hidden;margin-bottom:16px;">
       <button id="tab-login" onclick="showAuthTab('login')" style="flex:1;padding:10px;background:var(--gold);border:none;color:#000;font-size:12px;font-weight:700;cursor:pointer;">Iniciar Sesion</button>
       <button id="tab-register" onclick="showAuthTab('register')" style="flex:1;padding:10px;background:transparent;border:none;color:var(--t3);font-size:12px;font-weight:600;cursor:pointer;">Registrarse</button>
@@ -1173,7 +1173,7 @@ body.light #bSum{background:rgba(255,255,255,.95);}
 
 <!-- TOPBAR (desktop) -->
 <div id="tb">
-  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.22.4</div></div></div>
+  <div class="brand"><span class="bw">🐺</span><div><div class="bn">LYCAN QUANTUM</div><div class="bs">TERMINAL v6.22.7</div></div></div>
   <div class="tb-r"><div id="user-bar" style="display:flex;align-items:center;gap:8px;margin-right:4px;"></div>
     <div class="bg-b" id="bgBadge">⚡ FONDO</div>
     <div class="sp"><div class="dot" id="dot"></div><span class="sv" id="slabel">DESCONECTADO</span><span id="plabel" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--t3);"></span></div>
@@ -4241,7 +4241,7 @@ migrateObjectiveMartingale();
   },3000);
 
   /* 6. Logs */
-  log('🐺 LYCAN QUANTUM v6.22.4 listo','s');
+  log('🐺 LYCAN QUANTUM v6.22.7 listo','s');
   log('🔗 API Deriv: REST+OTP · Necesitas tu propio App ID (developers.deriv.com)','s');
   log('Ingresa tu token pat_ de Deriv para conectar','i');
 
@@ -9012,7 +9012,7 @@ function cloudBuild(){
 /* ═══════════════════════════════════════════════════════════════════════
    v42 · PANTALLA ACTIVA Y SEGUNDO PLANO · APP INSTALABLE (PWA) · ERRORES SILENCIOSOS
    ═══════════════════════════════════════════════════════════════════════ */
-var LQ_VERSION='v6.22.4';
+var LQ_VERSION='v6.22.7';
 
 /* ── Errores silenciosos: antes se ignoraban; ahora se cuentan y se muestran en la auditoría ── */
 var LQE={map:{},busy:false,dirty:false,timer:null};
@@ -9217,7 +9217,7 @@ function lqUpdateBanner(reg){
    la nube no acepta una copia con muchos menos datos sin avisar ·
    versiones anteriores del respaldo (GitHub) · deshacer la última restauración
    ═══════════════════════════════════════════════════════════════════════ */
-LQ_VERSION='v6.22.4';
+LQ_VERSION='v6.22.7';
 function cloudMergeObj(localTxt,remoteTxt){
   var a={},b={};try{a=JSON.parse(localTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}try{b=JSON.parse(remoteTxt||'{}');}catch(e){lqSilent(e,'cloudMergeObj');}
   if(!a||typeof a!=='object'||Array.isArray(a))a={};if(!b||typeof b!=='object'||Array.isArray(b))b={};
@@ -13217,7 +13217,7 @@ lqObjPage=function(){return false;};
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   /* 1 · se quitan las filas que se añadieron en Más */
-  var cleanMore=function(){/* v6.22.4: no se borran las opciones actuales de Más (el constructor evita duplicados) */};
+  var cleanMore=function(){/* v6.22.7: no se borran las opciones actuales de Más (el constructor evita duplicados) */};
   /* 2 · Copia de seguridad contiene Importar XML y Visibilidad */
   var _bk=lqxBackupModal;
   lqxBackupModal=function(){
@@ -13279,7 +13279,7 @@ lqObjPage=function(){return false;};
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var clean=function(){
     var m=document.getElementById('more-menu');if(!m)return;
-    /* v6.22.4: no se quitan las opciones actuales de Más */
+    /* v6.22.7: no se quitan las opciones actuales de Más */
     var seenCopia=false;
     Array.prototype.forEach.call(m.querySelectorAll('button,div,a'),function(e){
       if(e.children.length>3)return;
@@ -13849,8 +13849,7 @@ editBot=function(id){lqBotEditOpen(id);};
 
 /* v6.2.0 · Gemini: conversación guardada · respuesta en segundo plano · burbuja flotante con mensajes sin leer · dictado por voz · sin «pensando» pegado */
 (function(){
-  var K='lq_gemini_key', M='lq_gemini_model', C='lq_gemini_chat', DEF='gemini-4-hydrogen';
-  var RANKED=['gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-4-neon','gemini-4-carbon'];
+  var K='lq_gemini_key', M='lq_gemini_model', C='lq_gemini_chat', DEF='gemini-robotics-er-2-preview'; var RANKED=['gemini-robotics-er-2-preview','gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-4-neon','gemini-4-carbon'];
   var S={chat:[],pending:0,unread:0,open:false};
   var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}};
   var getKey=function(){return ls(K)||'';};
@@ -14143,7 +14142,7 @@ editBot=function(id){lqBotEditOpen(id);};
     var add=function(id,ico,t,h){if(!GUIDE.some(function(x){return x.id===id;}))GUIDE.push({id:id,ico:ico,t:t,h:h});};
     add('gemini','✨','27. Gemini: tu asistente IA',
       '<p>Abre Gemini desde <b>Más › ✨ Gemini</b> (o desde la barra superior en Modo PC). Pega tu clave gratuita de Google AI Studio y toca <b>Guardar clave</b>. La clave se guarda solo en este dispositivo.</p>'
-      +'<p><b>Modelo:</b> elígelo en la lista desplegable. El recomendado es gemini-4-hydrogen. Si un modelo está retirado o saturado, la app prueba el siguiente y te avisa.</p>'
+      +'<p><b>Modelo:</b> elígelo en la lista desplegable. El recomendado es gemini-robotics-er-2-preview. Si un modelo está retirado o saturado, la app prueba el siguiente y te avisa.</p>'
       +'<p><b>Resumen de bots:</b> marca la casilla para que Gemini vea nombre, mercado, contrato, apuesta, stop loss, ganancia y duración de tus bots. Nunca recibe tus claves ni tu token de Deriv.</p>'
       +'<p><b>No opera por ti.</b> Gemini explica y analiza; tú decides y confirmas cada operación.</p>');
     add('voz','🎤','28. Dictar y escuchar',
@@ -14243,7 +14242,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,2000);
 })();
 
-/* v6.22.4 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
+/* v6.22.7 · auditoría de diseño: bloques cerrados sin contenido visible · pestañas desplazables · botones con área táctil mínima · tarjeta de perfiles con mensaje */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14288,7 +14287,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1200);
 })();
 
-/* v6.22.4 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
+/* v6.22.7 · fila del Panel de Control: CONECTAR, INFORME y el robot con el mismo tamaño */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lqx-row3{display:flex !important;gap:10px;align-items:stretch;}'
@@ -14314,7 +14313,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row3();}catch(e){lqSilent(e,'auto')}},1500);
 })();
 
-/* v6.22.4 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
+/* v6.22.7 · ACTUALIZAR fuera y el panel se actualiza cada 3 s · fila de botones en una línea · ojo del token centrado en su campo · campos con los colores de la app */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14356,7 +14355,7 @@ editBot=function(id){lqBotEditOpen(id);};
   lqSchedTask(run,1000);
 })();
 
-/* v6.22.4 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
+/* v6.22.7 · Panel de Control: INFORME y Estrategias a todo el ancho, mismo tamaño · CONECTAR fuera de la fila · ojo centrado por diseño (campo y ojo en una misma fila) */
 (function(){
   var st=document.createElement('style');
   st.textContent=
@@ -14409,7 +14408,7 @@ editBot=function(id){lqBotEditOpen(id);};
   setInterval(function(){try{row();}catch(e){lqSilent(e,'auto')}},600);
 })();
 
-/* v6.22.4 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
+/* v6.22.7 · contratos por minuto: historial de velas de 1 min al iniciar · segundo plano: ping de conexión, reconexión al volver, pantalla despierta mientras corre el bot y aviso de resultados */
 (function(){
   /* 1 · al iniciar el bot con contratos por minuto, se pide el historial de velas de 1 minuto */
   var _sb=startBot;
@@ -14476,10 +14475,10 @@ editBot=function(id){lqBotEditOpen(id);};
   },2000);
 })();
 
-/* v6.22.4 · cierres del historial de Deriv para contratos por minuto */
+/* v6.22.7 · cierres del historial de Deriv para contratos por minuto */
 window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(function(c){return +c.c;}).filter(function(v){return isFinite(v);});}catch(e){return null;}};
 
-/* v6.22.4 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
+/* v6.22.7 · ojo centrado respecto al campo real: se coloca en el mismo contenedor del campo */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lq-eye-wrap button.lq-eye{position:absolute !important;right:8px !important;margin:0 !important;transform:none !important;width:34px !important;height:34px !important;min-width:34px !important;}';
@@ -14500,7 +14499,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   run();setInterval(run,600);
 })();
 
-/* v6.22.4 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
+/* v6.22.7 · Panel de Administrador ordenado (administración) · ⚙️ Ajustes en Más (copia de seguridad, Modo PC, marca de agua, avisos, sonidos) · un solo título «Usuarios» */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var AJUSTES_KEYS=['Marca de agua','Avisos y segundo plano','Sonidos'];
@@ -14566,7 +14565,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,2000);
 })();
 
-/* v6.22.4 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
+/* v6.22.7 · Respaldo en la nube bajo Resumen del sistema · Controles rápidos en Ajustes (solo administradores) · Ajustes bajo Ayuda y tutorial · Gemini con estilo más cuidado */
 (function(){
   var txt=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var isAd=function(){try{return !!lqxIsAdmin();}catch(e){return false;}};
@@ -14629,7 +14628,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,300);
 })();
 
-/* v6.22.4 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
+/* v6.22.7 · orden fijo de administración: Resumen, Respaldo, Actividad, Videos (solo reubica si hace falta) */
 (function(){
   var T=function(e){return (e.textContent||'').replace(/\s+/g,' ').trim();};
   var KEYS=['Resumen del sistema','Respaldo en la nube','Actividad del administrador','Videos tutoriales'];
@@ -14651,7 +14650,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{fix();}catch(e){}},400);
 })();
 
-/* v6.22.4 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
+/* v6.22.7 · Cuenta y usuarios en la nube (Supabase) · fase 1: inicio de sesión, perfil, estado en línea; administrador: lista, crear cuenta, restaurar clave y bloquear */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14848,7 +14847,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(function(){try{row();}catch(e){}},2000);
 })();
 
-/* v6.22.4 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
+/* v6.22.7 · «Cuenta y usuarios» sale de Más y pasa al Panel de Administrador */
 (function(){
   var st=document.createElement('style');
   st.textContent='#mm-cloud{display:none !important;}';
@@ -14872,7 +14871,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   setInterval(run,1500);
 })();
 
-/* v6.22.4 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
+/* v6.22.7 · acceso con Supabase Auth: inicio de sesión, registro sin duplicados, cierre de sesión y sesión persistente */
 (function(){
   var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co';
   var SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
@@ -14894,7 +14893,7 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   var clean=function(s){return String(s||'').replace(/[<>&"'`]/g,'').trim();};
   var profileOf=function(c,uid){
     return c.from('profiles').select('id,username,email,role,blocked').eq('id',uid).single().then(function(q){
-      if(q.error||!q.data)throw new Error('Tu cuenta no tiene perfil. Pide al administrador que la revise.');
+      if(q.error||!q.data)throw new Error('Tu cuenta fue eliminada o ya no existe. Habla con el administrador.');
       return q.data;
     });
   };
@@ -14953,10 +14952,10 @@ window.lqCandleCloses=function(g){try{return candlesClosed(currentSym,g).map(fun
   };
 })();
 
-/* v6.22.4 · motivo real del error de inicio de sesión */
+/* v6.22.7 · motivo real del error de inicio de sesión */
 function motivoLogin(m){m=String(m||'');var l=m.toLowerCase();if(l.indexOf('email not confirmed')>=0)return 'Tu correo no está confirmado. En Supabase, marca el usuario como confirmado (Auto Confirm User).';if(l.indexOf('invalid login credentials')>=0)return 'Correo o contraseña incorrectos. Revisa que la clave sea la misma que pusiste al crear el usuario.';if(l.indexOf('too many requests')>=0||l.indexOf('rate limit')>=0)return 'Demasiados intentos. Espera unos minutos.';if(l.indexOf('failed to fetch')>=0)return 'No llegó respuesta de Supabase. Revisa tu conexión.';return 'No se pudo entrar: '+m;}
 
-/* v6.22.4 · se quita la lista local de usuarios del panel de administrador (la lista válida es la de la nube) */
+/* v6.22.7 · se quita la lista local de usuarios del panel de administrador (la lista válida es la de la nube) */
 (function(){
   var quitar=function(){
     var inp=document.querySelector('input[placeholder="Buscar nombre o correo..."]');
@@ -14971,7 +14970,7 @@ function motivoLogin(m){m=String(m||'');var l=m.toLowerCase();if(l.indexOf('emai
   setInterval(quitar,1500);
 })();
 
-/* v6.22.4 · selector compartido de estrategias y parámetros (strategy / strategyParams) en creación y edición de bots */
+/* v6.22.7 · selector compartido de estrategias y parámetros (strategy / strategyParams) en creación y edición de bots */
 const LQ_STRATEGIES = [
   { id: 'sma_cross', name: 'Cruce SMA / Tendencia', desc: 'Filtro por media móvil simple', defaults: { period: 14, ticks: 3, targetDigit: 5, mult: 2.1, maxSteps: 6 } },
   { id: 'tick_streak', name: 'Racha de Ticks', desc: 'Conteo de ticks consecutivos', defaults: { period: 10, ticks: 4, targetDigit: 5, mult: 2.0, maxSteps: 5 } },
@@ -15096,7 +15095,7 @@ function initStrategyMount(mountId, prefix, botData = {}) {
   };
 })();
 
-/* v6.22.4 · gestión de capital: 6 estrategias (martingala, fibonacci, paroli, d'alembert, labouchere, porcentaje fijo), formulario único para crear y editar, migración de bots antiguos, RiskManager y normalización del respaldo */
+/* v6.22.7 · gestión de capital: 6 estrategias (martingala, fibonacci, paroli, d'alembert, labouchere, porcentaje fijo), formulario único para crear y editar, migración de bots antiguos, RiskManager y normalización del respaldo */
 var RISK_FIB=[1,1,2,3,5,8,13,21,34,55,89];
 var RISK_STRATS=[
   {id:'martingale',name:'Martingala',desc:'Multiplica el stake al perder; vuelve al base al ganar',defaults:{multiplier:2,maxSteps:5}},
@@ -15337,7 +15336,7 @@ function mountRiskForm(mountId,prefix,cfg){
   };
 })();
 
-/* v6.22.4 · un solo sistema de dinero: se ocultan los campos antiguos de martingala y su vista previa, en creación y edición */
+/* v6.22.7 · un solo sistema de dinero: se ocultan los campos antiguos de martingala y su vista previa, en creación y edición */
 (function(){
   var st=document.createElement('style');
   st.textContent='.lqx-legacy-hidden{display:none !important;}';
@@ -15384,7 +15383,7 @@ function mountRiskForm(mountId,prefix,cfg){
   setInterval(run,800);
 })();
 
-/* v6.22.4 · auditoría: la estrategia del bot avanza en cada operación cerrada (settleContract), el monto se calcula en cada compra (placeTrade) y un cambio de configuración reinicia la secuencia */
+/* v6.22.7 · auditoría: la estrategia del bot avanza en cada operación cerrada (settleContract), el monto se calcula en cada compra (placeTrade) y un cambio de configuración reinicia la secuencia */
 (function(){
   var lqRM={};
   var cfgOf=function(bot){
@@ -15468,7 +15467,7 @@ function mountRiskForm(mountId,prefix,cfg){
   window.lqRiskState=function(id){var e=lqRM[id];return e?{strategy:e.rm.cfg.strategy,step:e.rm.step,units:e.rm.units,seq:e.rm.seq,pnl:e.rm.pnl,stopped:e.rm.stopped,stopReason:e.rm.stopReason,next:e.rm.stake()}:null;};
 })();
 
-/* v6.22.4 · sin parpadeo: las barras de dígitos se actualizan en su sitio en vez de reconstruirse en cada tick */
+/* v6.22.7 · sin parpadeo: las barras de dígitos se actualizan en su sitio en vez de reconstruirse en cada tick */
 updateDgb=function(){
   var bar=document.getElementById('dgb');if(!bar)return;
   var total=digits.reduce(function(a,b){return a+b;},0)||1;
@@ -15492,7 +15491,7 @@ updateDgb=function(){
   });
 };
 
-/* v6.22.4 · conexión con Supabase: cada petición tiene límite de tiempo, la carga de la librería también, y hay un diagnóstico de conexión */
+/* v6.22.7 · conexión con Supabase: cada petición tiene límite de tiempo, la carga de la librería también, y hay un diagnóstico de conexión */
 window.lqRace=function(promise,ms,msg){
   return Promise.race([promise,new Promise(function(_,rej){setTimeout(function(){rej(new Error(msg));},ms);})]);
 };
@@ -15547,7 +15546,7 @@ window.lqSbCheck=function(){
   setInterval(mount,1000);
 })();
 
-/* v6.22.4 · correcciones: voz sin asteriscos, martingala sin tope de 5, Perfil oculto para no administradores, sección de capital al día, y nuevo informe PDF por día/semana/mes/año */
+/* v6.22.7 · correcciones: voz sin asteriscos, martingala sin tope de 5, Perfil oculto para no administradores, sección de capital al día, y nuevo informe PDF por día/semana/mes/año */
 (function(){
   /* ── informe PDF ── */
   window.lqPdfRange=function(kind,anchor){
@@ -15654,7 +15653,7 @@ window.lqSbCheck=function(){
   },800);
 })();
 
-/* v6.22.4 · informe diario de Herramientas PRO: formato ordenado con colores reales, tabla por bot, alertas y recomendaciones; Copiar que siempre funciona; PDF del día */
+/* v6.22.7 · informe diario de Herramientas PRO: formato ordenado con colores reales, tabla por bot, alertas y recomendaciones; Copiar que siempre funciona; PDF del día */
 function q27ReportModel(){
   var d0=audDayStart(0),d1=audDayStart(-1),y0=audDayStart(1);
   var T=LQS.ops('all',d0,d1),Y=LQS.ops('all',y0,d0),TM=LQS.ops('main',d0,d1),TS=LQS.ops('sched',d0,d1);
@@ -15742,6 +15741,176 @@ function q27CopyReport(){
   var area=w.querySelector('textarea');area.value=t;area.focus();area.select();
   toast('Selecciona el texto y cópialo','warn',3000);
 }
+
+/* v6.22.7 · auditoría: la función que cierra el menú Más se llamaba closeMoreMenu, pero la real es closeMore; se añade el nombre que usan las pantallas */
+window.closeMoreMenu=function(){if(typeof closeMore==='function')closeMore();};
+
+/* v6.22.7 · mensajes con botón de cerrar (✕), aviso de sesgo que se puede cerrar, y mensaje claro para usuarios eliminados */
+window.toast=function(msg,type='info',dur=3000){
+  var c=document.getElementById('toasts');if(!c)return;
+  var el=document.createElement('div');el.className='toast '+type;
+  var tx=document.createElement('span');tx.textContent=msg;
+  var x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Cerrar mensaje');
+  x.style.cssText='margin-left:10px;background:none;border:none;color:inherit;font-size:16px;font-weight:800;cursor:pointer;padding:0 4px;float:right;pointer-events:auto;';
+  el.style.pointerEvents='auto';
+  el.appendChild(tx);el.appendChild(x);c.appendChild(el);
+  var hecho=false;
+  var quitar=function(){if(hecho)return;hecho=true;el.style.animation='tsi .3s ease reverse';setTimeout(function(){el.remove();},280);};
+  x.onclick=function(e){e.stopPropagation();quitar();};
+  setTimeout(quitar,dur);
+};
+(function(){
+  var descartado=null;
+  setInterval(function(){
+    var el=document.getElementById('patternAlert');if(!el)return;
+    var txt=el.textContent.replace(/✕/g,'').trim();
+    if(txt&&!el.querySelector('.lqx-xclose')){
+      var x=document.createElement('button');x.type='button';x.className='lqx-xclose';x.textContent='✕';x.setAttribute('aria-label','Cerrar aviso');
+      x.style.cssText='position:absolute;right:6px;top:6px;background:none;border:none;color:inherit;font-size:16px;font-weight:800;cursor:pointer;padding:2px 8px;';
+      el.style.position='relative';el.style.paddingRight='34px';el.style.pointerEvents='auto';
+      el.appendChild(x);
+      x.onclick=function(e){e.stopPropagation();descartado=txt;el.style.display='none';};
+    }
+    if(descartado!==null){
+      if(txt===descartado){el.style.display='none';}
+      else{descartado=null;}
+    }
+  },400);
+})();
+
+/* v6.22.7 · se quita la lista local de usuarios del panel de administrador; mensajería por Supabase entre el administrador y cada usuario */
+(function(){
+  /* 1 · quitar la lista local (buscador, filtros, tarjetas y su encabezado), sin tocar el resumen del sistema */
+  /* se ocultan (no se quitan): el panel necesita estos contenedores para construirse */
+  var ocultar=function(el){if(el&&el.style.display!=='none')el.style.display='none';};
+  var quitarLista=function(){
+    ocultar(document.getElementById('adm-bar'));
+    ocultar(document.getElementById('admin-user-list'));
+    document.querySelectorAll('h2,h3,.adm-h').forEach(function(h){
+      if((h.textContent||'').trim()==='Usuarios'&&!h.closest('.adm-kg')&&!h.closest('#lqc-admin-entry')&&!h.closest('#lqc-admin-entry')){ocultar(h);}
+    });
+  };
+  setInterval(quitarLista,700);
+
+  /* 2 · mensajería */
+  var SB_URL='https://hearnbcspmhnadrvzqom.supabase.co',SB_KEY='sb_publishable_OBnh_LYtxBKhM6QDdRIF5A_vHs74WMZ';
+  var sb=null,me=null,role=null,adminId=null,poll=null;
+  var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var client=function(){
+    if(sb)return Promise.resolve(sb);
+    return window.lqEnsureLib().then(function(ok){
+      if(!ok)throw new Error('No pude cargar el módulo de la nube.');
+      sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'lq_sb_auth'},global:{fetch:window.lqFetchT}});
+      return sb;
+    });
+  };
+  var init=function(){
+    return client().then(function(c){return c.auth.getSession();}).then(function(r){
+      var s=r.data&&r.data.session;if(!s)throw new Error('Inicia sesión en la nube (☁️ Cuenta y usuarios) para usar los mensajes.');
+      me=s.user.id;
+      return sb.from('profiles').select('role').eq('id',me).single();
+    }).then(function(q){
+      if(q.error||!q.data)throw new Error('Tu cuenta no tiene perfil en la nube.');
+      role=q.data.role;
+      if(role==='admin')return null;
+      return sb.from('profiles').select('id').eq('role','admin').single().then(function(a){adminId=a.data&&a.data.id;});
+    });
+  };
+  var box=function(){return document.getElementById('lqmsg-body');};
+  var say=function(t,bad){var m=document.getElementById('lqmsg-err');if(m){m.style.color=bad?'var(--red2)':'var(--gold2)';m.textContent=t||'';}};
+  var hora=function(iso){var d=new Date(iso);return d.toLocaleDateString('es',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});};
+  var thread=function(peer,nombre){
+    var b=box();if(!b)return;
+    b.innerHTML='<button type="button" class="lqmsg-back" id="lqmsg-back">← Volver</button><div class="lqmsg-h">'+esc(nombre)+'</div><div id="lqmsg-list" class="lqmsg-list">Cargando…</div>'
+      +'<div class="lqmsg-row"><textarea id="lqmsg-in" class="lqmsg-in" rows="2" maxlength="2000" placeholder="Escribe un mensaje…"></textarea><button type="button" id="lqmsg-send" class="lqmsg-btn">Enviar</button></div>';
+    document.getElementById('lqmsg-back').onclick=function(){if(poll)clearInterval(poll);list();};
+    document.getElementById('lqmsg-send').onclick=function(){
+      var inp=document.getElementById('lqmsg-in');var txt=(inp.value||'').trim();
+      if(!txt){say('Escribe un mensaje.',true);return;}
+      sb.from('messages').insert({from_id:me,to_id:peer,body:txt}).then(function(r){
+        if(r.error)throw new Error(r.error.message);
+        inp.value='';say('Enviado.');load(peer);
+      }).catch(function(e){say(e.message||'No se pudo enviar.',true);});
+    };
+    load(peer);
+    if(poll)clearInterval(poll);
+    poll=setInterval(function(){if(document.getElementById('lqmsg-list'))load(peer);else clearInterval(poll);},5000);
+  };
+  var load=function(peer){
+    sb.from('messages').select('id,from_id,to_id,body,created_at,read_at')
+      .or('and(from_id.eq.'+me+',to_id.eq.'+peer+'),and(from_id.eq.'+peer+',to_id.eq.'+me+')')
+      .order('created_at',{ascending:true}).then(function(q){
+        var l=document.getElementById('lqmsg-list');if(!l)return;
+        if(q.error){l.textContent='No se pudieron cargar los mensajes: '+q.error.message;return;}
+        var rows=q.data||[];
+        l.innerHTML=rows.length?rows.map(function(m){var mio=m.from_id===me;return '<div class="lqmsg-b '+(mio?'mio':'otro')+'"><div>'+esc(m.body)+'</div><div class="lqmsg-t">'+hora(m.created_at)+'</div></div>';}).join(''):'<div class="lqmsg-vacio">Sin mensajes todavía.</div>';
+        l.scrollTop=l.scrollHeight;
+        sb.from('messages').update({read_at:new Date().toISOString()}).eq('to_id',me).eq('from_id',peer).is('read_at',null).then(function(){});
+      });
+  };
+  var list=function(){
+    var b=box();if(!b)return;
+    if(role==='admin'){
+      b.innerHTML='<div class="lqmsg-h">Mensajes a usuarios</div><div id="lqmsg-list" class="lqmsg-ulist">Cargando…</div>';
+      sb.from('profiles').select('id,username,email').eq('role','user').order('username').then(function(q){
+        var l=document.getElementById('lqmsg-list');if(!l)return;
+        var us=q.data||[];
+        if(!us.length){l.innerHTML='<div class="lqmsg-vacio">No hay usuarios todavía.</div>';return;}
+        l.innerHTML=us.map(function(u){return '<button type="button" class="lqmsg-user" data-id="'+esc(u.id)+'" data-n="'+esc(u.username)+'"><b>'+esc(u.username)+'</b><span>'+esc(u.email||'')+'</span></button>';}).join('');
+        l.querySelectorAll('.lqmsg-user').forEach(function(x){x.onclick=function(){thread(x.getAttribute('data-id'),x.getAttribute('data-n'));};});
+      });
+    }else{
+      if(!adminId){say('El administrador todavía no tiene cuenta en la nube.',true);return;}
+      thread(adminId,'Administrador');
+    }
+  };
+  window.openLqMsgs=function(){
+    var old=document.getElementById('lqmsg');if(old)old.remove();
+    var ov=document.createElement('div');ov.id='lqmsg';
+    ov.innerHTML='<div class="lqmsg-box"><div class="lqmsg-top"><div class="lqmsg-t2">💬 Mensajes</div><button type="button" class="lqmsg-x" id="lqmsg-close" aria-label="Cerrar">✕</button></div><div id="lqmsg-err" class="lqmsg-err"></div><div id="lqmsg-body"><div class="lqmsg-vacio">Cargando…</div></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('lqmsg-close').onclick=function(){if(poll)clearInterval(poll);ov.remove();};
+    init().then(function(){list();}).catch(function(e){say(e.message,true);var b=box();if(b)b.innerHTML='';});
+  };
+  var st=document.createElement('style');
+  st.textContent='#lqmsg{position:fixed;inset:0;z-index:10090;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center;}'
+   +'#lqmsg .lqmsg-box{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#131c2a,#0b1018);border-top:1px solid rgba(245,158,11,.35);border-radius:22px 22px 0 0;padding:16px;box-sizing:border-box;color:var(--t1);}'
+   +'.lqmsg-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}.lqmsg-t2{font-size:17px;font-weight:800;}'
+   +'.lqmsg-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--s2);color:var(--t2);cursor:pointer;}'
+   +'.lqmsg-err{min-height:18px;font-size:12.5px;margin:4px 0 8px;}.lqmsg-h{font-size:13px;font-weight:800;color:var(--gold2);margin-bottom:8px;}'
+   +'.lqmsg-back{background:none;border:none;color:var(--t2);font-weight:700;cursor:pointer;padding:4px 0;margin-bottom:4px;font-family:inherit;}'
+   +'.lqmsg-list{max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:14px;margin-bottom:10px;background:rgba(255,255,255,.02);}'
+   +'.lqmsg-b{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;word-wrap:break-word;}'
+   +'.lqmsg-b.mio{align-self:flex-end;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.35);}'
+   +'.lqmsg-b.otro{align-self:flex-start;background:#0f1822;border:1px solid var(--bd);}'
+   +'.lqmsg-t{font-size:10px;color:var(--t3);margin-top:3px;text-align:right;}.lqmsg-vacio{color:var(--t3);font-size:13px;text-align:center;padding:12px;}'
+   +'.lqmsg-row{display:flex;gap:8px;align-items:flex-end;}.lqmsg-in{flex:1;padding:10px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-family:inherit;font-size:14px;resize:none;box-sizing:border-box;}'
+   +'.lqmsg-btn{padding:12px 16px;border-radius:14px;border:none;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0A0E14;font-weight:800;cursor:pointer;font-family:inherit;}'
+   +'.lqmsg-ulist{display:flex;flex-direction:column;gap:8px;}.lqmsg-user{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);cursor:pointer;font-family:inherit;}'
+   +'.lqmsg-user span{font-size:12px;color:var(--t3);}';
+  document.head.appendChild(st);
+  /* entrada del administrador, dentro de Cuenta y usuarios del panel */
+  setInterval(function(){
+    var e=document.getElementById('lqc-admin-entry');
+    if(e&&!document.getElementById('lqc-msgs-admin')){
+      var b=document.createElement('button');b.type='button';b.id='lqc-msgs-admin';b.textContent='💬 Mensajes a usuarios';
+      b.setAttribute('style','padding:12px;border-radius:14px;border:1px solid var(--bd2);background:var(--s2);color:var(--t1);font-weight:800;cursor:pointer;font-family:inherit;margin-top:6px;');
+      b.onclick=function(){window.openLqMsgs();};
+      e.appendChild(b);
+    }
+  },1200);
+  /* entrada para usuarios en Más */
+  setInterval(function(){
+    var m=document.getElementById('more-menu');if(!m||document.getElementById('mm-msgs'))return;
+    var ref=Array.prototype.filter.call(m.querySelectorAll('button.mm-item'),function(x){return /Ayuda y tutorial/.test(x.textContent||'');})[0];
+    if(!ref)return;
+    var r=ref.cloneNode(true);r.id='mm-msgs';r.removeAttribute('onclick');
+    var ic=r.querySelector('.mm-ic');if(ic)ic.textContent='💬';
+    var t=r.querySelector('.mm-t');if(t){Array.prototype.forEach.call(t.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent='Mensajes';});var sub=t.querySelector('small');if(sub)sub.textContent='Escribe al administrador';}
+    r.addEventListener('click',function(){try{closeMoreMenu();}catch(e){}window.openLqMsgs();});
+    ref.parentElement.insertBefore(r,ref.nextSibling);
+  },1500);
+})();
 </script>
 </body>
 </html>
